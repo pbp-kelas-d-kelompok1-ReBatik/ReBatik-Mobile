@@ -63,9 +63,10 @@ class ProductCard extends StatelessWidget {
 }
 
 class ProductImage extends StatelessWidget {
-  const ProductImage({super.key, required this.url});
+  const ProductImage({super.key, required this.url, this.fit = BoxFit.cover});
 
   final String? url;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +79,7 @@ class ProductImage extends StatelessWidget {
     if (url == null) return fallback;
     return Image.network(
       url!,
-      fit: BoxFit.cover,
+      fit: fit,
       errorBuilder: (context, error, stackTrace) => fallback,
       loadingBuilder: (context, child, progress) =>
           progress == null ? child : fallback,

@@ -35,6 +35,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   http: ^1.6.0
+  flutter_svg: ^2.5.0
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +65,7 @@ flutter:
   assets:
     - assets/fonts/OFL-PlusJakartaSans.txt
     - assets/images/branding/
+    - assets/images/home/
     - assets/images/mascot/
     - assets/images/shared/
     - assets/images/upcycling/

@@ -7,9 +7,17 @@ import '../theme/app_gradients.dart';
 /// Perilaku tombol drawer dan tombol kembali tetap ditentukan otomatis oleh
 /// [Scaffold] dan [Navigator], sehingga helper ini aman digunakan pada halaman
 /// utama maupun halaman detail.
-AppBar rebatikAppBar(String title, {List<Widget>? actions}) {
+AppBar rebatikAppBar(
+  String title, {
+  List<Widget>? actions,
+  Widget? titleWidget,
+  double? toolbarHeight,
+  bool automaticallyImplyLeading = true,
+}) {
   return AppBar(
-    title: Text(title),
+    title: titleWidget ?? Text(title),
+    toolbarHeight: toolbarHeight,
+    automaticallyImplyLeading: automaticallyImplyLeading,
     flexibleSpace: const DecoratedBox(
       decoration: BoxDecoration(gradient: AppGradients.navbar),
     ),

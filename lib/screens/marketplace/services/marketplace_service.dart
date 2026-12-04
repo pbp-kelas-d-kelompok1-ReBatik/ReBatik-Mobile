@@ -12,6 +12,8 @@ class MarketplaceService {
   final http.Client _client;
   static const _base = '/api/v1/marketplace';
 
+  void close() => _client.close();
+
   Future<List<Product>> fetchProducts({
     String query = '',
     String category = '',

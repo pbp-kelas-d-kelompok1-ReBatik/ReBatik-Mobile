@@ -7,7 +7,6 @@ import 'package:rebatik_mobile/screens/batik_story/batik_story_page.dart';
 import 'package:rebatik_mobile/screens/donasi/donasi_page.dart';
 import 'package:rebatik_mobile/screens/marketplace/screens/dropoff_list_page.dart';
 import 'package:rebatik_mobile/screens/marketplace/screens/product_list_page.dart';
-import 'package:rebatik_mobile/screens/menu.dart';
 import 'package:rebatik_mobile/screens/upcycling/upcycling_page.dart';
 import 'package:rebatik_mobile/screens/rewards/rewards_page.dart';
 
@@ -54,10 +53,7 @@ class LeftDrawer extends StatelessWidget {
             leading: const Icon(Icons.home_outlined),
             title: const Text('Beranda'),
             onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => ReBatikPage()),
-              );
+              Navigator.pushReplacementNamed(context, '/rebatik');
             },
           ),
           ListTile(

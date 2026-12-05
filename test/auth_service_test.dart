@@ -1,0 +1,191 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
+
+void main() {
+  setUp(AuthSession.clear);
+
+  test('login memakai username dan menyimpan sesi web', () async {
+    late http.Request sent;
+    final service = AuthService(
+      client: MockClient((request) async {
+        sent = request;
+        return http.Response(
+          jsonEncode({
+            'user': {
+              'id': 3,
+              'username': 'budi',
+              'is_staff': false,
+              'role': 'customer',
+            },
+            'csrfToken': 'tok123',
+          }),
+          200,
+          headers: {
+            'set-cookie':
+                'csrftoken=tok123; expires=Fri, 04 Dec 2027 00:00:00 GMT; Path=/, '
+                'sessionid=sess456; HttpOnly; Path=/',
+          },
+        );
+      }),
+    );
+
+    final user = await service.login(username: 'budi', password: 'Pass-12345');
+
+    expect(sent.url.path, '/api/v1/auth/login/');
+    expect(jsonDecode(sent.body), {'username': 'budi', 'password': 'Pass-12345'});
+    expect(user.username, 'budi');
+    expect(user.id, 3);
+    expect(AuthSession.isLoggedIn, isTrue);
+    expect(AuthSession.sessionId, 'sess456');
+    expect(AuthSession.cookieHeader, contains('sessionid=sess456'));
+  });
+
+  test('login gagal menampilkan pesan dari server', () async {
+    final service = AuthService(
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({'detail': 'Username atau password salah.'}),
+          400,
+        ),
+      ),
+    );
+
+    expect(
+      () => service.login(username: 'budi', password: 'salah'),
+      throwsA(
+        isA<AuthException>().having(
+          (e) => e.message,
+          'message',
+          'Username atau password salah.',
+        ),
+      ),
+    );
+    expect(AuthSession.isLoggedIn, isFalse);
+  });
+
+  test('register mengirim password1 dan password2', () async {
+    late http.Request sent;
+    final service = AuthService(
+      client: MockClient((request) async {
+        sent = request;
+        return http.Response(
+          jsonEncode({
+            'user': {'id': 9, 'username': 'siti'},
+            'csrfToken': 't',
+          }),
+          201,
+        );
+      }),
+    );
+
+    final user = await service.register(
+      username: 'siti',
+      email: 'siti@example.com',
+      password: 'Rahasia-9876-abc',
+      passwordConfirm: 'Rahasia-9876-abc',
+    );
+
+    expect(sent.url.path, '/api/v1/auth/register/');
+    expect(jsonDecode(sent.body), {
+      'username': 'siti',
+      'email': 'siti@example.com',
+      'password1': 'Rahasia-9876-abc',
+      'password2': 'Rahasia-9876-abc',
+    });
+    expect(user.username, 'siti');
+  });
+
+  test('register menampilkan error validasi per field', () async {
+    final service = AuthService(
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'username': ['Username ini sudah dipakai.'],
+          }),
+          400,
+        ),
+      ),
+    );
+
+    expect(
+      () => service.register(
+        username: 'siti',
+        email: 'siti@example.com',
+        password: 'x',
+        passwordConfirm: 'x',
+      ),
+      throwsA(
+        isA<AuthException>().having(
+          (e) => e.message,
+          'message',
+          'Username ini sudah dipakai.',
+        ),
+      ),
+    );
+  });
+
+  test('login Google mengirim id_token dan menandai akun baru', () async {
+    late http.Request sent;
+    final service = AuthService(
+      googleIdToken: () async => 'google-id-token',
+      client: MockClient((request) async {
+        sent = request;
+        return http.Response(
+          jsonEncode({
+            'user': {'id': 5, 'username': 'alisa'},
+            'csrfToken': 't',
+            'created': true,
+          }),
+          200,
+        );
+      }),
+    );
+
+    final result = await service.loginWithGoogle();
+
+    expect(sent.url.path, '/api/v1/auth/google/');
+    expect(jsonDecode(sent.body), {'id_token': 'google-id-token'});
+    expect(result, isNotNull);
+    expect(result!.isNew, isTrue);
+    expect(result.user.username, 'alisa');
+    expect(AuthSession.isLoggedIn, isTrue);
+  });
+
+  test('login Google dibatalkan tidak memanggil server', () async {
+    var called = false;
+    final service = AuthService(
+      googleIdToken: () async => null,
+      client: MockClient((_) async {
+        called = true;
+        return http.Response('{}', 200);
+      }),
+    );
+
+    expect(await service.loginWithGoogle(), isNull);
+    expect(called, isFalse);
+    expect(AuthSession.isLoggedIn, isFalse);
+  });
+
+  test('login Google tanpa endpoint di server memberi pesan jelas', () async {
+    final service = AuthService(
+      googleIdToken: () async => 'token',
+      client: MockClient((_) async => http.Response('', 404)),
+    );
+
+    expect(
+      () => service.loginWithGoogle(),
+      throwsA(
+        isA<AuthException>().having(
+          (e) => e.message,
+          'message',
+          contains('belum tersedia di server'),
+        ),
+      ),
+    );
+  });
+}

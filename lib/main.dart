@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:rebatik_mobile/core/theme/app_theme.dart';
 import 'package:rebatik_mobile/core/theme/app_gradients.dart';
+import 'package:rebatik_mobile/screens/auth/forgot_password_page.dart';
+import 'package:rebatik_mobile/screens/auth/login_page.dart';
+import 'package:rebatik_mobile/screens/auth/register_page.dart';
 import 'package:rebatik_mobile/screens/menu.dart';
 
 void main() {
@@ -9,7 +12,10 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({this.startAtLogin = true, super.key});
+
+  /// `true`: aplikasi dibuka di halaman Sign In. `false`: langsung ke beranda.
+  final bool startAtLogin;
 
   @override
   Widget build(BuildContext context) {
@@ -26,11 +32,16 @@ class MyApp extends StatelessWidget {
         child: child ?? const SizedBox.shrink(),
       ),
 
-      // Halaman utama aplikasi
-      home: const ReBatikPage(),
+      // Pengguna disambut halaman Sign In terlebih dahulu.
+      home: startAtLogin ? const LoginPage() : const ReBatikPage(),
 
       // Daftar navigasi halaman
-      routes: {'/rebatik': (context) => const ReBatikPage()},
+      routes: {
+        '/login': (context) => const LoginPage(),
+        '/register': (context) => const RegisterPage(),
+        '/forgot-password': (context) => const ForgotPasswordPage(),
+        '/rebatik': (context) => const ReBatikPage(),
+      },
     );
   }
 }

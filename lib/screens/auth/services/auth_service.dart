@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
@@ -80,7 +81,9 @@ class AuthService {
   static const _base = '/api/v1/auth';
   static final _cookieRe = RegExp(r'(sessionid|csrftoken)=([^;,\s]+)');
   static const _googleServerClientId = String.fromEnvironment(
-    'GOOGLE_SERVER_CLIENT_ID',
+  'GOOGLE_SERVER_CLIENT_ID',
+  defaultValue:
+      '1024942341455-1ht4u9e1fdv73d6i253qb4rpbupgh7ts.apps.googleusercontent.com',
   );
   final http.Client _client;
   final Future<String?> Function() _googleIdToken;
@@ -95,7 +98,11 @@ class AuthService {
     );
 
     if (_googleServerClientId.isEmpty) {
-      throw AuthException('GOOGLE_SERVER_CLIENT_ID belum dikonfigurasi.');
+      throw AuthException(
+        'Login Google belum dikonfigurasi di aplikasi ini '
+        '(GOOGLE_SERVER_CLIENT_ID kosong). Jalankan/build dengan '
+        '--dart-define-from-file=env.json, lihat README.',
+      );
     }
 
     final google = GoogleSignIn(
@@ -133,12 +140,37 @@ class AuthService {
       return token;
     } on AuthException {
       rethrow;
+    } on PlatformException catch (e) {
+      debugPrint('GOOGLE PLATFORM ERROR: ${e.code} ${e.message}');
+      final text = '${e.code} ${e.message}';
+      // Pengguna menutup pemilih akun: bukan error.
+      if (e.code == 'sign_in_canceled' || text.contains('12501')) return null;
+      throw AuthException(_googleErrorMessage(e.code, e.message));
     } catch (e, stackTrace) {
       debugPrint('GOOGLE SIGN IN ERROR: $e');
       debugPrint('GOOGLE STACK TRACE: $stackTrace');
 
       throw AuthException('Google Sign-In error: $e');
     }
+  }
+
+  /// Menerjemahkan error plugin Google Sign-In menjadi pesan yang bisa
+  /// ditindaklanjuti.
+  static String _googleErrorMessage(String code, String? message) {
+    final text = '$code ${message ?? ''}';
+    if (code == 'network_error' || text.contains('ApiException: 7')) {
+      return 'Tidak ada koneksi internet. Periksa koneksimu lalu coba lagi.';
+    }
+    if (text.contains('ApiException: 10') || text.contains('DEVELOPER_ERROR')) {
+      return 'Konfigurasi Google belum cocok (kode 10). Daftarkan package '
+          'name com.example.rebatik_mobile dan SHA-1 keystore yang dipakai '
+          'sebagai OAuth client Android di Google Cloud Console.';
+    }
+    if (text.contains('12500')) {
+      return 'Login Google gagal (12500). Pastikan Google Play Services '
+          'terbaru dan OAuth consent screen sudah diatur.';
+    }
+    return 'Login Google gagal: ${message ?? code}';
   }
 
   Future<AuthUser> login({
@@ -205,11 +237,23 @@ class AuthService {
       return;
     }
     try {
-      await _post('$_base/password-reset/', {'email': email});
+      await _post(
+        '$_base/password-reset/',
+        {'email': email},
+        // Server mengirim email lewat SMTP, bisa lebih lambat dari login.
+        timeout: const Duration(seconds: 40),
+        badRequestMessage: 'Format email tidak valid. Periksa kembali emailmu.',
+      );
     } on AuthException catch (e) {
       if (e.statusCode == 404 || e.statusCode == 405) {
         throw AuthException(
           'Fitur lupa password belum tersedia di server. Hubungi admin ReBatik.',
+        );
+      }
+      if ((e.statusCode ?? 0) >= 500) {
+        throw AuthException(
+          'Server gagal mengirim email reset. Coba lagi nanti atau hubungi '
+          'admin ReBatik.',
         );
       }
       rethrow;
@@ -245,8 +289,10 @@ class AuthService {
 
   Future<Map<String, dynamic>> _post(
     String path,
-    Map<String, String> body,
-  ) async {
+    Map<String, String> body, {
+    Duration timeout = const Duration(seconds: 15),
+    String? badRequestMessage,
+  }) async {
     try {
       final response = await _client
           .post(
@@ -254,7 +300,7 @@ class AuthService {
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode(body),
           )
-          .timeout(const Duration(seconds: 15));
+          .timeout(timeout);
 
       Map<String, dynamic> json = {};
       try {
@@ -267,7 +313,11 @@ class AuthService {
         return json;
       }
       throw AuthException(
-        _errorMessage(json, response.statusCode),
+        _errorMessage(
+          json,
+          response.statusCode,
+          badRequestMessage: badRequestMessage,
+        ),
         statusCode: response.statusCode,
       );
     } on AuthException {
@@ -281,7 +331,11 @@ class AuthService {
     }
   }
 
-  String _errorMessage(Map<String, dynamic> json, int status) {
+  String _errorMessage(
+    Map<String, dynamic> json,
+    int status, {
+    String? badRequestMessage,
+  }) {
     for (final key in ['detail', 'message', 'error']) {
       final value = json[key];
       if (value is String && value.isNotEmpty) return value;
@@ -290,6 +344,7 @@ class AuthService {
     for (final value in json.values) {
       if (value is List && value.isNotEmpty) return value.first.toString();
     }
+    if (status == 400 && badRequestMessage != null) return badRequestMessage;
     if (status == 401 || status == 400) return 'Username atau password salah.';
     return 'Terjadi kesalahan (kode $status). Coba lagi.';
   }

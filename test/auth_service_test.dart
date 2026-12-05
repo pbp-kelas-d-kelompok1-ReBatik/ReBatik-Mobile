@@ -188,4 +188,53 @@ void main() {
       ),
     );
   });
+
+  test('lupa password mengirim email ke endpoint password-reset', () async {
+    late http.Request sent;
+    final service = AuthService(
+      client: MockClient((request) async {
+        sent = request;
+        return http.Response(jsonEncode({'detail': 'ok'}), 200);
+      }),
+    );
+
+    await service.forgotPassword(email: 'siti@example.com');
+
+    expect(sent.url.path, '/api/v1/auth/password-reset/');
+    expect(jsonDecode(sent.body), {'email': 'siti@example.com'});
+  });
+
+  test('lupa password tanpa endpoint di server memberi pesan jelas', () async {
+    final service = AuthService(
+      client: MockClient((_) async => http.Response('', 404)),
+    );
+
+    expect(
+      () => service.forgotPassword(email: 'siti@example.com'),
+      throwsA(
+        isA<AuthException>().having(
+          (e) => e.message,
+          'message',
+          contains('belum tersedia di server'),
+        ),
+      ),
+    );
+  });
+
+  test('lupa password: email tidak valid tidak disebut salah password', () async {
+    final service = AuthService(
+      client: MockClient((_) async => http.Response('{}', 400)),
+    );
+
+    expect(
+      () => service.forgotPassword(email: 'x'),
+      throwsA(
+        isA<AuthException>().having(
+          (e) => e.message,
+          'message',
+          contains('Format email'),
+        ),
+      ),
+    );
+  });
 }

@@ -62,3 +62,6 @@ android/key.properties
 # Android generated build files
 /android/build/
 
+
+# Konfigurasi lokal (API_BASE_URL, GOOGLE_SERVER_CLIENT_ID). Salin dari env.example.json
+env.json

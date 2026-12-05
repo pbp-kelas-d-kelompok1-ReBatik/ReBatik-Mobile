@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
@@ -11,6 +10,7 @@ import 'widgets/story_app_bar.dart';
 import 'widgets/story_card.dart';
 import 'widgets/story_dialogs.dart';
 import 'widgets/story_ornaments.dart';
+import 'widgets/story_share_sheet.dart';
 
 /// Detail cerita satu motif, setara modal "Baca Cerita" di web: foto, daerah,
 /// nama, tag, kutipan filosofi, lalu tab Sejarah, Filosofi, dan Makna.
@@ -84,18 +84,6 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// Menyalin ringkasan cerita ke clipboard agar mudah dibagikan.
-  Future<void> _share() async {
-    final motif = _motif;
-    final buffer = StringBuffer('Batik ${motif.name} · ${motif.locationLabel}');
-    if (motif.description.trim().isNotEmpty) {
-      buffer.write('\n\n${motif.description.trim()}');
-    }
-    await Clipboard.setData(ClipboardData(text: buffer.toString()));
-    if (!mounted) return;
-    _showMessage('Cerita disalin. Tempel untuk membagikannya.');
-  }
-
   @override
   Widget build(BuildContext context) {
     final motif = _motif;
@@ -127,7 +115,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
           ),
           IconButton(
             tooltip: 'Bagikan',
-            onPressed: _share,
+            onPressed: () => showStoryShareSheet(context, _motif),
             icon: const Icon(Icons.share_outlined, size: 24),
           ),
           const SizedBox(width: 4),

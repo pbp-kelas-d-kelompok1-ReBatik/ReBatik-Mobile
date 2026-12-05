@@ -237,4 +237,80 @@ void main() {
       ),
     );
   });
+
+  test('kode reset dipecah di titik pertama (token memakai tanda hubung)', () {
+    final parsed = AuthService.parseResetCode(' Mg.cx1abc-def.ghi ');
+    expect(parsed?.uid, 'Mg');
+    expect(parsed?.token, 'cx1abc-def.ghi');
+    expect(AuthService.parseResetCode('tanpa-titik'), isNull);
+    expect(AuthService.parseResetCode('.token'), isNull);
+    expect(AuthService.parseResetCode('uid.'), isNull);
+    expect(AuthService.parseResetCode(null), isNull);
+  });
+
+  test('konfirmasi reset mengirim uid, token, dan password baru', () async {
+    late http.Request sent;
+    final service = AuthService(
+      client: MockClient((request) async {
+        sent = request;
+        return http.Response(jsonEncode({'detail': 'ok'}), 200);
+      }),
+    );
+
+    await service.confirmPasswordReset(
+      code: 'Mg.cx1-abc',
+      newPassword: 'Baru-98765',
+    );
+
+    expect(sent.url.path, '/api/v1/auth/password-reset/confirm/');
+    expect(jsonDecode(sent.body), {
+      'uid': 'Mg',
+      'token': 'cx1-abc',
+      'new_password': 'Baru-98765',
+    });
+  });
+
+  test('konfirmasi reset: kode salah dari server tampil apa adanya', () async {
+    final service = AuthService(
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({'detail': 'Kode tidak valid atau sudah kedaluwarsa.'}),
+          400,
+        ),
+      ),
+    );
+
+    expect(
+      () => service.confirmPasswordReset(code: 'Mg.x', newPassword: 'Baru-98765'),
+      throwsA(
+        isA<AuthException>().having(
+          (e) => e.message,
+          'message',
+          contains('kedaluwarsa'),
+        ),
+      ),
+    );
+  });
+
+  test('terlalu banyak percobaan (429) memberi pesan berbahasa Indonesia', () async {
+    final service = AuthService(
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({'detail': 'Request was throttled.'}),
+          429,
+        ),
+      ),
+    );
+
+    expect(
+      () => service.forgotPassword(email: 'siti@example.com'),
+      throwsA(
+        isA<AuthException>().having(
+          (e) => e.message,
+          'message',
+          contains('Terlalu banyak percobaan'),
+        ),
+      ),
+    );
+  });
 }

@@ -230,7 +230,7 @@ class AuthService {
     }
   }
 
-  /// Meminta server mengirim link atur ulang password ke [email].
+  /// Meminta server mengirim kode atur ulang password ke [email].
   Future<void> forgotPassword({required String email}) async {
     if (useMock) {
       await Future<void>.delayed(const Duration(milliseconds: 900));
@@ -254,6 +254,50 @@ class AuthService {
         throw AuthException(
           'Server gagal mengirim email reset. Coba lagi nanti atau hubungi '
           'admin ReBatik.',
+        );
+      }
+      rethrow;
+    }
+  }
+
+  /// Memecah kode dari email ("uid.token") menjadi dua bagian. Token Django
+  /// memakai tanda hubung, jadi kode dipecah di titik pertama. Null bila
+  /// bentuknya salah.
+  static ({String uid, String token})? parseResetCode(String? value) {
+    final text = (value ?? '').trim();
+    final dot = text.indexOf('.');
+    if (dot <= 0 || dot == text.length - 1) return null;
+    return (uid: text.substring(0, dot), token: text.substring(dot + 1));
+  }
+
+  /// Mengganti password memakai [code] dari email dan [newPassword].
+  Future<void> confirmPasswordReset({
+    required String code,
+    required String newPassword,
+  }) async {
+    final parsed = parseResetCode(code);
+    if (parsed == null) {
+      throw AuthException('Kode dari email tidak valid. Salin ulang kodenya.');
+    }
+    if (useMock) {
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      return;
+    }
+    try {
+      await _post(
+        '$_base/password-reset/confirm/',
+        {
+          'uid': parsed.uid,
+          'token': parsed.token,
+          'new_password': newPassword,
+        },
+        badRequestMessage:
+            'Kode tidak valid atau sudah kedaluwarsa. Minta kode baru.',
+      );
+    } on AuthException catch (e) {
+      if (e.statusCode == 404 || e.statusCode == 405) {
+        throw AuthException(
+          'Fitur lupa password belum tersedia di server. Hubungi admin ReBatik.',
         );
       }
       rethrow;
@@ -336,6 +380,9 @@ class AuthService {
     int status, {
     String? badRequestMessage,
   }) {
+    if (status == 429) {
+      return 'Terlalu banyak percobaan. Tunggu beberapa saat lalu coba lagi.';
+    }
     for (final key in ['detail', 'message', 'error']) {
       final value = json[key];
       if (value is String && value.isNotEmpty) return value;

@@ -6,6 +6,21 @@ class AppAssets {
   static const String authBackground =
       'assets/images/auth/auth-background.webp';
 
+  /// Latar Sign In (maskot dengan balon hati).
+  static const String bgSignIn = 'assets/images/auth/bg-signin.webp';
+
+  /// Latar Sign Up (maskot gembira).
+  static const String bgSignUp = 'assets/images/auth/bg-signup.webp';
+
+  /// Latar Lupa Password (maskot dengan ikon refresh).
+  static const String bgForgot = 'assets/images/auth/bg-forgot.webp';
+
+  /// Gambar penuh layar untuk splash screen.
+  static const String splash = 'assets/images/splash/splash.webp';
+
+  /// Tekstur batik untuk isi progress bar splash.
+  static const String progressFill = 'assets/images/splash/progress-fill.png';
+
   /// Logo utama ReBatik.
   static const String logo = 'assets/images/branding/logo-rebatik.png';
 

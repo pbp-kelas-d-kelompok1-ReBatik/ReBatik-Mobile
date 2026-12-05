@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
+import 'package:rebatik_mobile/screens/auth/login_page.dart';
+import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/batik_custom/batik_custom_page.dart';
 import 'package:rebatik_mobile/screens/batik_story/batik_story_page.dart';
 import 'package:rebatik_mobile/screens/donasi/donasi_page.dart';
@@ -131,6 +133,19 @@ class LeftDrawer extends StatelessWidget {
                 builder: (_) => const DropOffListPage(showDrawer: true),
               ),
             ),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text('Keluar'),
+            onTap: () {
+              AuthSession.clear();
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginPage()),
+                (_) => false,
+              );
+            },
           ),
         ],
       ),

@@ -34,7 +34,7 @@ void main() {
   testWidgets(
     'Halaman utama membuka Donasi, Upcycling, Rewards, Marketplace, dan Drop-Off Point',
     (tester) async {
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(const MyApp(startAtLogin: false));
       expect(find.text('Selamat Datang di ReBatik!'), findsOneWidget);
 
       await _tapMenuButton(tester, 'Buka Halaman Donasi');
@@ -65,7 +65,7 @@ void main() {
   testWidgets('Drawer membuka Rewards, Marketplace, dan Drop-Off Point', (
     tester,
   ) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const MyApp(startAtLogin: false));
     for (final title in ['Points & Rewards', 'Marketplace', 'Drop-Off Point']) {
       await tester.tap(find.byTooltip('Open navigation menu'));
       await tester.pumpAndSettle();

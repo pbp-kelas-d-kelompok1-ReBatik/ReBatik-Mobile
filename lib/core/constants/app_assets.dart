@@ -2,6 +2,10 @@
 class AppAssets {
   AppAssets._();
 
+  /// Latar bermotif batik untuk halaman Sign In, Sign Up, dan sukses daftar.
+  static const String authBackground =
+      'assets/images/auth/auth-background.webp';
+
   /// Logo utama ReBatik.
   static const String logo = 'assets/images/branding/logo-rebatik.png';
 

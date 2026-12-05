@@ -11,12 +11,16 @@ class AuthScaffold extends StatelessWidget {
     required this.child,
     this.showBack = false,
     this.scrollable = true,
+    this.background = AppAssets.authBackground,
     super.key,
   });
 
   final Widget child;
   final bool showBack;
   final bool scrollable;
+
+  /// Gambar latar halaman (default: latar auth lama).
+  final String background;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +44,7 @@ class AuthScaffold extends StatelessWidget {
           children: [
             Positioned.fill(
               child: Image.asset(
-                AppAssets.authBackground,
+                background,
                 fit: BoxFit.cover,
                 alignment: Alignment.topCenter,
               ),

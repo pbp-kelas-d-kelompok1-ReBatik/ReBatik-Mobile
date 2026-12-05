@@ -561,7 +561,10 @@ class _BackButton extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.storyMahoganyLight, AppColors.storyMahoganyDark],
+            colors: [
+              AppColors.storyMahoganyLight,
+              AppColors.storyMahoganyDark,
+            ],
           ),
           boxShadow: const [
             BoxShadow(
@@ -575,18 +578,30 @@ class _BackButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           onTap: onPressed,
           child: const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
+            padding: EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 16,
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.arrow_back, size: 20, color: Color(0xFFFFF4E2)),
+                Icon(
+                  Icons.arrow_back,
+                  size: 20,
+                  color: Color(0xFFFFF4E2),
+                ),
                 SizedBox(width: 12),
-                Text(
-                  'Kembali ke daftar motif',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFFFFF4E2),
+                Flexible(
+                  child: Text(
+                    'Kembali ke daftar motif',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFFFF4E2),
+                    ),
                   ),
                 ),
               ],

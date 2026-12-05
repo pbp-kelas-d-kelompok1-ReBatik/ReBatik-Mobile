@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_assets.dart';
+import 'reset_password_page.dart';
 import 'services/auth_service.dart';
 import 'widgets/auth_scaffold.dart';
 import 'widgets/auth_style.dart';
 import 'widgets/auth_widgets.dart';
 
-/// Layar "Lupa Password?": pengguna memasukkan email untuk menerima link reset.
+/// Layar "Lupa Password?": pengguna memasukkan email untuk menerima kode reset.
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({this.auth, super.key});
 
@@ -38,14 +39,22 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       if (!mounted) return;
       showAuthSnack(
         context,
-        'Jika email terdaftar, link reset password sudah dikirim. Cek kotak masuk atau folder spam.',
+        'Jika email terdaftar, kode reset password sudah dikirim. Cek kotak masuk atau folder spam.',
       );
-      Navigator.of(context).maybePop();
+      _openReset();
     } on AuthException catch (e) {
       if (mounted) showAuthSnack(context, e.message);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Halaman diganti (bukan ditumpuk) supaya tombol kembali di halaman reset
+  /// langsung menuju Sign In.
+  void _openReset() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => ResetPasswordPage(auth: widget.auth)),
+    );
   }
 
   @override
@@ -78,7 +87,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: textPad),
               child: const Text(
-                'Tidak perlu khawatir! Masukkan email akunmu dan kami akan mengirimkan link untuk mengatur ulang password.',
+                'Tidak perlu khawatir! Masukkan email akunmu dan kami akan mengirimkan kode untuk mengatur ulang password.',
                 style: AuthStyle.subtitle,
               ),
             ),
@@ -100,10 +109,25 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   ),
                   const SizedBox(height: 22),
                   AuthButton(
-                    label: 'Kirim Link Reset',
+                    label: 'Kirim Kode Reset',
                     gradient: AuthStyle.darkButton,
                     loading: _loading,
                     onPressed: _submit,
+                  ),
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: _loading ? null : _openReset,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AuthStyle.accent,
+                    ),
+                    child: Text(
+                      'Sudah punya kode?',
+                      style: AuthStyle.body.copyWith(
+                        color: AuthStyle.accent,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ],
               ),

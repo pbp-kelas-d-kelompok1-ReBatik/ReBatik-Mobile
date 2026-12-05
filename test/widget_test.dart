@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:rebatik_mobile/main.dart';
+import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/marketplace/marketplace_style.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/dropoff_point.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/product.dart';
@@ -81,6 +82,65 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, title), findsOneWidget);
     }
+  });
+
+  testWidgets('Sign In punya tombol Lanjut sebagai Tamu menuju beranda', (
+    tester,
+  ) async {
+    AuthSession.clear();
+    await tester.pumpWidget(const MyApp(showSplash: false));
+    final guest = find.text('Lanjut sebagai Tamu');
+    expect(guest, findsOneWidget);
+    await tester.ensureVisible(guest);
+    await tester.tap(guest);
+    await tester.pumpAndSettle();
+    expect(find.text('Selamat Datang di ReBatik!'), findsOneWidget);
+    expect(AuthSession.isLoggedIn, isFalse);
+  });
+
+  testWidgets('Drawer tamu menampilkan Sign In dan Sign Up', (tester) async {
+    AuthSession.clear();
+    await tester.pumpWidget(const MyApp(startAtLogin: false, showSplash: false));
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    final drawer = find.byType(Drawer);
+    for (final label in ['Sign In', 'Sign Up', 'Cari di ReBatik...']) {
+      final item = find.descendant(
+        of: drawer,
+        matching: label.startsWith('Cari')
+            ? find.byType(TextField)
+            : find.text(label),
+      );
+      await tester.ensureVisible(item);
+      expect(item, findsOneWidget);
+    }
+    expect(find.descendant(of: drawer, matching: find.text('Keluar')),
+        findsNothing);
+  });
+
+  testWidgets('Drawer pengguna masuk menampilkan menu akun', (tester) async {
+    AuthSession.current = const AuthUser(username: 'budi santoso');
+    addTearDown(AuthSession.clear);
+    await tester.pumpWidget(const MyApp(startAtLogin: false, showSplash: false));
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    final drawer = find.byType(Drawer);
+    for (final label in [
+      'budi santoso',
+      'Keranjang',
+      'Pesanan Saya',
+      'Riwayat Poin',
+      'Donasi Saya',
+      'Upcycling Request',
+      'Atur Akun',
+      'Keluar',
+    ]) {
+      final item = find.descendant(of: drawer, matching: find.text(label));
+      await tester.ensureVisible(item);
+      expect(item, findsOneWidget, reason: label);
+    }
+    expect(find.descendant(of: drawer, matching: find.text('Sign In')),
+        findsNothing);
   });
 
   test('formatRupiah memakai pemisah ribuan titik', () {

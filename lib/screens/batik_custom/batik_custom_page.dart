@@ -146,7 +146,7 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
         elevation: 0,
       ),
 
-      drawer: const LeftDrawer(),
+      drawer: const LeftDrawer(active: DrawerDestination.batikCustom),
 
       body: Form(
         key: _formKey,

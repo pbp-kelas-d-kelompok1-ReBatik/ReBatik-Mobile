@@ -36,7 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   http: ^1.6.0
   google_sign_in: ^6.3.0
-  shared_preferences: ^2.3.2
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -67,10 +67,10 @@ flutter:
     - assets/fonts/OFL-PlusJakartaSans.txt
     - assets/images/auth/
     - assets/images/branding/
+    - assets/images/custom/
     - assets/images/mascot/
     - assets/images/shared/
     - assets/images/splash/
-    - assets/images/story/
     - assets/images/upcycling/
 
   fonts:

@@ -1,11 +1,9 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -47,6 +45,10 @@ class _ShareSheet extends StatefulWidget {
 class _ShareSheetState extends State<_ShareSheet> {
   final _cardKey = GlobalKey();
   bool _working = false;
+
+  /// Pesan gagal ditampilkan di dalam lembar, karena SnackBar halaman di
+  /// belakang tertutup oleh lembar ini.
+  String? _error;
 
   StoryMotif get motif => widget.motif;
   ScaffoldMessengerState get messenger => widget.messenger;
@@ -92,29 +94,58 @@ class _ShareSheetState extends State<_ShareSheet> {
     }
   }
 
-  /// Mengubah kartu di layar menjadi file PNG beresolusi tinggi.
-  Future<File> _renderCard() async {
-    final boundary =
-        _cardKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+  /// Mengubah galat teknis menjadi pesan yang bisa ditindaklanjuti.
+  String _explain(Object error, {required String action}) {
+    debugPrint('Batik Story: gagal $action kartu: $error');
+    if (error.toString().contains('ClassNotFoundException')) {
+      return 'Plugin Android belum masuk ke aplikasi yang terpasang. Hapus '
+          'aplikasi dari HP, jalankan "flutter clean" lalu "flutter pub get", '
+          'kemudian "flutter run" lagi.';
+    }
+    if (error is MissingPluginException) {
+      return 'Plugin belum terpasang di aplikasi yang sedang berjalan. '
+          'Hentikan aplikasi, jalankan "flutter pub get", lalu jalankan '
+          'ulang dengan "flutter run" (bukan hot reload).';
+    }
+    if (error is GalException) {
+      return switch (error.type) {
+        GalExceptionType.accessDenied =>
+          'Akses galeri ditolak. Izinkan di Pengaturan > Aplikasi > ReBatik.',
+        GalExceptionType.notEnoughSpace => 'Penyimpanan HP penuh.',
+        _ => 'Gagal menyimpan ke galeri (${error.type.name}).',
+      };
+    }
+    return 'Kartu belum bisa $action: $error';
+  }
+
+  /// Mengubah kartu di layar menjadi data PNG beresolusi tinggi, tanpa file
+  /// sementara sehingga tidak bergantung pada akses folder.
+  Future<Uint8List> _renderCard() async {
+    await WidgetsBinding.instance.endOfFrame;
+    final cardContext = _cardKey.currentContext;
+    if (cardContext == null) throw StateError('Kartu belum tampil di layar.');
+    final boundary = cardContext.findRenderObject() as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 3);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     if (bytes == null) throw StateError('Gagal membuat gambar kartu.');
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/batik-story-${motif.id}.png');
-    return file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
+    return bytes.buffer.asUint8List();
   }
 
   Future<void> _shareImage() async {
     if (_working) return;
-    setState(() => _working = true);
+    setState(() {
+      _working = true;
+      _error = null;
+    });
     try {
-      final file = await _renderCard();
+      final bytes = await _renderCard();
       await Share.shareXFiles(
-        [XFile(file.path, mimeType: 'image/png')],
+        [XFile.fromData(bytes, mimeType: 'image/png')],
+        fileNameOverrides: ['batik-story-${motif.id}.png'],
         text: '$_message\n\n${storyShareLink()}',
       );
-    } catch (_) {
-      _toast('Kartu belum bisa dibagikan. Coba lagi.');
+    } catch (e) {
+      if (mounted) setState(() => _error = _explain(e, action: 'dibagikan'));
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -122,20 +153,26 @@ class _ShareSheetState extends State<_ShareSheet> {
 
   Future<void> _downloadImage() async {
     if (_working) return;
-    setState(() => _working = true);
+    setState(() {
+      _working = true;
+      _error = null;
+    });
     try {
-      final file = await _renderCard();
+      final bytes = await _renderCard();
       if (!await Gal.hasAccess()) {
         if (!await Gal.requestAccess()) {
-          _toast('Izinkan akses galeri untuk menyimpan kartu.');
+          if (mounted) {
+            setState(() => _error =
+                'Akses galeri ditolak. Izinkan di Pengaturan > Aplikasi > ReBatik.');
+          }
           return;
         }
       }
-      await Gal.putImage(file.path, album: 'ReBatik');
+      await Gal.putImageBytes(bytes, album: 'ReBatik');
       if (mounted) Navigator.of(context).pop();
       _toast('Kartu disimpan ke galeri.');
-    } catch (_) {
-      _toast('Kartu belum bisa disimpan. Coba lagi.');
+    } catch (e) {
+      if (mounted) setState(() => _error = _explain(e, action: 'disimpan'));
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -358,6 +395,26 @@ class _ShareSheetState extends State<_ShareSheet> {
                       ),
                     ],
                   ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFE9E5),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.danger),
+                      ),
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.3,
+                          color: AppColors.storyInk,
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

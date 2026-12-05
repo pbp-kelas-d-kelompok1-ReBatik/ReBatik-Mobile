@@ -15,6 +15,7 @@ class AuthTextField extends StatefulWidget {
     this.onSubmitted,
     this.autofillHints,
     this.enabled = true,
+    this.dense = false,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class AuthTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final Iterable<String>? autofillHints;
   final bool enabled;
+
+  /// Versi lebih pendek untuk form yang panjang (mis. Sign Up).
+  final bool dense;
 
   @override
   State<AuthTextField> createState() => _AuthTextFieldState();
@@ -64,9 +68,12 @@ class _AuthTextFieldState extends State<AuthTextField> {
         filled: true,
         fillColor: AuthStyle.fieldFill,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 15),
+        contentPadding: EdgeInsets.symmetric(vertical: widget.dense ? 11 : 15),
         prefixIcon: Icon(widget.icon, color: AuthStyle.accent, size: 26),
         prefixIconConstraints: const BoxConstraints(minWidth: 62),
+        suffixIconConstraints: widget.dense
+            ? const BoxConstraints(minWidth: 44, minHeight: 40)
+            : null,
         suffixIcon: widget.obscure
             ? IconButton(
                 tooltip: _hidden ? 'Tampilkan password' : 'Sembunyikan password',

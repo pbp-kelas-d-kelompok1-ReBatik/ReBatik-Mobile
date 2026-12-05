@@ -65,129 +65,167 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  /// Batas bawah area konten (fraksi tinggi layar). Maskot di gambar latar
+  /// mulai sekitar 64% tinggi layar, jadi konten harus selesai sebelum itu.
+  static const double _contentMaxFraction = 0.62;
+
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
+    final size = MediaQuery.sizeOf(context);
+    final width = size.width;
+    final height = size.height;
+    final topInset = MediaQuery.paddingOf(context).top;
     final sidePad = (width * 0.08).clamp(20.0, 40.0);
     final textPad = (width * 0.15).clamp(40.0, 80.0);
-    final height = MediaQuery.sizeOf(context).height;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
-    return AuthScaffold(
-      background: AppAssets.bgSignIn,
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 22),
-            const Center(child: AuthLogo()),
-            const SizedBox(height: 14),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: textPad),
-              child: const Text('Sign In', style: AuthStyle.title),
+    final form = Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 8),
+          const Center(child: AuthLogo(iconSize: 48, fontSize: 28)),
+          const SizedBox(height: 10),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: textPad),
+            child: Text(
+              'Sign In',
+              style: AuthStyle.title.copyWith(fontSize: 40),
             ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: textPad),
-              child: const Text(
-                'Selamat datang kembali!\nLanjutkan eksplorasi batik\nbersama ReBatik.',
-                style: AuthStyle.subtitle,
-              ),
+          ),
+          const SizedBox(height: 6),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: textPad),
+            child: const Text(
+              'Selamat datang kembali!\nLanjutkan eksplorasi batik\nbersama ReBatik.',
+              style: AuthStyle.subtitle,
             ),
-            const SizedBox(height: 22),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: sidePad),
-              child: Column(
-                children: [
-                  AuthTextField(
-                    controller: _username,
-                    hint: 'Username atau Email',
-                    icon: Icons.person,
-                    keyboardType: TextInputType.text,
-                    autofillHints: const [AutofillHints.username],
-                    validator: AuthValidators.identifier,
-                    enabled: !_loading,
-                  ),
-                  const SizedBox(height: 12),
-                  AuthTextField(
-                    controller: _password,
-                    hint: 'Password',
-                    icon: Icons.lock,
-                    obscure: true,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.password],
-                    validator: AuthValidators.password,
-                    onSubmitted: (_) => _submit(),
-                    enabled: !_loading,
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: _loading
-                          ? null
-                          : () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    ForgotPasswordPage(auth: widget.auth),
-                              ),
+          ),
+          const SizedBox(height: 14),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: sidePad),
+            child: Column(
+              children: [
+                AuthTextField(
+                  controller: _username,
+                  hint: 'Username atau Email',
+                  icon: Icons.person,
+                  keyboardType: TextInputType.text,
+                  autofillHints: const [AutofillHints.username],
+                  validator: AuthValidators.identifier,
+                  enabled: !_loading,
+                ),
+                const SizedBox(height: 10),
+                AuthTextField(
+                  controller: _password,
+                  hint: 'Password',
+                  icon: Icons.lock,
+                  obscure: true,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  validator: AuthValidators.password,
+                  onSubmitted: (_) => _submit(),
+                  enabled: !_loading,
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: _loading
+                        ? null
+                        : () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  ForgotPasswordPage(auth: widget.auth),
                             ),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AuthStyle.accent,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AuthStyle.accent,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
                       ),
-                      child: Text(
-                        'Lupa password?',
-                        style: AuthStyle.body.copyWith(
-                          color: AuthStyle.accent,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      'Lupa password?',
+                      style: AuthStyle.body.copyWith(
+                        color: AuthStyle.accent,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  AuthButton(
-                    label: 'Sign In',
-                    gradient: AuthStyle.darkButton,
-                    loading: _loading,
-                    onPressed: _submit,
-                  ),
-                  const SizedBox(height: 18),
-                  const AuthDivider('atau masuk dengan'),
-                  const SizedBox(height: 16),
-                  GoogleButton(
-                    onPressed: _loading ? null : _google,
-                  ),
-                  const SizedBox(height: 18),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 14,
-                    children: [
-                      Text(
-                        'Belum punya akun?',
-                        style: AuthStyle.body.copyWith(fontSize: 15.5),
-                      ),
-                      GestureDetector(
-                        onTap: _loading
-                            ? null
-                            : () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const RegisterPage(),
-                                ),
+                ),
+                const SizedBox(height: 4),
+                AuthButton(
+                  label: 'Sign In',
+                  gradient: AuthStyle.darkButton,
+                  loading: _loading,
+                  onPressed: _submit,
+                ),
+                const SizedBox(height: 12),
+                const AuthDivider('atau masuk dengan'),
+                const SizedBox(height: 12),
+                GoogleButton(
+                  onPressed: _loading ? null : _google,
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 14,
+                  children: [
+                    Text(
+                      'Belum punya akun?',
+                      style: AuthStyle.body.copyWith(fontSize: 15.5),
+                    ),
+                    GestureDetector(
+                      onTap: _loading
+                          ? null
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const RegisterPage(),
                               ),
-                        child: const Text('Sign Up', style: AuthStyle.link),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                            ),
+                      child: const Text('Sign Up', style: AuthStyle.link),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            const Spacer(),
-            // Maskot sudah menyatu dengan gambar latar, sisakan ruang di bawah.
-            SizedBox(height: keyboardOpen ? 16 : height * 0.22),
-          ],
+          ),
+        ],
+      ),
+    );
+
+    // Keyboard terbuka: maskot tertutup keyboard, biarkan konten scroll biasa.
+    if (keyboardOpen) {
+      return AuthScaffold(
+        background: AppAssets.bgSignIn,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [form, const SizedBox(height: 16)],
+        ),
+      );
+    }
+
+    // Keyboard tertutup: konten dibatasi di atas maskot. Kalau layar terlalu
+    // pendek, konten otomatis diperkecil sedikit supaya tidak menabrak maskot.
+    final maxContentHeight = height * _contentMaxFraction - topInset;
+    return AuthScaffold(
+      background: AppAssets.bgSignIn,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          height: maxContentHeight,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.topCenter,
+            child: SizedBox(width: width, child: form),
+          ),
         ),
       ),
     );

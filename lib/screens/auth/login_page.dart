@@ -72,9 +72,9 @@ class _LoginPageState extends State<LoginPage> {
     final textPad = (width * 0.15).clamp(40.0, 80.0);
     final height = MediaQuery.sizeOf(context).height;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final mascotSize = (height * 0.2).clamp(120.0, 200.0);
 
     return AuthScaffold(
+      background: AppAssets.bgSignIn,
       child: Form(
         key: _formKey,
         child: Column(
@@ -185,41 +185,8 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
             const Spacer(),
-            if (!keyboardOpen)
-              Padding(
-                padding: EdgeInsets.only(bottom: height * 0.07, top: 8),
-                child: Center(
-                  child: SizedBox(
-                    height: mascotSize,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Image.asset(AppAssets.smileRedMascot, height: mascotSize),
-                        Positioned(
-                          right: -34,
-                          top: 4,
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFF4E6),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AuthStyle.accent,
-                                width: 1.5,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.favorite_border,
-                              size: 18,
-                              color: AuthStyle.accent,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+            // Maskot sudah menyatu dengan gambar latar, sisakan ruang di bawah.
+            SizedBox(height: keyboardOpen ? 16 : height * 0.22),
           ],
         ),
       ),

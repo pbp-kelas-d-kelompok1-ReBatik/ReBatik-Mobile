@@ -9,7 +9,6 @@ import '../../widgets/left_drawer.dart';
 import 'fashion_preference_page.dart';
 import 'order_history_page.dart';
 import 'saved_design_list_page.dart';
-import 'widgets/custom_widgets.dart';
 
 /// Halaman awal Batik Custom ("Discover Your Style in Every Story"), setara
 /// dengan home_custom.html di web.
@@ -21,11 +20,11 @@ class BatikCustomPage extends StatefulWidget {
 }
 
 class _BatikCustomPageState extends State<BatikCustomPage> {
-  static const _moods = {
-    'klasik': 'Klasik',
-    'modern': 'Modern',
-    'santai': 'Santai',
-    'elegan': 'Elegan',
+  static const _moods = <String, (String, IconData)>{
+    'klasik': ('Klasik', Icons.local_florist_outlined),
+    'modern': ('Modern', Icons.auto_awesome_outlined),
+    'santai': ('Santai', Icons.eco_outlined),
+    'elegan': ('Elegan', Icons.workspace_premium_outlined),
   };
 
   static const _lines = {
@@ -40,7 +39,7 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
   };
 
   static const _intro =
-      'Hai! Aku Kapy. Temanmu untuk menemukan gaya batik yang paling cocok dengan kamu!';
+      'Temanmu untuk menemukan gaya batik yang paling cocok dengan kamu!';
 
   String? _mood;
 
@@ -51,67 +50,41 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.homeCreamLight,
       appBar: rebatikAppBar('Batik Custom'),
       drawer: const LeftDrawer(),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.zero,
         children: [
-          const CustomHeader(
-            eyebrow: 'ReBatik · Style Discovery',
-            title: 'Discover Your Style in Every Story',
-            subtitle:
-                'Temukan gaya yang merefleksikan kepribadianmu melalui keindahan batik Nusantara.',
-          ),
-          const SizedBox(height: 20),
-          PrimaryActionButton(
-            label: 'Mulai Custom',
-            trailingIcon: Icons.arrow_forward,
-            expand: true,
-            onPressed: () => _push(const FashionPreferencePage()),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _push(const SavedDesignListPage()),
-                  icon: const Icon(Icons.collections_bookmark_outlined),
-                  label: const Text('Desain Tersimpan'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _push(const OrderHistoryPage()),
-                  icon: const Icon(Icons.receipt_long_outlined),
-                  label: const Text('Riwayat Pesanan'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          SectionCard(
+          _Hero(onStart: () => _push(const FashionPreferencePage())),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             child: Column(
               children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.creamLight,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Text(
-                    '✦ ${_mood == null ? _intro : _lines[_mood]!}',
-                    style: const TextStyle(
-                      color: AppColors.brownDark,
-                      height: 1.45,
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ShortcutCard(
+                        icon: Icons.folder_open_outlined,
+                        label: 'Desain\nTersimpan',
+                        onTap: () => _push(const SavedDesignListPage()),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _ShortcutCard(
+                        icon: Icons.inventory_2_outlined,
+                        label: 'Riwayat\nPesanan',
+                        onTap: () => _push(const OrderHistoryPage()),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                Image.asset(AppAssets.shirtMascot, height: 170),
+                const SizedBox(height: 14),
+                _KapyCard(
+                  text: _mood == null ? _intro : _lines[_mood]!,
+                  greeting: _mood == null,
+                ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -120,41 +93,282 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
                   children: [
                     for (final entry in _moods.entries)
                       ChoiceChip(
-                        label: Text(entry.value),
+                        avatar: Icon(
+                          entry.value.$2,
+                          size: 18,
+                          color: AppColors.homeBrownDark,
+                        ),
+                        label: Text(entry.value.$1),
                         selected: _mood == entry.key,
+                        showCheckmark: false,
                         selectedColor: AppColors.cream,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.card,
                         side: BorderSide(
                           color: _mood == entry.key
-                              ? AppColors.button
-                              : AppColors.border,
+                              ? AppColors.gold
+                              : AppColors.upcyclingCardBorder,
                         ),
                         onSelected: (_) => setState(() => _mood = entry.key),
                       ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Coba pilih suasana gayamu',
-                  style: TextStyle(color: AppColors.brownMuted, fontSize: 12),
+                const SizedBox(height: 20),
+                const IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _Feature(
+                          icon: Icons.checkroom_outlined,
+                          title: 'Personalisasi\nGaya',
+                        ),
+                      ),
+                      VerticalDivider(color: AppColors.border, width: 1),
+                      Expanded(
+                        child: _Feature(
+                          icon: Icons.grid_view_outlined,
+                          title: 'Koleksi\nBatik',
+                        ),
+                      ),
+                      VerticalDivider(color: AppColors.border, width: 1),
+                      Expanded(
+                        child: _Feature(
+                          icon: Icons.spa_outlined,
+                          title: 'Inspirasi\nBudaya',
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          const _Feature(
-            icon: Icons.local_florist_outlined,
-            title: 'Personalisasi Gaya',
-            text: 'Temukan style yang sesuai denganmu.',
+        ],
+      ),
+    );
+  }
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.onStart});
+
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          height: 400,
+          width: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.homeBrownDark, AppColors.homeBrown],
+            ),
           ),
-          const _Feature(
-            icon: Icons.grid_view_outlined,
-            title: 'Koleksi Batik',
-            text: 'Jelajahi motif Nusantara.',
+          child: Stack(
+            children: [
+              // Foto di kanan, memudar ke warna latar di sisi kiri.
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: MediaQuery.of(context).size.width * 0.62,
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (rect) => const LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [Colors.transparent, Colors.black],
+                    stops: [0, 0.55],
+                  ).createShader(rect),
+                  child: Image.asset(
+                    'assets/images/custom/fashion-women.jpg',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 26, 22, 56),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'ReBatik · Style Discovery',
+                      style: TextStyle(
+                        color: AppColors.navbarText,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Discover\nYour Style',
+                      style: TextStyle(
+                        color: AppColors.navbarCream,
+                        fontFamily: AppFonts.garamond,
+                        fontStyle: FontStyle.italic,
+                        fontSize: 44,
+                        fontWeight: FontWeight.bold,
+                        height: 1.0,
+                      ),
+                    ),
+                    const Text(
+                      'in Every Story',
+                      style: TextStyle(
+                        color: AppColors.homeGoldLight,
+                        fontFamily: AppFonts.garamond,
+                        fontStyle: FontStyle.italic,
+                        fontSize: 40,
+                        fontWeight: FontWeight.bold,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.58,
+                      child: const Text(
+                        'Temukan gaya yang merefleksikan kepribadianmu melalui keindahan batik Nusantara.',
+                        style: TextStyle(
+                          color: AppColors.navbarText,
+                          fontSize: 14,
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const _Feature(
-            icon: Icons.spa_outlined,
-            title: 'Inspirasi Budaya',
-            text: 'Kenali cerita di balik motif.',
+        ),
+        Positioned(
+          left: 40,
+          right: 40,
+          bottom: 4,
+          child: PrimaryActionButton(
+            label: 'Mulai Custom',
+            trailingIcon: Icons.arrow_forward,
+            expand: true,
+            onPressed: onStart,
+          ),
+        ),
+        const SizedBox(height: 422),
+      ],
+    );
+  }
+}
+
+class _ShortcutCard extends StatelessWidget {
+  const _ShortcutCard({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.upcyclingCardBorder),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.cardShadow,
+                blurRadius: 8,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 34, color: AppColors.homeBrownDark),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    color: AppColors.homeBrownDark,
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KapyCard extends StatelessWidget {
+  const _KapyCard({required this.text, required this.greeting});
+
+  final String text;
+  final bool greeting;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.upcyclingCardBorder),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Image.asset(AppAssets.shirtMascot, width: 88, height: 88),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (greeting)
+                  const Text(
+                    'Hai! Aku Kapy. ✦',
+                    style: TextStyle(
+                      color: AppColors.homeBrownDark,
+                      fontFamily: AppFonts.garamond,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                Text(
+                  text,
+                  style: const TextStyle(
+                    color: AppColors.brownDark,
+                    fontSize: 13.5,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -163,45 +377,27 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
 }
 
 class _Feature extends StatelessWidget {
-  const _Feature({required this.icon, required this.title, required this.text});
+  const _Feature({required this.icon, required this.title});
 
   final IconData icon;
   final String title;
-  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: AppColors.card,
-            child: Icon(icon, color: AppColors.button),
+    return Column(
+      children: [
+        Icon(icon, size: 34, color: AppColors.button),
+        const SizedBox(height: 6),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: AppColors.homeBrownDark,
+            fontWeight: FontWeight.w600,
+            height: 1.25,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: AppColors.brownDark,
-                    fontFamily: AppFonts.garamond,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  text,
-                  style: const TextStyle(color: AppColors.brownMuted),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

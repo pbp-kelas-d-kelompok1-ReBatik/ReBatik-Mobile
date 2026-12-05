@@ -45,6 +45,8 @@ class _ExploreColorsPageState extends State<ExploreColorsPage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Batik Custom',
+      useGradientBackground: false,
+      backgroundColor: AppColors.homeCreamLight,
       body: FutureBuilder<List<ColorPaletteOption>>(
         future: _future,
         builder: (context, snapshot) {
@@ -60,82 +62,41 @@ class _ExploreColorsPageState extends State<ExploreColorsPage> {
             );
           }
           final palettes = snapshot.data ?? const <ColorPaletteOption>[];
-          return ListView(
-            padding: const EdgeInsets.all(20),
+          return WizardLayout(
+            bottom: PrimaryActionButton(
+              label: 'Lanjutkan',
+              trailingIcon: Icons.arrow_forward,
+              expand: true,
+              onPressed: _selected == null ? null : _next,
+            ),
             children: [
-              const CustomHeader(
-                eyebrow: 'LANGKAH 3 DARI 3',
+              const WizardHeader(
+                step: 3,
+                italic: true,
                 title: 'Explore My Colors',
                 subtitle: 'Pilih palet warna yang paling kamu sukai.',
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
               if (palettes.isEmpty)
                 const SectionCard(
                   child: Text('Belum ada palet warna yang tersedia.'),
                 ),
               for (final palette in palettes) ...[
-                OptionCard(
+                ChoiceTile(
                   selected: _selected?.id == palette.id,
                   onTap: () => setState(() => _selected = palette),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      NetImage(
-                        url: palette.imageUrl,
-                        width: 84,
-                        height: 84,
-                        icon: Icons.palette_outlined,
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 22),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                palette.name,
-                                style: const TextStyle(
-                                  color: AppColors.brownDark,
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              if (palette.description.isNotEmpty) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  palette.description,
-                                  style: const TextStyle(
-                                    color: AppColors.brownMuted,
-                                    fontSize: 13,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 8),
-                              SwatchStrip(colors: palette.colors),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                  title: palette.name,
+                  detail: palette.description,
+                  imageWidth: 104,
+                  extra: SwatchStrip(colors: palette.colors),
+                  image: NetImage(
+                    url: palette.imageUrl,
+                    radius: 0,
+                    icon: Icons.palette_outlined,
                   ),
                 ),
                 const SizedBox(height: 12),
               ],
-              const SizedBox(height: 8),
-              PrimaryActionButton(
-                label: 'Lanjutkan',
-                trailingIcon: Icons.arrow_forward,
-                expand: true,
-                onPressed: _selected == null ? null : _next,
-              ),
-              const SizedBox(height: 8),
-              TextButton.icon(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_back, size: 18),
-                label: const Text('Kembali'),
-              ),
             ],
           );
         },

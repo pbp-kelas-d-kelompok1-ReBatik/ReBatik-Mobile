@@ -62,6 +62,8 @@ class _StyleQuizPageState extends State<StyleQuizPage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Batik Custom',
+      useGradientBackground: false,
+      backgroundColor: AppColors.homeCreamLight,
       body: FutureBuilder<List<StyleOption>>(
         future: _future,
         builder: (context, snapshot) {
@@ -77,15 +79,21 @@ class _StyleQuizPageState extends State<StyleQuizPage> {
             );
           }
           final styles = snapshot.data ?? const <StyleOption>[];
-          return ListView(
-            padding: const EdgeInsets.all(20),
+          return WizardLayout(
+            bottom: PrimaryActionButton(
+              label: 'Lanjutkan',
+              trailingIcon: Icons.arrow_forward,
+              expand: true,
+              onPressed: _selected == null ? null : _next,
+            ),
             children: [
-              const CustomHeader(
-                eyebrow: 'LANGKAH 2 DARI 3',
-                title: "What's Your Vibe?",
+              const WizardHeader(
+                step: 2,
+                italic: true,
+                title: 'What\u2019s Your Vibe?',
                 subtitle: 'Pilih gaya yang paling menggambarkan dirimu.',
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
               if (styles.isEmpty)
                 const SectionCard(
                   child: Text(
@@ -93,67 +101,29 @@ class _StyleQuizPageState extends State<StyleQuizPage> {
                   ),
                 ),
               for (final style in styles) ...[
-                OptionCard(
+                ChoiceTile(
                   selected: _selected?.id == style.id,
                   onTap: () => setState(() => _selected = style),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      NetImage(
-                        url: style.imageUrl,
-                        width: 84,
-                        height: 104,
-                        icon: Icons.checkroom_outlined,
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 22),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                style.name,
-                                style: const TextStyle(
-                                  color: AppColors.brownDark,
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                style.description,
-                                style: const TextStyle(
-                                  color: AppColors.brownDark,
-                                ),
-                              ),
-                              if (style.detail.isNotEmpty) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  style.detail,
-                                  style: const TextStyle(
-                                    color: AppColors.brownMuted,
-                                    fontSize: 13,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ],
+                  title: style.name,
+                  detail: style.description,
+                  extra: style.detail.isEmpty
+                      ? null
+                      : Text(
+                          style.detail,
+                          style: const TextStyle(
+                            color: AppColors.brownMuted,
+                            fontSize: 12,
+                            height: 1.35,
                           ),
                         ),
-                      ),
-                    ],
+                  image: NetImage(
+                    url: style.imageUrl,
+                    radius: 0,
+                    icon: Icons.checkroom_outlined,
                   ),
                 ),
                 const SizedBox(height: 12),
               ],
-              const SizedBox(height: 8),
-              PrimaryActionButton(
-                label: 'Explore my colors',
-                trailingIcon: Icons.arrow_forward,
-                expand: true,
-                onPressed: _selected == null ? null : _next,
-              ),
             ],
           );
         },

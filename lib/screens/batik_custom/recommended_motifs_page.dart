@@ -55,7 +55,7 @@ class _RecommendedMotifsPageState extends State<RecommendedMotifsPage> {
               NetImage(
                 url: motif.imageUrl,
                 height: 160,
-                width: double.infinity,
+                width: 260,
                 icon: Icons.texture,
               ),
               const SizedBox(height: 12),

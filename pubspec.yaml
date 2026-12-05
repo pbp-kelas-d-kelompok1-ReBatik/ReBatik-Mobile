@@ -69,6 +69,7 @@ flutter:
     - assets/images/mascot/
     - assets/images/shared/
     - assets/images/splash/
+    - assets/images/story/
     - assets/images/upcycling/
 
   fonts:

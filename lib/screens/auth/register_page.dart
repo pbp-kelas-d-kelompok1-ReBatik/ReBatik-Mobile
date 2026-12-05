@@ -76,9 +76,9 @@ class _RegisterPageState extends State<RegisterPage> {
     final sidePad = (width * 0.08).clamp(20.0, 40.0);
     final textPad = (width * 0.15).clamp(40.0, 80.0);
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final mascotSize = (height * 0.17).clamp(105.0, 170.0);
 
     return AuthScaffold(
+      background: AppAssets.bgSignUp,
       showBack: true,
       child: Form(
         key: _formKey,
@@ -182,21 +182,8 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
             ),
             const Spacer(),
-            if (!keyboardOpen)
-              Padding(
-                padding: EdgeInsets.only(bottom: height * 0.06, top: 8),
-                child: SizedBox(
-                  height: mascotSize,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset(AppAssets.pointingMascot, height: mascotSize),
-                      const SizedBox(width: 6),
-                      Image.asset(AppAssets.thinkingMascot, height: mascotSize),
-                    ],
-                  ),
-                ),
-              ),
+            // Maskot sudah menyatu dengan gambar latar, sisakan ruang di bawah.
+            SizedBox(height: keyboardOpen ? 16 : height * 0.22),
           ],
         ),
       ),

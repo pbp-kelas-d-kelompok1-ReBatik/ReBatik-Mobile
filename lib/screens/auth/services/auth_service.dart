@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
@@ -40,10 +41,6 @@ class GoogleAuthResult {
 }
 
 /// Penyimpan sesi di memori (hilang saat aplikasi ditutup).
-///
-/// Server memakai session Django yang sama dengan website, jadi yang disimpan
-/// adalah cookie `sessionid` dan token CSRF. Pakai [cookieHeader] dan
-/// [csrfToken] untuk request lain yang butuh login.
 class AuthSession {
   AuthSession._();
   static AuthUser? current;
@@ -70,28 +67,10 @@ class AuthSession {
 
 /// Layanan login dan registrasi ke server Django ReBatik (akun yang sama
 /// dengan website, memakai username).
-///
-/// Endpoint (lihat `main/api_urls.py` di backend):
-///   POST /api/v1/auth/login/     {username, password}  (username boleh diisi email)
-///   POST /api/v1/auth/register/  {username, email, password1, password2}
-///   POST /api/v1/auth/google/    {id_token}
-///   POST /api/v1/auth/password-reset/  {email}
-/// Respons sukses login/register/google: `{user: {id, username, role, ...},
-/// csrfToken, created?}` dan cookie `sessionid`. Respons gagal: `{detail: ...}`
-/// atau error per field. Endpoint google dan password-reset belum ada di
-/// backend; aplikasi menampilkan pesan jelas selama endpoint itu belum ada.
-///
-/// Google: jalankan dengan `--dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>`
-/// agar Google mengembalikan `id_token` yang bisa diverifikasi server.
-///
-/// Mode mock hanya untuk mencoba UI tanpa server:
-/// `flutter run --dart-define=AUTH_MOCK=true`
 class AuthService {
-  AuthService({
-    http.Client? client,
-    Future<String?> Function()? googleIdToken,
-  }) : _client = client ?? http.Client(),
-       _googleIdToken = googleIdToken ?? _defaultGoogleIdToken;
+  AuthService({http.Client? client, Future<String?> Function()? googleIdToken})
+    : _client = client ?? http.Client(),
+      _googleIdToken = googleIdToken ?? _defaultGoogleIdToken;
 
   static const bool useMock = bool.fromEnvironment(
     'AUTH_MOCK',
@@ -109,27 +88,56 @@ class AuthService {
   /// Membuka pemilih akun Google dan mengembalikan `id_token`
   /// (null bila pengguna membatalkan).
   static Future<String?> _defaultGoogleIdToken() async {
+    debugPrint('GOOGLE: Memulai proses login');
+    debugPrint(
+      'GOOGLE: Server Client ID tersedia = '
+      '${_googleServerClientId.isNotEmpty}',
+    );
+
+    if (_googleServerClientId.isEmpty) {
+      throw AuthException('GOOGLE_SERVER_CLIENT_ID belum dikonfigurasi.');
+    }
+
     final google = GoogleSignIn(
       scopes: const ['email'],
-      serverClientId: _googleServerClientId.isEmpty
-          ? null
-          : _googleServerClientId,
+      serverClientId: _googleServerClientId,
     );
+
     try {
-      await google.signOut(); // supaya pilihan akun selalu tampil
+      await google.signOut();
+
+      debugPrint('GOOGLE: Membuka pemilih akun');
+
       final account = await google.signIn();
-      if (account == null) return null;
-      final token = (await account.authentication).idToken;
+
+      if (account == null) {
+        debugPrint('GOOGLE: Pengguna membatalkan login');
+        return null;
+      }
+
+      debugPrint('GOOGLE: Akun berhasil dipilih');
+      debugPrint('GOOGLE: Email = ${account.email}');
+
+      final authentication = await account.authentication;
+      final token = authentication.idToken;
+
+      debugPrint('GOOGLE: ID Token tersedia = ${token != null}');
+
       if (token == null) {
         throw AuthException(
-          'Google tidak mengembalikan token. Pastikan GOOGLE_SERVER_CLIENT_ID sudah diatur.',
+          'Google tidak mengembalikan ID Token. '
+          'Periksa konfigurasi OAuth Android dan Web Client ID.',
         );
       }
+
       return token;
     } on AuthException {
       rethrow;
-    } catch (_) {
-      throw AuthException('Masuk dengan Google gagal. Coba lagi.');
+    } catch (e, stackTrace) {
+      debugPrint('GOOGLE SIGN IN ERROR: $e');
+      debugPrint('GOOGLE STACK TRACE: $stackTrace');
+
+      throw AuthException('Google Sign-In error: $e');
     }
   }
 
@@ -191,9 +199,6 @@ class AuthService {
   }
 
   /// Meminta server mengirim link atur ulang password ke [email].
-  ///
-  /// Server sengaja tidak memberi tahu apakah email terdaftar, jadi respons
-  /// sukses selalu ditampilkan sebagai "link dikirim jika email terdaftar".
   Future<void> forgotPassword({required String email}) async {
     if (useMock) {
       await Future<void>.delayed(const Duration(milliseconds: 900));
@@ -270,7 +275,9 @@ class AuthService {
     } on TimeoutException {
       throw AuthException('Server tidak merespons. Coba lagi sebentar lagi.');
     } catch (_) {
-      throw AuthException('Tidak dapat terhubung ke server. Periksa koneksimu.');
+      throw AuthException(
+        'Tidak dapat terhubung ke server. Periksa koneksimu.',
+      );
     }
   }
 

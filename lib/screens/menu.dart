@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_app_bar.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 import 'package:rebatik_mobile/screens/batik_custom/batik_custom_page.dart';
 import 'package:rebatik_mobile/screens/batik_story/batik_story_page.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
@@ -20,8 +20,8 @@ class ReBatikPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
 
-      appBar: rebatikAppBar('ReBatik'),
-      drawer: const LeftDrawer(),
+      appBar: const RebatikHomeAppBar(),
+      drawer: const LeftDrawer(active: DrawerDestination.beranda),
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),

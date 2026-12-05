@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api_config.dart';
 
@@ -41,14 +42,33 @@ class GoogleAuthResult {
   final bool isNew;
 }
 
-/// Penyimpan sesi di memori (hilang saat aplikasi ditutup).
+/// Penyimpan sesi. Disimpan di memori dan dicadangkan ke penyimpanan
+/// perangkat supaya pengguna tetap masuk setelah aplikasi ditutup.
 class AuthSession {
   AuthSession._();
   static AuthUser? current;
   static String? sessionId;
   static String? csrfToken;
 
+  static const _kUserId = 'auth.user_id';
+  static const _kUsername = 'auth.username';
+  static const _kRole = 'auth.role';
+  static const _kIsStaff = 'auth.is_staff';
+  static const _kSessionId = 'auth.session_id';
+  static const _kCsrf = 'auth.csrf_token';
+  static const _kGuest = 'auth.guest';
+  static const _kSeenLogin = 'auth.seen_login';
+
   static bool get isLoggedIn => current != null;
+
+  /// Pesan error terakhir saat menyimpan sesi ke perangkat (null bila sukses).
+  static String? saveError;
+
+  /// Teks peringatan untuk pengguna bila sesi gagal disimpan.
+  static const saveFailedMessage =
+      'Sesi login tidak bisa disimpan di perangkat, jadi kamu akan diminta '
+      'masuk lagi nanti. Hentikan aplikasi lalu jalankan ulang sepenuhnya '
+      '(bukan hot reload / hot restart).';
 
   /// Nilai header `Cookie` untuk request yang butuh login (null bila belum masuk).
   static String? get cookieHeader {
@@ -59,10 +79,105 @@ class AuthSession {
     return parts.isEmpty ? null : parts.join('; ');
   }
 
+  /// Menghapus sesi dari memori dan dari penyimpanan perangkat (keluar akun).
   static void clear() {
     current = null;
     sessionId = null;
     csrfToken = null;
+    _wipe();
+  }
+
+  /// Menyimpan sesi yang sedang aktif ke penyimpanan perangkat.
+  static Future<void> save() async {
+    final user = current;
+    if (user == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kUsername, user.username);
+      user.id == null
+          ? await prefs.remove(_kUserId)
+          : await prefs.setInt(_kUserId, user.id!);
+      user.role == null
+          ? await prefs.remove(_kRole)
+          : await prefs.setString(_kRole, user.role!);
+      await prefs.setBool(_kIsStaff, user.isStaff);
+      sessionId == null
+          ? await prefs.remove(_kSessionId)
+          : await prefs.setString(_kSessionId, sessionId!);
+      csrfToken == null
+          ? await prefs.remove(_kCsrf)
+          : await prefs.setString(_kCsrf, csrfToken!);
+    } catch (e) {
+      debugPrint('AuthSession.save gagal: $e');
+    }
+  }
+
+  /// Memulihkan sesi tersimpan saat aplikasi dibuka. Mengembalikan true bila
+  /// ada sesi yang dipulihkan.
+  static Future<bool> restore() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final username = prefs.getString(_kUsername);
+      if (username == null || username.isEmpty) {
+        // Tanpa akun: lewati Sign In bila pengguna pernah memilih tamu atau
+        // halaman Sign In sudah pernah ditampilkan sekali.
+        return (prefs.getBool(_kGuest) ?? false) ||
+            (prefs.getBool(_kSeenLogin) ?? false);
+      }
+      current = AuthUser(
+        id: prefs.getInt(_kUserId),
+        username: username,
+        role: prefs.getString(_kRole),
+        isStaff: prefs.getBool(_kIsStaff) ?? false,
+      );
+      sessionId = prefs.getString(_kSessionId);
+      csrfToken = prefs.getString(_kCsrf);
+      debugPrint('AuthSession: sesi "$username" dipulihkan');
+      return true;
+    } catch (e) {
+      debugPrint('AuthSession.restore gagal: $e');
+      return false;
+    }
+  }
+
+  /// Mengingat pilihan "Lanjut sebagai Tamu" supaya halaman Sign In tidak
+  /// muncul lagi setiap aplikasi dibuka.
+  static Future<void> rememberGuest() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_kGuest, true);
+    } catch (e) {
+      debugPrint('AuthSession.rememberGuest gagal: $e');
+    }
+  }
+
+  /// Menandai halaman Sign In sudah pernah tampil, agar hanya muncul sekali
+  /// di pembukaan pertama aplikasi.
+  static Future<void> markLoginSeen() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_kSeenLogin, true);
+    } catch (e) {
+      debugPrint('AuthSession.markLoginSeen gagal: $e');
+    }
+  }
+
+  static Future<void> _wipe() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      for (final key in [
+        _kUserId,
+        _kUsername,
+        _kRole,
+        _kIsStaff,
+        _kSessionId,
+        _kCsrf,
+      ]) {
+        await prefs.remove(key);
+      }
+    } catch (_) {
+      // Penyimpanan tidak tersedia (mis. saat pengujian): abaikan.
+    }
   }
 }
 
@@ -179,13 +294,17 @@ class AuthService {
   }) async {
     if (useMock) {
       await Future<void>.delayed(const Duration(milliseconds: 900));
-      return AuthSession.current = AuthUser(username: username);
+      final user = AuthSession.current = AuthUser(username: username);
+      await AuthSession.save();
+      return user;
     }
     final data = await _post('$_base/login/', {
       'username': username,
       'password': password,
     });
-    return _startSession(data, fallbackUsername: username);
+    final user = _startSession(data, fallbackUsername: username);
+    await AuthSession.save();
+    return user;
   }
 
   Future<AuthUser> register({
@@ -196,7 +315,9 @@ class AuthService {
   }) async {
     if (useMock) {
       await Future<void>.delayed(const Duration(milliseconds: 1000));
-      return AuthSession.current = AuthUser(username: username);
+      final user = AuthSession.current = AuthUser(username: username);
+      await AuthSession.save();
+      return user;
     }
     final data = await _post('$_base/register/', {
       'username': username,
@@ -204,7 +325,9 @@ class AuthService {
       'password1': password,
       'password2': passwordConfirm,
     });
-    return _startSession(data, fallbackUsername: username);
+    final user = _startSession(data, fallbackUsername: username);
+    await AuthSession.save();
+    return user;
   }
 
   /// Masuk atau mendaftar dengan akun Google. Mengembalikan null bila
@@ -212,13 +335,16 @@ class AuthService {
   Future<GoogleAuthResult?> loginWithGoogle() async {
     if (useMock) {
       await Future<void>.delayed(const Duration(milliseconds: 900));
-      return GoogleAuthResult(const AuthUser(username: 'google-user'));
+      AuthSession.current = const AuthUser(username: 'google-user');
+      await AuthSession.save();
+      return GoogleAuthResult(AuthSession.current!);
     }
     final idToken = await _googleIdToken();
     if (idToken == null) return null;
     try {
       final data = await _post('$_base/google/', {'id_token': idToken});
       final user = _startSession(data, fallbackUsername: '');
+      await AuthSession.save();
       return GoogleAuthResult(user, isNew: data['created'] == true);
     } on AuthException catch (e) {
       if (e.statusCode == 404 || e.statusCode == 405) {
@@ -227,6 +353,55 @@ class AuthService {
         );
       }
       rethrow;
+    }
+  }
+
+  /// Menghapus akun yang sedang masuk di server (permanen). Setelah berhasil,
+  /// username dan email yang sama bisa dipakai mendaftar lagi.
+  Future<void> deleteAccount() async {
+    if (useMock) {
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      return;
+    }
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      'Origin': ApiConfig.baseUrl,
+      'Referer': '${ApiConfig.baseUrl}/',
+    };
+    final cookie = AuthSession.cookieHeader;
+    if (cookie != null) headers['Cookie'] = cookie;
+    final csrf = AuthSession.csrfToken;
+    if (csrf != null) headers['X-CSRFToken'] = csrf;
+
+    try {
+      final response = await _client
+          .post(
+            ApiConfig.uri('$_base/delete-account/'),
+            headers: headers,
+            body: '{}',
+          )
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode >= 200 && response.statusCode < 300) return;
+      if (response.statusCode == 404 || response.statusCode == 405) {
+        throw AuthException(
+          'Hapus akun belum tersedia di server. Hubungi admin ReBatik.',
+        );
+      }
+      if (response.statusCode == 401 || response.statusCode == 403) {
+        throw AuthException('Sesi berakhir. Masuk lagi lalu coba hapus akun.');
+      }
+      throw AuthException(
+        'Gagal menghapus akun (kode ${response.statusCode}). Coba lagi.',
+      );
+    } on AuthException {
+      rethrow;
+    } on TimeoutException {
+      throw AuthException('Server tidak merespons. Coba lagi sebentar lagi.');
+    } catch (_) {
+      throw AuthException(
+        'Tidak dapat terhubung ke server. Periksa koneksimu.',
+      );
     }
   }
 
@@ -312,12 +487,15 @@ class AuthService {
     final map = user is Map<String, dynamic> ? user : <String, dynamic>{};
     final token = json['csrfToken'];
     if (token is String && token.isNotEmpty) AuthSession.csrfToken = token;
-    return AuthSession.current = AuthUser(
+    final started = AuthSession.current = AuthUser(
       id: map['id'] is int ? map['id'] as int : null,
       username: (map['username'] ?? fallbackUsername).toString(),
       role: map['role']?.toString(),
       isStaff: map['is_staff'] == true,
     );
+    // Simpan agar pengguna tetap masuk setelah aplikasi ditutup.
+    unawaited(AuthSession.save());
+    return started;
   }
 
   /// Menyimpan cookie sesi dari header `set-cookie` (package http tidak punya

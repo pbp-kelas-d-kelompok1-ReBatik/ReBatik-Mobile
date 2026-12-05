@@ -10,6 +10,7 @@ import 'package:rebatik_mobile/screens/donasi/donasi_page.dart';
 import 'package:rebatik_mobile/screens/marketplace/screens/dropoff_list_page.dart';
 import 'package:rebatik_mobile/screens/marketplace/screens/product_list_page.dart';
 import 'package:rebatik_mobile/screens/menu.dart';
+import 'package:rebatik_mobile/screens/settings/account_settings_page.dart';
 import 'package:rebatik_mobile/screens/upcycling/upcycling_page.dart';
 import 'package:rebatik_mobile/screens/rewards/rewards_page.dart';
 
@@ -135,6 +136,14 @@ class LeftDrawer extends StatelessWidget {
             ),
           ),
           const Divider(),
+          ListTile(
+            leading: const Icon(Icons.manage_accounts_outlined),
+            title: const Text('Atur Akun'),
+            onTap: () => Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const AccountSettingsPage()),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Keluar'),

@@ -230,6 +230,55 @@ class AuthService {
     }
   }
 
+  /// Menghapus akun yang sedang masuk di server (permanen). Setelah berhasil,
+  /// username dan email yang sama bisa dipakai mendaftar lagi.
+  Future<void> deleteAccount() async {
+    if (useMock) {
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      return;
+    }
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      'Origin': ApiConfig.baseUrl,
+      'Referer': '${ApiConfig.baseUrl}/',
+    };
+    final cookie = AuthSession.cookieHeader;
+    if (cookie != null) headers['Cookie'] = cookie;
+    final csrf = AuthSession.csrfToken;
+    if (csrf != null) headers['X-CSRFToken'] = csrf;
+
+    try {
+      final response = await _client
+          .post(
+            ApiConfig.uri('$_base/delete-account/'),
+            headers: headers,
+            body: '{}',
+          )
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode >= 200 && response.statusCode < 300) return;
+      if (response.statusCode == 404 || response.statusCode == 405) {
+        throw AuthException(
+          'Hapus akun belum tersedia di server. Hubungi admin ReBatik.',
+        );
+      }
+      if (response.statusCode == 401 || response.statusCode == 403) {
+        throw AuthException('Sesi berakhir. Masuk lagi lalu coba hapus akun.');
+      }
+      throw AuthException(
+        'Gagal menghapus akun (kode ${response.statusCode}). Coba lagi.',
+      );
+    } on AuthException {
+      rethrow;
+    } on TimeoutException {
+      throw AuthException('Server tidak merespons. Coba lagi sebentar lagi.');
+    } catch (_) {
+      throw AuthException(
+        'Tidak dapat terhubung ke server. Periksa koneksimu.',
+      );
+    }
+  }
+
   /// Meminta server mengirim kode atur ulang password ke [email].
   Future<void> forgotPassword({required String email}) async {
     if (useMock) {

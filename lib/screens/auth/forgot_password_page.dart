@@ -55,9 +55,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     final sidePad = (width * 0.08).clamp(20.0, 40.0);
     final textPad = (width * 0.15).clamp(40.0, 80.0);
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final mascotSize = (height * 0.2).clamp(120.0, 200.0);
 
     return AuthScaffold(
+      background: AppAssets.bgForgot,
       showBack: true,
       child: Form(
         key: _formKey,
@@ -109,41 +109,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               ),
             ),
             const Spacer(),
-            if (!keyboardOpen)
-              Padding(
-                padding: EdgeInsets.only(bottom: height * 0.07, top: 8),
-                child: Center(
-                  child: SizedBox(
-                    height: mascotSize,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Image.asset(AppAssets.thinkingMascot, height: mascotSize),
-                        Positioned(
-                          right: -40,
-                          top: 4,
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFF4E6),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AuthStyle.accent,
-                                width: 1.5,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.lock_reset,
-                              size: 22,
-                              color: AuthStyle.accent,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+            // Maskot sudah menyatu dengan gambar latar, sisakan ruang di bawah.
+            SizedBox(height: keyboardOpen ? 16 : height * 0.22),
           ],
         ),
       ),

@@ -39,67 +39,40 @@ class _FashionPreferencePageState extends State<FashionPreferencePage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Batik Custom',
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      useGradientBackground: false,
+      backgroundColor: AppColors.homeCreamLight,
+      body: WizardLayout(
+        bottom: PrimaryActionButton(
+          label: 'Lanjutkan',
+          trailingIcon: Icons.arrow_forward,
+          expand: true,
+          onPressed: _selected == null ? null : _next,
+        ),
         children: [
-          const CustomHeader(
-            eyebrow: 'LANGKAH 1 DARI 3',
+          const WizardHeader(
+            step: 1,
             title: 'Pilih Kategori Fashion',
             subtitle: 'Pilih kategori outfit yang ingin kamu eksplorasi.',
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           for (final entry in kFashionPreferences.entries) ...[
-            OptionCard(
+            ChoiceTile(
               selected: _selected == entry.key,
               onTap: () => setState(() => _selected = entry.key),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      _images[entry.key]!,
-                      width: 96,
-                      height: 120,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => const SizedBox(
-                        width: 96,
-                        height: 120,
-                        child: Icon(Icons.checkroom_outlined, size: 36),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _titles[entry.key]!,
-                          style: const TextStyle(
-                            color: AppColors.brownDark,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          entry.value,
-                          style: const TextStyle(color: AppColors.brownMuted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              title: _titles[entry.key]!,
+              subtitle: entry.value,
+              image: Image.asset(
+                _images[entry.key]!,
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                errorBuilder: (context, error, stackTrace) => const ColoredBox(
+                  color: AppColors.cream,
+                  child: Icon(Icons.checkroom_outlined, size: 36),
+                ),
               ),
             ),
             const SizedBox(height: 12),
           ],
-          const SizedBox(height: 8),
-          PrimaryActionButton(
-            label: 'Lanjutkan',
-            trailingIcon: Icons.arrow_forward,
-            expand: true,
-            onPressed: _selected == null ? null : _next,
-          ),
         ],
       ),
     );

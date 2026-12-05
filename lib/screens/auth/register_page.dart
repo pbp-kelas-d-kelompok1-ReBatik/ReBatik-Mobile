@@ -69,30 +69,37 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
+  /// Maskot di gambar latar mulai sekitar 66 persen tinggi layar; konten harus
+  /// selesai sebelum itu.
+  static const double _contentMaxFraction = 0.645;
+
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final height = MediaQuery.sizeOf(context).height;
+    final size = MediaQuery.sizeOf(context);
+    final width = size.width;
+    final height = size.height;
+    final topInset = MediaQuery.paddingOf(context).top;
     final sidePad = (width * 0.08).clamp(20.0, 40.0);
     final textPad = (width * 0.15).clamp(40.0, 80.0);
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
-    return AuthScaffold(
-      background: AppAssets.bgSignUp,
-      showBack: true,
-      child: Form(
+    final form = Form(
         key: _formKey,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 22),
-            const Center(child: AuthLogo()),
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
+            const Center(child: AuthLogo(iconSize: 44, fontSize: 26)),
+            const SizedBox(height: 8),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: textPad),
-              child: const Text('Sign Up', style: AuthStyle.title),
+              child: Text(
+                'Sign Up',
+                style: AuthStyle.title.copyWith(fontSize: 36),
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: textPad),
               child: const Text(
@@ -100,7 +107,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 style: AuthStyle.subtitle,
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 10),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: sidePad),
               child: Column(
@@ -113,8 +120,9 @@ class _RegisterPageState extends State<RegisterPage> {
                     autofillHints: const [AutofillHints.newUsername],
                     validator: AuthValidators.username,
                     enabled: !_loading,
+                    dense: true,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   AuthTextField(
                     controller: _email,
                     hint: 'Email',
@@ -123,8 +131,9 @@ class _RegisterPageState extends State<RegisterPage> {
                     autofillHints: const [AutofillHints.email],
                     validator: AuthValidators.email,
                     enabled: !_loading,
+                    dense: true,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   AuthTextField(
                     controller: _password,
                     hint: 'Password',
@@ -133,8 +142,9 @@ class _RegisterPageState extends State<RegisterPage> {
                     autofillHints: const [AutofillHints.newPassword],
                     validator: AuthValidators.password,
                     enabled: !_loading,
+                    dense: true,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   AuthTextField(
                     controller: _confirm,
                     hint: 'Konfirmasi Password',
@@ -148,21 +158,22 @@ class _RegisterPageState extends State<RegisterPage> {
                     },
                     onSubmitted: (_) => _submit(),
                     enabled: !_loading,
+                    dense: true,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   AuthButton(
                     label: 'Sign Up',
                     gradient: AuthStyle.orangeButton,
                     loading: _loading,
                     onPressed: _submit,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
                   const AuthDivider('atau daftar dengan'),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   GoogleButton(
                     onPressed: _loading ? null : _google,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
                   Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -181,10 +192,37 @@ class _RegisterPageState extends State<RegisterPage> {
                 ],
               ),
             ),
-            const Spacer(),
-            // Maskot sudah menyatu dengan gambar latar, sisakan ruang di bawah.
-            SizedBox(height: keyboardOpen ? 16 : height * 0.22),
           ],
+        ),
+      );
+
+    // Keyboard terbuka: maskot tertutup keyboard, biarkan konten scroll biasa.
+    if (keyboardOpen) {
+      return AuthScaffold(
+        background: AppAssets.bgSignUp,
+        showBack: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [form, const SizedBox(height: 16)],
+        ),
+      );
+    }
+
+    // Keyboard tertutup: konten dibatasi di atas maskot. Kalau tidak muat,
+    // otomatis diperkecil sedikit supaya tidak menabrak maskot.
+    final maxContentHeight = height * _contentMaxFraction - topInset;
+    return AuthScaffold(
+      background: AppAssets.bgSignUp,
+      showBack: true,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          height: maxContentHeight,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.topCenter,
+            child: SizedBox(width: width, child: form),
+          ),
         ),
       ),
     );

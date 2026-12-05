@@ -28,7 +28,7 @@ class UpcyclingPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: rebatikAppBar('Upcycling'),
-      drawer: const LeftDrawer(),
+      drawer: const LeftDrawer(active: DrawerDestination.upcycling),
       body: DecoratedBox(
         decoration: const BoxDecoration(gradient: AppGradients.hero),
         child: SizedBox.expand(

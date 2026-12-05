@@ -4,12 +4,19 @@ import 'package:rebatik_mobile/core/theme/app_theme.dart';
 import 'package:rebatik_mobile/core/theme/app_gradients.dart';
 import 'package:rebatik_mobile/screens/auth/forgot_password_page.dart';
 import 'package:rebatik_mobile/screens/auth/login_page.dart';
+import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/auth/register_page.dart';
 import 'package:rebatik_mobile/screens/menu.dart';
 import 'package:rebatik_mobile/screens/splash/splash_page.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Pulihkan sesi tersimpan: pengguna yang sudah masuk langsung ke beranda.
+  final restored = await AuthSession.restore();
+  // Sign In hanya tampil sekali di pembukaan pertama; setelah itu aplikasi
+  // langsung ke beranda (sebagai tamu bila belum ada akun).
+  if (!restored) await AuthSession.markLoginSeen();
+  runApp(MyApp(startAtLogin: !restored));
 }
 
 class MyApp extends StatelessWidget {

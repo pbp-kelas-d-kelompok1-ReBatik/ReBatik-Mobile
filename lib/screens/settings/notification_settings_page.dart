@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/screens/settings/services/notification_prefs.dart';
@@ -58,13 +59,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.storyMahogany,
-      appBar: settingsAppBar(
-        leading: IconButton(
-          tooltip: 'Kembali',
-          icon: const Icon(Icons.arrow_back, size: 30),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-      ),
+      // Sudah berada di pengaturan notifikasi: lonceng tidak perlu berpindah.
+      appBar: RebatikHomeAppBar(onBellTap: () {}),
       body: SettingsSheet(
         bottom: SafeArea(
           top: false,

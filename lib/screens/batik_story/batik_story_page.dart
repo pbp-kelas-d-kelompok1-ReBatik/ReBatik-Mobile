@@ -271,7 +271,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
           const SizedBox(width: 6),
         ],
       ),
-      drawer: const LeftDrawer(),
+      drawer: const LeftDrawer(active: DrawerDestination.batikStory),
       body: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
         child: DecoratedBox(

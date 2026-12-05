@@ -16,6 +16,9 @@ Future<void> signInWithGoogleFlow(
   try {
     final result = await auth.loginWithGoogle();
     if (result == null || !context.mounted) return;
+    if (AuthSession.saveError != null) {
+      showAuthSnack(context, AuthSession.saveFailedMessage);
+    }
     final Widget next = result.isNew
         ? const RegisterSuccessPage()
         : const ReBatikPage();

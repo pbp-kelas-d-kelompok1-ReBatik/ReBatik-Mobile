@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/screens/auth/login_page.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
-import 'package:rebatik_mobile/screens/batik_story/widgets/story_app_bar.dart';
 import 'package:rebatik_mobile/screens/settings/notification_settings_page.dart';
 import 'package:rebatik_mobile/screens/settings/widgets/delete_account_dialog.dart';
 import 'package:rebatik_mobile/screens/settings/widgets/settings_widgets.dart';
@@ -131,20 +131,8 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.storyMahogany,
-      drawer: const LeftDrawer(),
-      appBar: settingsAppBar(
-        leading: Builder(
-          builder: (context) => IconButton(
-            tooltip: 'Menu',
-            icon: const Icon(Icons.menu, size: 32),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
-        ),
-        action: StoryBellButton(
-          count: widget.notificationCount,
-          onPressed: _openNotificationSettings,
-        ),
-      ),
+      drawer: const LeftDrawer(active: DrawerDestination.accountSettings),
+      appBar: RebatikHomeAppBar(onBellTap: _openNotificationSettings),
       body: SettingsSheet(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),

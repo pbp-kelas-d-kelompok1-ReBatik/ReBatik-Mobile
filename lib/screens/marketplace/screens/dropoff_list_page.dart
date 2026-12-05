@@ -48,7 +48,7 @@ class _DropOffListPageState extends State<DropOffListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: widget.showDrawer ? const LeftDrawer() : null,
+      drawer: widget.showDrawer ? const LeftDrawer(active: DrawerDestination.dropOff) : null,
       backgroundColor: AppColors.background,
       appBar: marketplaceAppBar('Drop-Off Point'),
       body: Column(

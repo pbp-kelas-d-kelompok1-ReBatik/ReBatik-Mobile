@@ -44,6 +44,9 @@ class _LoginPageState extends State<LoginPage> {
         password: _password.text,
       );
       if (!mounted) return;
+      if (AuthSession.saveError != null) {
+        showAuthSnack(context, AuthSession.saveFailedMessage);
+      }
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const ReBatikPage()),
         (_) => false,
@@ -53,6 +56,18 @@ class _LoginPageState extends State<LoginPage> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Masuk ke beranda tanpa akun. Sesi dikosongkan supaya drawer dan fitur
+  /// yang butuh login memperlakukan pengguna sebagai tamu.
+  void _continueAsGuest() {
+    FocusScope.of(context).unfocus();
+    AuthSession.clear();
+    AuthSession.rememberGuest();
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const ReBatikPage()),
+      (_) => false,
+    );
   }
 
   Future<void> _google() async {
@@ -193,6 +208,31 @@ class _LoginPageState extends State<LoginPage> {
                       child: const Text('Sign Up', style: AuthStyle.link),
                     ),
                   ],
+                ),
+                const SizedBox(height: 4),
+                Center(
+                  child: TextButton(
+                    onPressed: _loading ? null : _continueAsGuest,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AuthStyle.accent,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      minimumSize: const Size(0, 36),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      'Lanjut sebagai Tamu',
+                      style: AuthStyle.body.copyWith(
+                        color: AuthStyle.accent,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        decoration: TextDecoration.underline,
+                        decorationColor: AuthStyle.accent,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

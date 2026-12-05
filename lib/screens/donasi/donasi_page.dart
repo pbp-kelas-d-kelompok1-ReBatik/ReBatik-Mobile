@@ -17,7 +17,7 @@ class DonasiPage extends StatelessWidget {
         backgroundColor: const Color(0xFF795548),
         foregroundColor: Colors.white,
       ),
-      drawer: const LeftDrawer(),
+      drawer: const LeftDrawer(active: DrawerDestination.donasi),
 
       body: Center(
         child: Padding(

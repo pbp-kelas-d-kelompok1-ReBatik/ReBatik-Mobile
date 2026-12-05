@@ -115,6 +115,16 @@ void main() {
       expect(StoryOrigin.labelOf(origins, 'ATLANTIS'), isNull);
     });
 
+    test('firstSentence mengambil kalimat pertama dan memotong yang panjang', () {
+      expect(firstSentence('Simbol kesucian. Juga keseimbangan.'), 'Simbol kesucian.');
+      expect(firstSentence('  tanpa titik  '), 'tanpa titik');
+      expect(firstSentence(''), '');
+      final long = '${'kata ' * 40}selesai.';
+      final cut = firstSentence(long, maxChars: 20);
+      expect(cut.endsWith('…'), isTrue);
+      expect(cut.length, lessThanOrEqualTo(21));
+    });
+
     test('truncateWords memotong seperti truncatewords Django', () {
       expect(truncateWords('satu dua tiga', 5), 'satu dua tiga');
       expect(truncateWords('satu dua tiga empat', 2), 'satu dua …');
@@ -274,7 +284,6 @@ void main() {
         MaterialApp(
           home: BatikStoryPage(
             service: BatikStoryService(client: _fakeServer(log)),
-            animateHero: false,
           ),
         ),
       );
@@ -290,8 +299,9 @@ void main() {
       expect(find.text('Parang Rusak'), findsOneWidget);
       expect(find.text('Mega Mendung'), findsOneWidget);
       expect(find.text('2 Cerita'), findsOneWidget);
-      expect(find.textContaining('Menampilkan 2 cerita'), findsOneWidget);
-      expect(find.text('Baca Cerita →'), findsNWidgets(2));
+      // Teks status hanya muncul saat ada pencarian atau filter aktif.
+      expect(find.textContaining('Menampilkan'), findsNothing);
+      expect(find.text('Baca Cerita'), findsNWidgets(2));
       // Tamu tidak melihat aksi staff.
       expect(find.text('Edit'), findsNothing);
       expect(find.text('Tambahkan Motif Batik'), findsNothing);
@@ -357,13 +367,32 @@ void main() {
     ) async {
       await pumpPage(tester);
 
-      await tester.tap(find.text('Baca Cerita →').first);
+      await tester.tap(find.text('Baca Cerita').first);
       await tester.pumpAndSettle();
 
-      expect(find.text('Sejarah'), findsOneWidget);
+      // 'Sejarah' muncul di tab dan sebagai judul isi tab yang aktif.
+      expect(find.text('Sejarah'), findsNWidgets(2));
       expect(find.text('Filosofi'), findsWidgets);
       expect(find.text('Makna'), findsOneWidget);
       expect(find.text('Motif klasik keraton.'), findsOneWidget);
+    });
+
+    testWidgets('tab Filosofi di detail menampilkan filosofi motif', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+
+      await tester.tap(find.text('Baca Cerita').first);
+      await tester.pumpAndSettle();
+      // Kutipan di atas tab juga memuat filosofi, jadi sebelum pindah tab
+      // teks itu baru muncul satu kali.
+      expect(find.text('Simbol perjuangan.'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(InkWell, 'Filosofi'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Simbol perjuangan.'), findsNWidgets(2));
+      expect(find.text('Motif klasik keraton.'), findsNothing);
     });
   });
 

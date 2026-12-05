@@ -77,4 +77,13 @@ class AppAssets {
   /// Ilustrasi tombol submit pada akhir form Upcycling.
   static const String submitButton =
       'assets/images/upcycling/submit-button.svg';
+
+  /// Foto kain batik untuk latar hero Batik Story.
+  static const String storyHeroBg = 'assets/images/story/bg-batik.webp';
+
+  /// Ornamen flora emas transparan (sudut kiri bawah) untuk dekorasi Batik Story.
+  static const String storyOrnament = 'assets/images/story/ornament-corner.png';
+
+  /// Ilustrasi candi dan awan untuk header detail Batik Story.
+  static const String storyTemple = 'assets/images/story/temple.png';
 }

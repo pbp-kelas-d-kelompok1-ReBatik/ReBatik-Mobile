@@ -91,7 +91,6 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
       controller.dispose,
     );
     if (email != null && mounted) {
-      // TODO: kirim ke endpoint ubah email di backend bila sudah tersedia.
       _message('Permintaan ubah email ke $email dicatat.');
     }
   }

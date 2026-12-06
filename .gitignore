@@ -46,3 +46,22 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# ReBatik Android Release Signing
+android/key.properties
+android/app/*.jks
+android/app/*.keystore
+*-base64.txt
+
+# Android release signing credentials
+*.jks
+*.keystore
+android/key.properties
+*-base64.txt
+
+# Android generated build files
+/android/build/
+
+
+# Konfigurasi lokal (API_BASE_URL, GOOGLE_SERVER_CLIENT_ID). Salin dari env.example.json
+env.json

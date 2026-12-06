@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/batik_custom/fashion_preference_page.dart';
 import 'package:rebatik_mobile/screens/batik_custom/models/custom_models.dart';
@@ -119,8 +120,9 @@ void main() {
     });
 
     test('parseHexColor menolak nilai tidak valid', () {
-      expect(parseHexColor('#ffffff'), const Color(0xFFFFFFFF));
-      expect(parseHexColor('xyz'), const Color(0xFF874A29));
+      expect(parseHexColor('#ffffff'), Colors.white);
+      expect(parseHexColor(AppColors.customTintHex), AppColors.customTint);
+      expect(parseHexColor('xyz'), AppColors.customTint);
       expect(isValidHexColor('#874a29'), isTrue);
       expect(isValidHexColor('874a29'), isFalse);
     });

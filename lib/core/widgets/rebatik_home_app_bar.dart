@@ -10,9 +10,9 @@ import '../../screens/batik_story/widgets/story_dialogs.dart'
 import '../../screens/notifications/notifications_page.dart';
 import 'coming_soon_page.dart';
 
-const Color _cream = Color(0xFFFFF4E2);
-const Color _gold = Color(0xFFC98A3A);
-const Color _badgeRed = Color(0xFFE8262E);
+const Color _cream = AppColors.navbarCream;
+const Color _gold = AppColors.brandOutline;
+const Color _badgeRed = AppColors.unreadBadge;
 
 // App bar utama ReBatik: hamburger (atau panah kembali bila halaman tidak
 // punya drawer), logo bulat berbingkai emas, tulisan "ReBatik" italic dengan
@@ -100,7 +100,7 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
             height: 46,
             padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF1DC),
+              color: AppColors.headerSurface,
               shape: BoxShape.circle,
               border: Border.all(color: _gold, width: 2.5),
             ),

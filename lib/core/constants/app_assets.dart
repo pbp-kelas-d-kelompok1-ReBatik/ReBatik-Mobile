@@ -24,6 +24,10 @@ class AppAssets {
   // Logo utama ReBatik.
   static const String logo = 'assets/images/branding/logo-rebatik.png';
 
+  static const String homeDirectory = 'assets/images/home';
+  static const String backgroundDots = '$homeDirectory/dots.svg';
+  static const String cornerFlower = '$homeDirectory/corner-flower.svg';
+
   // Maskot untuk empty state ketika pengguna belum memiliki permintaan.
   static const String cryingMascot = 'assets/images/mascot/crying.webp';
 

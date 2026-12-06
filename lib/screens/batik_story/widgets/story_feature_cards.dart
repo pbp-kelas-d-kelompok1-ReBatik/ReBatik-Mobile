@@ -68,7 +68,7 @@ class _FeatureCard extends StatelessWidget {
           borderRadius: radius,
           boxShadow: const [
             BoxShadow(
-              color: Color(0x2E6B2B14),
+              color: AppColors.storyFeatureShadow,
               blurRadius: 10,
               offset: Offset(0, 5),
             ),

@@ -49,7 +49,7 @@ class StoryFilterBar extends StatelessWidget {
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x4D3F1A0D),
+            color: AppColors.mahoganyShadow,
             blurRadius: 14,
             offset: Offset(0, 8),
           ),
@@ -126,11 +126,11 @@ class _SearchField extends StatelessWidget {
     return Container(
       height: 48,
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF3E3),
+        color: AppColors.filterSurface,
         borderRadius: BorderRadius.circular(999),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x33000000),
+            color: AppColors.subtleBlackShadow,
             blurRadius: 6,
             offset: Offset(0, 3),
           ),
@@ -205,11 +205,11 @@ class _FilterButton extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFD27A), Color(0xFFF0A93A)],
+              colors: [AppColors.storyActionStart, AppColors.storyActionEnd],
             ),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x4D000000),
+                color: AppColors.darkControlShadow,
                 blurRadius: 6,
                 offset: Offset(0, 3),
               ),
@@ -247,7 +247,7 @@ class _Options extends StatelessWidget {
 
   static const _label = TextStyle(
     fontSize: 12.5,
-    color: Color(0xFFFFE9CC),
+    color: AppColors.storyFilterText,
     fontWeight: FontWeight.w500,
   );
 
@@ -399,7 +399,7 @@ class _Segment extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: selected ? AppColors.storyInk : const Color(0xFFFFE9CC),
+                color: selected ? AppColors.storyInk : AppColors.storyFilterText,
               ),
             ),
           ),

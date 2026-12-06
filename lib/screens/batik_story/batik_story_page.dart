@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/widgets/login_guard.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/batik_custom/batik_custom_page.dart';
 import 'package:rebatik_mobile/screens/batik_story/batik_story_detail_page.dart';
@@ -29,15 +31,13 @@ class BatikStoryPage extends StatefulWidget {
   const BatikStoryPage({
     super.key,
     this.service,
-    this.notificationCount = 8,
+    this.notificationCount,
   });
 
   /// Bisa diganti saat testing.
   final BatikStoryService? service;
 
-  /// Jumlah notifikasi pada lonceng di app bar. Nilai awal mengikuti mockup;
-  /// ganti dengan data notifikasi sungguhan saat fiturnya tersedia.
-  final int notificationCount;
+  final int? notificationCount;
 
   @override
   State<BatikStoryPage> createState() => _BatikStoryPageState();
@@ -263,14 +263,21 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
     final isStaff = AuthSession.current?.isStaff ?? false;
 
     return Scaffold(
+      bottomNavigationBar: const ReBatikBottomNav(
+        selected: ReBatikTab.story,
+        isTabRoot: true,
+      ),
       backgroundColor: AppColors.storyMahogany,
       appBar: storyAppBar(
         title: 'Batik Story',
         showFlowerMark: true,
         actions: [
-          StoryBellButton(
-            count: widget.notificationCount,
-            onPressed: () => _showMessage('Notifikasi segera hadir.'),
+          ValueListenableBuilder<int>(
+            valueListenable: DrawerCounters.notifications,
+            builder: (context, unread, _) => StoryBellButton(
+              count: widget.notificationCount ?? unread,
+              onPressed: () => _showMessage('Notifikasi segera hadir.'),
+            ),
           ),
           const SizedBox(width: 6),
         ],
@@ -278,14 +285,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       drawer: const LeftDrawer(active: DrawerDestination.batikStory),
       body: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.storySheetTop, AppColors.storySheetBottom],
-            ),
-          ),
+        child: ReBatikBackdrop(
           child: RefreshIndicator(
             color: AppColors.storyMahogany,
             onRefresh: _refresh,
@@ -503,11 +503,11 @@ class _CollectionHeader extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFD98F), Color(0xFFF3B24A)],
+              colors: [AppColors.storyBadgeStart, AppColors.storyBadgeEnd],
             ),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x33C77A12),
+                color: AppColors.storyBadgeShadow,
                 blurRadius: 8,
                 offset: Offset(0, 3),
               ),

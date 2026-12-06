@@ -43,7 +43,7 @@ AppBar storyAppBar({
               fontFamily: AppFonts.garamond,
               fontSize: 26,
               fontWeight: FontWeight.w600,
-              color: Color(0xFFFFF4E2),
+              color: AppColors.navbarCream,
             ),
           ),
         ),

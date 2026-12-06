@@ -190,7 +190,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       _ShareOption(
         label: 'WhatsApp',
         badge: const _Badge(
-          color: Color(0xFF25D366),
+          color: AppColors.whatsAppGreen,
           child: Icon(Icons.phone, color: Colors.white, size: 22),
         ),
         onTap: () => _open(
@@ -204,10 +204,10 @@ class _ShareSheetState extends State<_ShareSheet> {
             begin: Alignment.bottomLeft,
             end: Alignment.topRight,
             colors: [
-              Color(0xFFFEDA75),
-              Color(0xFFFA7E1E),
-              Color(0xFFD62976),
-              Color(0xFF4F5BD5),
+              AppColors.instagramGold,
+              AppColors.instagramOrange,
+              AppColors.instagramPink,
+              AppColors.instagramIndigo,
             ],
           ),
           child: Icon(Icons.camera_alt_outlined, color: Colors.white, size: 24),
@@ -221,7 +221,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       _ShareOption(
         label: 'Telegram',
         badge: const _Badge(
-          color: Color(0xFF2AABEE),
+          color: AppColors.telegramBlue,
           child: Icon(Icons.send, color: Colors.white, size: 21),
         ),
         onTap: () => _open(
@@ -231,7 +231,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       _ShareOption(
         label: 'Facebook',
         badge: const _Badge(
-          color: Color(0xFF1877F2),
+          color: AppColors.facebookBlue,
           child: Text(
             'f',
             style: TextStyle(
@@ -310,14 +310,14 @@ class _ShareSheetState extends State<_ShareSheet> {
                         height: 5,
                         margin: const EdgeInsets.only(top: 6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFC9B6A3),
+                          color: AppColors.shareDragHandle,
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
                       Align(
                         alignment: Alignment.topRight,
                         child: Material(
-                          color: const Color(0xFFFFF6E8),
+                          color: AppColors.storyPanel,
                           shape: const CircleBorder(
                             side: BorderSide(color: AppColors.storyCardBorder),
                           ),
@@ -404,7 +404,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFE9E5),
+                        color: AppColors.shareErrorSurface,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: AppColors.danger),
                       ),
@@ -460,7 +460,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = filled ? AppColors.storyInk : const Color(0xFFFFF4E2);
+    final fg = filled ? AppColors.storyInk : AppColors.navbarCream;
     return Material(
       color: Colors.transparent,
       child: Ink(
@@ -470,7 +470,7 @@ class _ActionButton extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: filled
-                ? const [Color(0xFFFFD98F), Color(0xFFF0A93A)]
+                ? const [AppColors.storyBadgeStart, AppColors.storyActionEnd]
                 : const [
                     AppColors.storyMahoganyLight,
                     AppColors.storyMahoganyDark,
@@ -478,7 +478,7 @@ class _ActionButton extends StatelessWidget {
           ),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x40000000),
+              color: AppColors.dialogShadow,
               blurRadius: 8,
               offset: Offset(0, 3),
             ),
@@ -546,10 +546,10 @@ class _OptionTile extends StatelessWidget {
       button: true,
       label: 'Bagikan lewat ${option.label}',
       child: Material(
-        color: const Color(0xFFFFF8EE),
+        color: AppColors.storyCard,
         borderRadius: BorderRadius.circular(20),
         elevation: 2,
-        shadowColor: const Color(0x336B2B14),
+        shadowColor: AppColors.storyShareOptionShadow,
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,

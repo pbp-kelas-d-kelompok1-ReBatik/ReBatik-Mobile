@@ -200,7 +200,7 @@ class _KawungPainter extends CustomPainter {
 
   final double cell;
 
-  static const _petal = Color(0xFFFFF1DE);
+  static const _petal = AppColors.kawungPetal;
   static const _ground = AppColors.storyMahogany;
 
   void _lens(

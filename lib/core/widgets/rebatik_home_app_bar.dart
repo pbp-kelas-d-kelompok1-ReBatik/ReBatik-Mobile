@@ -6,6 +6,7 @@ import '../constants/app_assets.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import '../../screens/batik_story/widgets/story_dialogs.dart' show showLoginRequired;
+import '../../screens/notifications/notifications_page.dart';
 import 'coming_soon_page.dart';
 
 const Color _cream = Color(0xFFFFF4E2);
@@ -54,7 +55,11 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       return;
     }
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => ComingSoonPage(title: title)),
+      MaterialPageRoute<void>(
+        builder: (_) => title == 'Notifikasi'
+            ? const NotificationsPage()
+            : ComingSoonPage(title: title),
+      ),
     );
   }
 

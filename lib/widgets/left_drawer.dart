@@ -14,6 +14,9 @@ import '../screens/donasi/donasi_page.dart';
 import '../screens/marketplace/screens/dropoff_list_page.dart';
 import '../screens/marketplace/screens/product_list_page.dart';
 import '../screens/menu.dart';
+import '../screens/notifications/notification_store.dart';
+import '../screens/notifications/notifications_page.dart';
+import '../screens/orders/my_orders_page.dart';
 import '../screens/rewards/rewards_page.dart';
 import '../screens/settings/account_settings_page.dart';
 import '../screens/upcycling/upcycling_page.dart';
@@ -29,6 +32,7 @@ enum DrawerDestination {
   marketplace,
   dropOff,
   accountSettings,
+  myOrders,
   none,
 }
 
@@ -37,10 +41,10 @@ enum DrawerDestination {
 class DrawerCounters {
   DrawerCounters._();
 
-  // Data contoh (sesuai mockup) sampai keranjang dan notifikasi tersambung ke
-  // API. Ganti dengan 0 / nilai asli dari server.
+  // Keranjang masih data contoh sampai tersambung ke API. Angka notifikasi
+  // diatur oleh NotificationStore (jumlah yang belum dibaca).
   static final ValueNotifier<int> cart = ValueNotifier<int>(3);
-  static final ValueNotifier<int> notifications = ValueNotifier<int>(8);
+  static final ValueNotifier<int> notifications = ValueNotifier<int>(0);
 }
 
 const Color _ink = Color(0xFF4A2412);
@@ -157,8 +161,8 @@ class LeftDrawer extends StatelessWidget {
         (_) => const ComingSoonPage(title: 'Keranjang'),
         counter: DrawerCounters.cart),
     _item(context, 'Pesanan Saya', Icons.inventory_2_outlined,
-        DrawerDestination.none,
-        (_) => const ComingSoonPage(title: 'Pesanan Saya')),
+        DrawerDestination.myOrders,
+        (_) => const MyOrdersPage(showDrawer: true)),
     _item(context, 'Riwayat Poin', Icons.card_giftcard_outlined,
         DrawerDestination.rewards, (_) => const RewardsPage()),
     _item(context, 'Batik Story', Icons.menu_book_outlined,
@@ -365,7 +369,7 @@ class _NotificationBell extends StatelessWidget {
             color: const Color(0xFFFFF4E2),
             onPressed: () => _open(
               context,
-              (_) => const ComingSoonPage(title: 'Notifikasi'),
+              (_) => const NotificationsPage(),
             ),
           ),
           if (count > 0)
@@ -675,6 +679,7 @@ class _DrawerFooterState extends State<_DrawerFooter> {
 
   void _logout() {
     AuthSession.clear();
+    NotificationStore.clear();
     AuthSession.rememberGuest();
     Navigator.pushAndRemoveUntil(
       context,

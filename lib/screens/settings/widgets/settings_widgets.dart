@@ -65,7 +65,7 @@ AppBar settingsAppBar({
         ),
       ],
     ),
-    actions: [if (action != null) action, const SizedBox(width: 8)],
+    actions: [?action, const SizedBox(width: 8)],
   );
 }
 
@@ -133,7 +133,7 @@ class SettingsSheet extends StatelessWidget {
               Column(
                 children: [
                   Expanded(child: child),
-                  if (bottom != null) bottom!,
+                  ?bottom,
                 ],
               ),
             ],

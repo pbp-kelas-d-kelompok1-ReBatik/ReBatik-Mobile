@@ -229,9 +229,12 @@ void main() {
       expect(find.text('Pilih Kategori Fashion'), findsOneWidget);
       expect(find.text('Women'), findsOneWidget);
       expect(find.text('Men'), findsOneWidget);
-      expect(find.text('Unisex'), findsOneWidget);
 
-      await tester.tap(find.text('Men'));
+      final unisex = find.text('Unisex');
+      await tester.scrollUntilVisible(unisex, 120);
+      await tester.pumpAndSettle();
+      expect(unisex.hitTestable(), findsOneWidget);
+      await tester.tap(unisex);
       await tester.pump();
       expect(find.byIcon(Icons.check), findsOneWidget);
     });

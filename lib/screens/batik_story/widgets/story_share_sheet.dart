@@ -123,7 +123,9 @@ class _ShareSheetState extends State<_ShareSheet> {
   Future<Uint8List> _renderCard() async {
     await WidgetsBinding.instance.endOfFrame;
     final cardContext = _cardKey.currentContext;
-    if (cardContext == null) throw StateError('Kartu belum tampil di layar.');
+    if (cardContext == null || !cardContext.mounted) {
+      throw StateError('Kartu belum tampil di layar.');
+    }
     final boundary = cardContext.findRenderObject() as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 3);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);

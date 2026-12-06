@@ -8,7 +8,7 @@ import '../batik_custom/services/batik_custom_service.dart';
 import '../batik_custom/models/custom_models.dart';
 import '../orders/order_stage.dart';
 
-/// Jenis notifikasi (nentuin tab & ikon).
+// Jenis notifikasi (nentuin tab & ikon).
 enum NotificationKind { order, points, promo, info }
 
 class AppNotification {
@@ -23,7 +23,7 @@ class AppNotification {
     this.orderId,
   });
 
-  /// Kunci unik biar gak dobel.
+  // Kunci unik biar gak dobel.
   final String key;
   final NotificationKind kind;
   final IconData icon;
@@ -45,7 +45,7 @@ class AppNotification {
   );
 }
 
-/// Penyimpanan notifikasi di memori, angka lonceng = jumlah belum dibaca.
+// Penyimpanan notifikasi di memori, angka lonceng = jumlah belum dibaca.
 class NotificationStore {
   NotificationStore._();
 
@@ -122,7 +122,7 @@ class NotificationStore {
     );
   }
 
-  /// Catat notifikasi sesuai tahap pesanan, fresh = kejadian baru.
+  // Catat notifikasi sesuai tahap pesanan, fresh = kejadian baru.
   static void recordOrder(BatikOrder order, {bool fresh = false}) {
     final n = _forOrder(order, at: DateTime.now(), read: !fresh);
     if (_has(n.key)) return;
@@ -134,7 +134,7 @@ class NotificationStore {
     ]);
   }
 
-  /// Samakan notifikasi dengan daftar pesanan dari server.
+  // Samakan notifikasi dengan daftar pesanan dari server.
   static void syncOrders(List<BatikOrder> orders) {
     final list = [...items.value];
     var changed = false;
@@ -172,8 +172,8 @@ class NotificationStore {
   static Timer? _watch;
   static bool _watching = false;
 
-  /// Cek status pesanan tiap 30 detik, biar perubahan dari admin jadi
-  /// notifikasi walau user lagi di halaman lain. Aman dipanggil berkali-kali.
+  // Cek status pesanan tiap 30 detik, biar perubahan dari admin jadi
+  // notifikasi walau user lagi di halaman lain. Aman dipanggil berkali-kali.
   static void startOrderWatch() {
     if (_watch != null) return;
     _watch = Timer.periodic(const Duration(seconds: 30), (_) => _poll());
@@ -192,10 +192,10 @@ class NotificationStore {
     }
   }
 
-  /// Dipanggil saat logout.
+  // Dipanggil saat logout.
   static void clear() => _publish(const []);
 
-  /// Format waktu, mis. "5 menit yang lalu".
+  // Format waktu, mis. "5 menit yang lalu".
   static String timeLabel(DateTime t, {DateTime? now}) {
     now ??= DateTime.now();
     String two(int n) => n.toString().padLeft(2, '0');
@@ -211,8 +211,18 @@ class NotificationStore {
     }
     if (dayGap == 1) return 'Kemarin, $clock';
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
     return '${t.day} ${months[t.month - 1]}, $clock';
   }

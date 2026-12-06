@@ -5,6 +5,7 @@ import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_scaffold.dart';
 import 'models/custom_models.dart';
 import 'services/batik_custom_service.dart';
+import 'widgets/custom_decor.dart';
 import 'widgets/custom_widgets.dart';
 import 'widgets/pattern_preview.dart';
 
@@ -92,131 +93,214 @@ class _SavedDesignFormPageState extends State<SavedDesignFormPage> {
     }
   }
 
+  InputDecoration _decoration({String? hint, Widget? prefix}) {
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: prefix,
+      isDense: true,
+      filled: true,
+      fillColor: Colors.white,
+      counterText: '',
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      border: border(AppColors.border),
+      enabledBorder: border(AppColors.border),
+      focusedBorder: border(AppColors.button, 1.8),
+      errorBorder: border(AppColors.danger),
+      focusedErrorBorder: border(AppColors.danger, 1.8),
+    );
+  }
+
+  Widget _label(String text, {String? trailing}) => Padding(
+    padding: const EdgeInsets.only(top: 12, bottom: 5),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          text,
+          style: const TextStyle(
+            color: AppColors.homeBrownDark,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (trailing != null)
+          Text(
+            trailing,
+            style: const TextStyle(color: AppColors.brownMuted, fontSize: 12),
+          ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Edit Design',
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            PatternPreview(
-              imageUrl: widget.design.motifImageUrl,
-              settings: _preview,
+      useGradientBackground: false,
+      backgroundColor: AppColors.homeCreamLight,
+      body: OrnamentBackdrop(
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              OrnamentBackdrop.bottomPadding,
             ),
-            const SizedBox(height: 16),
-            SectionCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextFormField(
-                    controller: _title,
-                    maxLength: 150,
-                    decoration: customInputDecoration(
-                      'Judul desain',
-                      hint: 'Mis. Kawung untuk kemeja',
+            children: [
+              PatternPreviewFrame(
+                imageUrl: widget.design.motifImageUrl,
+                settings: _preview,
+              ),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  activeTrackColor: AppColors.homeBrownDark,
+                  inactiveTrackColor: AppColors.border,
+                  thumbColor: AppColors.homeBrownDark,
+                  overlayColor: AppColors.gold.withValues(alpha: 0.2),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _title,
+                      builder: (context, value, _) =>
+                          _label('Judul Desain', trailing: '${value.text.length}/150'),
                     ),
-                    onChanged: (_) => _serverErrors.remove('title'),
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) {
-                        return 'Judul desain tidak boleh kosong.';
-                      }
-                      return _serverErrors['title'];
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    initialValue: _layout,
-                    decoration: customInputDecoration('Susunan'),
-                    items: [
-                      for (final e in kLayouts.entries)
-                        DropdownMenuItem(value: e.key, child: Text(e.value)),
-                    ],
-                    onChanged: (v) => setState(() => _layout = v ?? _layout),
-                  ),
-                  const SizedBox(height: 16),
-                  Text('Ukuran motif (${_scale.round()}%)'),
-                  Slider(
-                    value: _scale,
-                    min: 40,
-                    max: 220,
-                    divisions: 36,
-                    onChanged: (v) => setState(() => _scale = v),
-                  ),
-                  DropdownButtonFormField<int>(
-                    initialValue: _rotation,
-                    decoration: customInputDecoration('Rotasi'),
-                    items: [
-                      for (final r in const [0, 90, 180, 270])
-                        DropdownMenuItem(value: r, child: Text('$r°')),
-                    ],
-                    onChanged: (v) => setState(() => _rotation = v ?? _rotation),
-                  ),
-                  const SizedBox(height: 16),
-                  Text('Jarak antar motif (${_gap.round()} px)'),
-                  Slider(
-                    value: _gap,
-                    min: 0,
-                    max: 60,
-                    divisions: 30,
-                    onChanged: (v) => setState(() => _gap = v),
-                  ),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _color,
-                    decoration: customInputDecoration(
-                      'Warna',
-                      hint: '#874a29',
-                    ).copyWith(
-                      prefixIcon: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: parseHexColor(_color.text),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.border),
+                    TextFormField(
+                      controller: _title,
+                      maxLength: 150,
+                      decoration: _decoration(hint: 'Mis. Kawung untuk kemeja'),
+                      onChanged: (_) => _serverErrors.remove('title'),
+                      validator: (v) {
+                        if (v == null || v.trim().isEmpty) {
+                          return 'Judul desain tidak boleh kosong.';
+                        }
+                        return _serverErrors['title'];
+                      },
+                    ),
+                    _label('Susunan'),
+                    DropdownButtonFormField<String>(
+                      initialValue: _layout,
+                      isExpanded: true,
+                      decoration: _decoration(),
+                      items: [
+                        for (final e in kLayouts.entries)
+                          DropdownMenuItem(value: e.key, child: Text(e.value)),
+                      ],
+                      onChanged: (v) => setState(() => _layout = v ?? _layout),
+                    ),
+                    _label('Ukuran Motif (${_scale.round()}%)'),
+                    Slider(
+                      value: _scale,
+                      min: 40,
+                      max: 220,
+                      divisions: 36,
+                      onChanged: (v) => setState(() => _scale = v),
+                    ),
+                    _label('Rotasi'),
+                    DropdownButtonFormField<int>(
+                      initialValue: _rotation,
+                      isExpanded: true,
+                      decoration: _decoration(),
+                      items: [
+                        for (final r in const [0, 90, 180, 270])
+                          DropdownMenuItem(value: r, child: Text('$r°')),
+                      ],
+                      onChanged: (v) =>
+                          setState(() => _rotation = v ?? _rotation),
+                    ),
+                    _label('Jarak antar Motif (${_gap.round()} px)'),
+                    Slider(
+                      value: _gap,
+                      min: 0,
+                      max: 60,
+                      divisions: 30,
+                      onChanged: (v) => setState(() => _gap = v),
+                    ),
+                    _label('Warna'),
+                    TextFormField(
+                      controller: _color,
+                      decoration: _decoration(
+                        hint: '#874a29',
+                        prefix: Padding(
+                          padding: const EdgeInsets.all(11),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: parseHexColor(_color.text),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: AppColors.border),
+                            ),
                           ),
                         ),
                       ),
+                      onChanged: (_) =>
+                          setState(() => _serverErrors.remove('color')),
+                      validator: (v) {
+                        if (!isValidHexColor(v ?? '')) {
+                          return 'Warna harus berformat #RRGGBB.';
+                        }
+                        return _serverErrors['color'];
+                      },
                     ),
-                    onChanged: (_) => setState(() => _serverErrors.remove('color')),
-                    validator: (v) {
-                      if (!isValidHexColor(v ?? '')) {
-                        return 'Warna harus berformat #RRGGBB.';
-                      }
-                      return _serverErrors['color'];
-                    },
+                    _label('Intensitas Warna (${_tint.round()}%)'),
+                    Slider(
+                      value: _tint,
+                      min: 0,
+                      max: 70,
+                      divisions: 14,
+                      onChanged: (v) => setState(() => _tint = v),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      activeThumbColor: AppColors.homeBrownDark,
+                      title: const Text(
+                        'Boleh dilihat lewat tautan bagikan',
+                        style: TextStyle(color: AppColors.homeBrownDark),
+                      ),
+                      value: _isPublic,
+                      onChanged: (v) => setState(() => _isPublic = v),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.homeBrownDark,
+                        side: const BorderSide(color: AppColors.homeBrown),
+                        shape: const StadiumBorder(),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      onPressed: _saving
+                          ? null
+                          : () => Navigator.of(context).maybePop(),
+                      child: const Text('Batal'),
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  Text('Intensitas warna (${_tint.round()}%)'),
-                  Slider(
-                    value: _tint,
-                    min: 0,
-                    max: 70,
-                    divisions: 14,
-                    onChanged: (v) => setState(() => _tint = v),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Boleh dilihat lewat tautan bagikan'),
-                    value: _isPublic,
-                    onChanged: (v) => setState(() => _isPublic = v),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 3,
+                    child: PrimaryActionButton(
+                      label: _saving ? 'Menyimpan...' : 'Simpan Perubahan',
+                      trailingIcon: Icons.check,
+                      expand: true,
+                      onPressed: _saving ? null : _submit,
+                    ),
                   ),
                 ],
               ),
-            ),
-            PrimaryActionButton(
-              label: _saving ? 'Menyimpan...' : 'Simpan Perubahan',
-              expand: true,
-              onPressed: _saving ? null : _submit,
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: _saving ? null : () => Navigator.of(context).maybePop(),
-              child: const Text('Batal'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

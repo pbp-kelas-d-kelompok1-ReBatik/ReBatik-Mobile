@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/rebatik_scaffold.dart';
 import 'models/custom_models.dart';
 import 'saved_design_form_page.dart';
 import 'services/batik_custom_service.dart';
+import 'widgets/custom_decor.dart';
 import 'widgets/custom_widgets.dart';
+import 'widgets/design_share_card.dart';
 import 'widgets/pattern_preview.dart';
 
 /// Detail desain tersimpan: pratinjau pola, pengaturan, edit, dan hapus.
@@ -71,78 +74,191 @@ class _SavedDesignDetailPageState extends State<SavedDesignDetailPage> {
     }
   }
 
+  void _share() {
+    final d = _design;
+    showDesignShareDialog(
+      context,
+      motifName: d.motifName,
+      imageUrl: d.motifImageUrl,
+      settings: PatternSettings.fromSaved(d),
+      paletteName: d.paletteName,
+      swatches: [d.color],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = _design;
     return ReBatikScaffold(
       title: 'Detail Desain',
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          PatternPreview(
-            imageUrl: d.motifImageUrl,
-            settings: PatternSettings.fromSaved(d),
+      useGradientBackground: false,
+      backgroundColor: AppColors.homeCreamLight,
+      body: OrnamentBackdrop(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            OrnamentBackdrop.bottomPadding,
           ),
-          const SizedBox(height: 16),
-          const Text(
-            'REBatik',
-            style: TextStyle(
-              color: AppColors.brownMuted,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.4,
+          children: [
+            PatternPreviewFrame(
+              imageUrl: d.motifImageUrl,
+              settings: PatternSettings.fromSaved(d),
             ),
-          ),
-          Text(
-            d.title,
-            style: const TextStyle(
-              color: AppColors.brownDark,
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SectionCard(
-            child: Column(
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                InfoRow('Motif', d.motifName),
-                InfoRow('Palet warna', d.paletteName.isEmpty ? 'Tidak dipilih' : d.paletteName),
-                InfoRow('Susunan', d.layoutLabel),
-                InfoRow('Ukuran motif', '${d.scale}%'),
-                InfoRow('Rotasi', '${d.rotation}°'),
-                InfoRow('Jarak', '${d.gap} px'),
-                InfoRow('Warna', d.color),
-                InfoRow('Intensitas', '${d.tint}%'),
-                InfoRow('Publik', d.isPublic ? 'Ya' : 'Tidak'),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        d.title,
+                        style: const TextStyle(
+                          color: AppColors.homeBrownDark,
+                          fontFamily: AppFonts.garamond,
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          height: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          Pill(d.layoutLabel),
+                          Pill(d.isPublic ? 'Publik' : 'Privat'),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                _RoundIconButton(
+                  icon: Icons.share_outlined,
+                  tooltip: 'Bagikan kartu desain',
+                  onTap: _share,
+                ),
               ],
             ),
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.button,
+            const SizedBox(height: 14),
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(
+                        Icons.inventory_2_outlined,
+                        color: AppColors.homeBrownDark,
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        'Detail Desain',
+                        style: TextStyle(
+                          color: AppColors.homeBrownDark,
+                          fontFamily: AppFonts.garamond,
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
-                  onPressed: _busy ? null : _edit,
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.danger,
+                  const SizedBox(height: 10),
+                  InfoRow('Motif', d.motifName, colon: true),
+                  InfoRow(
+                    'Palet Warna',
+                    d.paletteName.isEmpty ? 'Tidak dipilih' : d.paletteName,
+                    colon: true,
                   ),
-                  onPressed: _busy ? null : _delete,
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Hapus'),
-                ),
+                  InfoRow('Susunan', d.layoutLabel, colon: true),
+                  InfoRow('Ukuran Motif', '${d.scale}%', colon: true),
+                  InfoRow('Rotasi', '${d.rotation}°', colon: true),
+                  InfoRow('Jarak', '${d.gap} px', colon: true),
+                  InfoRow(
+                    'Warna',
+                    d.color,
+                    colon: true,
+                    trailing: Container(
+                      width: 14,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        color: parseHexColor(d.color),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                  InfoRow('Intensitas', '${d.tint}%', colon: true),
+                ],
               ),
-            ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.homeBrownDark,
+                      shape: const StadiumBorder(),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    onPressed: _busy ? null : _edit,
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Edit'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.danger,
+                      backgroundColor: const Color(0xFFFCEDEA),
+                      side: const BorderSide(color: AppColors.danger),
+                      shape: const StadiumBorder(),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    onPressed: _busy ? null : _delete,
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Hapus'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RoundIconButton extends StatelessWidget {
+  const _RoundIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.white,
+        shape: const CircleBorder(side: BorderSide(color: AppColors.border)),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Icon(icon, size: 20, color: AppColors.homeBrownDark),
           ),
-        ],
+        ),
       ),
     );
   }

@@ -9,6 +9,7 @@ import '../../core/constants/app_assets.dart';
 import 'models/custom_models.dart';
 import 'order_confirmation_page.dart';
 import 'services/batik_custom_service.dart';
+import 'widgets/custom_decor.dart';
 import 'widgets/custom_widgets.dart';
 
 final RegExp _phonePattern = RegExp(r'^\+?[0-9\s\-]{8,30}$');
@@ -343,6 +344,53 @@ class _OrderFormPageState extends State<OrderFormPage> {
     );
   }
 
+  void _stepQuantity(int delta) {
+    final next = (_quantityValue + delta).clamp(1, 100);
+    setState(() => _quantity.text = '$next');
+    _clearServer('quantity');
+  }
+
+  Widget _quantityStepper() {
+    Widget stepButton(IconData icon, String tooltip, VoidCallback onTap) =>
+        IconButton(
+          tooltip: tooltip,
+          visualDensity: VisualDensity.compact,
+          icon: Icon(icon, color: AppColors.homeBrownDark),
+          onPressed: onTap,
+        );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          stepButton(Icons.remove, 'Kurangi', () => _stepQuantity(-1)),
+          Expanded(
+            child: TextFormField(
+              controller: _quantity,
+              textAlign: TextAlign.center,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: customInputDecoration('Jumlah *'),
+              onChanged: (_) {
+                _clearServer('quantity');
+                setState(() {});
+              },
+              validator: (value) {
+                final n = int.tryParse((value ?? '').trim());
+                if (n == null || n < 1 || n > 100) {
+                  return 'Jumlah 1 sampai 100.';
+                }
+                return _server('quantity');
+              },
+            ),
+          ),
+          stepButton(Icons.add, 'Tambah', () => _stepQuantity(1)),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final unitPrice = _unitPrice;
@@ -350,16 +398,24 @@ class _OrderFormPageState extends State<OrderFormPage> {
 
     return ReBatikScaffold(
       title: 'Pemesanan',
-      body: Form(
+      useGradientBackground: false,
+      backgroundColor: AppColors.homeCreamLight,
+      body: OrnamentBackdrop(
+        child: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            OrnamentBackdrop.bottomPadding,
+          ),
           children: [
             const CustomHeader(
-              eyebrow: 'REBatik · PEMESANAN',
+              eyebrow: 'CUSTOM ORDER',
               title: 'Wujudkan Batik Pilihanmu',
               subtitle:
-                  'Pilih model produk, tentukan detail custom, lalu lengkapi pengiriman.',
+                  'Pilih detail produk, tentukan model custom, lalu lengkapi pengirimanmu.',
             ),
             const SizedBox(height: 16),
             SectionCard(
@@ -371,33 +427,45 @@ class _OrderFormPageState extends State<OrderFormPage> {
                     url: widget.motif.imageUrl,
                     width: 84,
                     height: 84,
+                    radius: 10,
                     icon: Icons.texture,
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Motif pilihan',
-                          style: TextStyle(color: AppColors.brownMuted),
-                        ),
-                        Text(
+                        InfoRow(
+                          'Motif Pilihan',
                           widget.motif.name,
-                          style: const TextStyle(
-                            color: AppColors.brownDark,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          colon: true,
+                          labelWidth: 84,
                         ),
-                        Text(
-                          'Palet warna: ${widget.palette?.name ?? 'Palet pilihan'}',
+                        InfoRow(
+                          'Palet Warna',
+                          widget.palette?.name ?? 'Palet pilihan',
+                          colon: true,
+                          labelWidth: 84,
                         ),
-                        Text(
-                          'Style: ${widget.styleName.isEmpty ? 'Personal Style' : widget.styleName}',
+                        InfoRow(
+                          'Style',
+                          widget.styleName.isEmpty
+                              ? 'Personal Style'
+                              : widget.styleName,
+                          colon: true,
+                          labelWidth: 84,
                         ),
-                        Text(
-                          'Tata letak: ${kLayouts[widget.settings.layout] ?? widget.settings.layout}',
+                        InfoRow(
+                          'Tata Letak',
+                          kLayouts[widget.settings.layout] ??
+                              widget.settings.layout,
+                          colon: true,
+                          labelWidth: 84,
+                        ),
+                        InfoRow(
+                          'Ukuran Motif',
+                          '${widget.settings.scale}%',
+                          colon: true,
+                          labelWidth: 84,
                         ),
                       ],
                     ),
@@ -448,23 +516,7 @@ class _OrderFormPageState extends State<OrderFormPage> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: _text(
-                          'quantity',
-                          _quantity,
-                          'Jumlah',
-                          required: true,
-                          keyboard: TextInputType.number,
-                          formatters: [FilteringTextInputFormatter.digitsOnly],
-                          validator: (value) {
-                            final n = int.tryParse((value ?? '').trim());
-                            if (n == null || n < 1 || n > 100) {
-                              return 'Jumlah 1 sampai 100.';
-                            }
-                            return _server('quantity');
-                          },
-                        ),
-                      ),
+                      Expanded(child: _quantityStepper()),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _dropdown(
@@ -623,6 +675,7 @@ class _OrderFormPageState extends State<OrderFormPage> {
             ),
           ],
         ),
+        ),
       ),
     );
   }
@@ -651,54 +704,69 @@ class _OrderFormPageState extends State<OrderFormPage> {
         style: TextStyle(color: AppColors.brownMuted),
       );
     }
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: [
-        for (final option in _options)
-          SizedBox(
-            width: 150,
-            child: OptionCard(
-              selected: _selectedOption?.id == option.id,
-              onTap: () => setState(() {
-                _selectedOption = option;
-                _optionRequiredError = null;
-                _serverErrors.remove('design_option');
-              }),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  NetImage(
-                    url: option.imageUrl,
-                    height: 90,
-                    width: double.infinity,
-                    icon: Icons.checkroom_outlined,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    option.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.brownDark,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  if (option.description.isNotEmpty)
-                    Text(
-                      option.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.brownMuted,
-                        fontSize: 12,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const spacing = 10.0;
+        final tileWidth = (constraints.maxWidth - spacing * 2) / 3;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final option in _options)
+              SizedBox(
+                width: tileWidth,
+                child: OptionCard(
+                  selected: _selectedOption?.id == option.id,
+                  padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
+                  onTap: () => setState(() {
+                    _selectedOption = option;
+                    _optionRequiredError = null;
+                    _serverErrors.remove('design_option');
+                  }),
+                  child: Column(
+                    children: [
+                      NetImage(
+                        url: option.imageUrl,
+                        height: 48,
+                        width: 48,
+                        icon: Icons.checkroom_outlined,
                       ),
-                    ),
-                ],
+                      const SizedBox(height: 8),
+                      Text(
+                        option.name,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.homeBrownDark,
+                          fontFamily: AppFonts.garamond,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          height: 1.1,
+                        ),
+                      ),
+                      if (option.description.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            option.description,
+                            textAlign: TextAlign.center,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.brownMuted,
+                              fontSize: 11,
+                              height: 1.25,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
     );
   }
 }

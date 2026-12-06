@@ -8,7 +8,9 @@ import 'package:http/testing.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/batik_custom/fashion_preference_page.dart';
 import 'package:rebatik_mobile/screens/batik_custom/models/custom_models.dart';
+import 'package:rebatik_mobile/screens/batik_custom/order_confirmation_page.dart';
 import 'package:rebatik_mobile/screens/batik_custom/order_form_page.dart';
+import 'package:rebatik_mobile/screens/batik_custom/order_history_page.dart';
 import 'package:rebatik_mobile/screens/batik_custom/services/batik_custom_service.dart';
 import 'package:rebatik_mobile/screens/batik_custom/style_quiz_page.dart';
 
@@ -222,6 +224,12 @@ void main() {
     testWidgets('FashionPreferencePage menampilkan tiga kategori', (
       tester,
     ) async {
+      // Layar uji default (800x600) terlalu pendek: ListView bersifat lazy,
+      // sehingga kartu paling bawah bisa tidak terbangun/tidak terjangkau tap.
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
       await tester.pumpWidget(
         const MaterialApp(home: FashionPreferencePage()),
       );
@@ -231,6 +239,10 @@ void main() {
       expect(find.text('Men'), findsOneWidget);
       expect(find.text('Unisex'), findsOneWidget);
 
+      // Belum ada pilihan: tidak ada tanda centang.
+      expect(find.byIcon(Icons.check), findsNothing);
+
+      await tester.ensureVisible(find.text('Men'));
       await tester.tap(find.text('Men'));
       await tester.pump();
       expect(find.byIcon(Icons.check), findsOneWidget);
@@ -274,6 +286,67 @@ void main() {
 
       expect(find.text('Casual'), findsOneWidget);
       expect(find.text('Santai juga'), findsNothing);
+    });
+
+    testWidgets('OrderConfirmationPage membatalkan pesanan setelah konfirmasi', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      http.BaseRequest? seen;
+      final client = MockClient((request) async {
+        seen = request;
+        return _json({});
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: OrderConfirmationPage(
+            order: BatikOrder.fromJson(_orderJson),
+            fromHistory: true,
+            service: BatikCustomService(client: client),
+          ),
+        ),
+      );
+
+      // Tombol menampilkan spinner selama proses batal, yang beranimasi tanpa
+      // henti; jadi jangan pakai pumpAndSettle selagi spinner itu tampil.
+      await tester.tap(find.text('Batalkan Pesanan'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Batalkan pesanan?'), findsOneWidget);
+
+      await tester.tap(find.text('Ya, batalkan'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      // Respons sudah selesai dan spinner hilang, aman menunggu animasi usai.
+      await tester.pumpAndSettle();
+
+      expect(seen?.method, 'POST');
+      expect(seen?.url.path, endsWith('/orders/7/cancel/'));
+      expect(find.text('Dibatalkan'), findsOneWidget);
+      expect(find.text('Batalkan Pesanan'), findsNothing);
+    });
+
+    testWidgets('OrderHistoryPage kosong menampilkan ajakan mulai custom', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final client = MockClient((_) async => _json([]));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: OrderHistoryPage(service: BatikCustomService(client: client)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Belum ada pesanan'), findsOneWidget);
+      expect(find.text('Mulai Custom'), findsOneWidget);
+      expect(find.text('Jelajahi Marketplace'), findsOneWidget);
     });
   });
 }

@@ -56,8 +56,6 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Riwayat Pesanan',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: FutureBuilder<List<BatikOrder>>(
         future: _future,
         builder: (context, snapshot) {

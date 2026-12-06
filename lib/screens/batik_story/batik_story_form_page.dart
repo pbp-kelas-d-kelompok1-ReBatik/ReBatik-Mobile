@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
+import '../../core/widgets/rebatik_backdrop.dart';
 import 'models/story_motif.dart';
 import 'services/batik_story_service.dart';
 import 'widgets/story_card.dart';
@@ -185,189 +187,192 @@ class _BatikStoryFormPageState extends State<BatikStoryFormPage> {
         }
       },
       child: Scaffold(
+        bottomNavigationBar: const ReBatikBottomNav(selected: ReBatikTab.story),
         backgroundColor: Colors.transparent,
         appBar: rebatikAppBar(
           _isEdit ? 'Edit Cerita Batik' : 'Tambah Motif Batik',
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppColors.cardShadow,
-                  blurRadius: 12,
-                  offset: Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'REBATIK · BATIK STORY',
-                    style: TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 1.6,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.brownMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    _isEdit ? 'Edit Cerita Batik' : 'Tambah Motif Batik',
-                    style: const TextStyle(
-                      fontFamily: AppFonts.garamond,
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.brown,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    _isEdit
-                        ? 'Perbarui informasi, deskripsi, dan filosofi motif batik Nusantara.'
-                        : 'Abadikan keindahan, sejarah, dan filosofi motif batik Nusantara.',
-                    style: const TextStyle(
-                      color: AppColors.brownMuted,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  TextFormField(
-                    controller: _name,
-                    enabled: !_saving,
-                    textInputAction: TextInputAction.next,
-                    onChanged: (_) => setState(() {}),
-                    decoration: _decoration(
-                      'Nama Motif Batik',
-                      hint: 'Contoh: Batik Kawung',
-                    ),
-                    validator: (value) => _validateText(
-                      value,
-                      'nama',
-                      'Nama motif',
-                      maxLength: 255,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  FormField<String>(
-                    initialValue: _origin,
-                    validator: (value) => (value == null || value.isEmpty)
-                        ? 'Asal daerah wajib dipilih.'
-                        : _serverErrors['asal'],
-                    builder: (field) => InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: _saving ? null : () => _pickOrigin(field),
-                      child: InputDecorator(
-                        decoration: _decoration(
-                          'Asal Daerah',
-                          errorText: field.errorText,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                (_origin == null
-                                        ? null
-                                        : StoryOrigin.labelOf(
-                                            _origins,
-                                            _origin!,
-                                          )) ??
-                                    _origin ??
-                                    'Pilih asal daerah',
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const Icon(Icons.arrow_drop_down),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Foto Motif Batik',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.brown,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (motif?.imageUrl != null)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: SizedBox(
-                        height: 160,
-                        width: double.infinity,
-                        child: StoryImage(url: motif!.imageUrl),
-                      ),
-                    ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Foto motif dikelola dari website ReBatik. Aplikasi belum '
-                    'mendukung unggah foto.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.brownMuted,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _description,
-                    enabled: !_saving,
-                    minLines: 3,
-                    maxLines: 6,
-                    keyboardType: TextInputType.multiline,
-                    onChanged: (_) => setState(() {}),
-                    decoration: _decoration(
-                      'Deskripsi Singkat',
-                      hint: 'Ceritakan deskripsi motif batik...',
-                    ),
-                    validator: (value) =>
-                        _validateText(value, 'deskripsi', 'Deskripsi'),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _philosophy,
-                    enabled: !_saving,
-                    minLines: 5,
-                    maxLines: 10,
-                    keyboardType: TextInputType.multiline,
-                    onChanged: (_) => setState(() {}),
-                    decoration: _decoration(
-                      'Filosofi dan Makna',
-                      hint: 'Jelaskan filosofi dan makna motif...',
-                    ),
-                    validator: (value) =>
-                        _validateText(value, 'filosofi', 'Filosofi'),
-                  ),
-                  const SizedBox(height: 24),
-                  PrimaryActionButton(
-                    label: _saving
-                        ? 'Menyimpan...'
-                        : (_isEdit ? 'Simpan Perubahan' : 'Simpan Motif Batik'),
-                    trailingIcon: Icons.arrow_forward,
-                    expand: true,
-                    onPressed: _saving ? null : _submit,
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: _saving
-                          ? null
-                          : () => Navigator.of(context).maybePop(),
-                      child: const Text('Batal'),
-                    ),
+        body: ReBatikBackdrop(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: const [
+                  BoxShadow(
+                    color: AppColors.cardShadow,
+                    blurRadius: 12,
+                    offset: Offset(0, 4),
                   ),
                 ],
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'REBATIK · BATIK STORY',
+                      style: TextStyle(
+                        fontSize: 12,
+                        letterSpacing: 1.6,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.brownMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _isEdit ? 'Edit Cerita Batik' : 'Tambah Motif Batik',
+                      style: const TextStyle(
+                        fontFamily: AppFonts.garamond,
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.brown,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _isEdit
+                          ? 'Perbarui informasi, deskripsi, dan filosofi motif batik Nusantara.'
+                          : 'Abadikan keindahan, sejarah, dan filosofi motif batik Nusantara.',
+                      style: const TextStyle(
+                        color: AppColors.brownMuted,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    TextFormField(
+                      controller: _name,
+                      enabled: !_saving,
+                      textInputAction: TextInputAction.next,
+                      onChanged: (_) => setState(() {}),
+                      decoration: _decoration(
+                        'Nama Motif Batik',
+                        hint: 'Contoh: Batik Kawung',
+                      ),
+                      validator: (value) => _validateText(
+                        value,
+                        'nama',
+                        'Nama motif',
+                        maxLength: 255,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FormField<String>(
+                      initialValue: _origin,
+                      validator: (value) => (value == null || value.isEmpty)
+                          ? 'Asal daerah wajib dipilih.'
+                          : _serverErrors['asal'],
+                      builder: (field) => InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: _saving ? null : () => _pickOrigin(field),
+                        child: InputDecorator(
+                          decoration: _decoration(
+                            'Asal Daerah',
+                            errorText: field.errorText,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  (_origin == null
+                                          ? null
+                                          : StoryOrigin.labelOf(
+                                              _origins,
+                                              _origin!,
+                                            )) ??
+                                      _origin ??
+                                      'Pilih asal daerah',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const Icon(Icons.arrow_drop_down),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Foto Motif Batik',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.brown,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    if (motif?.imageUrl != null)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: SizedBox(
+                          height: 160,
+                          width: double.infinity,
+                          child: StoryImage(url: motif!.imageUrl),
+                        ),
+                      ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Foto motif dikelola dari website ReBatik. Aplikasi belum '
+                      'mendukung unggah foto.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.brownMuted,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _description,
+                      enabled: !_saving,
+                      minLines: 3,
+                      maxLines: 6,
+                      keyboardType: TextInputType.multiline,
+                      onChanged: (_) => setState(() {}),
+                      decoration: _decoration(
+                        'Deskripsi Singkat',
+                        hint: 'Ceritakan deskripsi motif batik...',
+                      ),
+                      validator: (value) =>
+                          _validateText(value, 'deskripsi', 'Deskripsi'),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _philosophy,
+                      enabled: !_saving,
+                      minLines: 5,
+                      maxLines: 10,
+                      keyboardType: TextInputType.multiline,
+                      onChanged: (_) => setState(() {}),
+                      decoration: _decoration(
+                        'Filosofi dan Makna',
+                        hint: 'Jelaskan filosofi dan makna motif...',
+                      ),
+                      validator: (value) =>
+                          _validateText(value, 'filosofi', 'Filosofi'),
+                    ),
+                    const SizedBox(height: 24),
+                    PrimaryActionButton(
+                      label: _saving
+                          ? 'Menyimpan...'
+                          : (_isEdit ? 'Simpan Perubahan' : 'Simpan Motif Batik'),
+                      trailingIcon: Icons.arrow_forward,
+                      expand: true,
+                      onPressed: _saving ? null : _submit,
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: _saving
+                            ? null
+                            : () => Navigator.of(context).maybePop(),
+                        child: const Text('Batal'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

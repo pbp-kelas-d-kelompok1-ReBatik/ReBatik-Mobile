@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/models/batik_motif.dart';
 
 // Katalog motif lokal (ringkasan, bisa disesuaikan dengan data web).
@@ -15,7 +17,7 @@ const List<BatikMotif> batikMotifs = [
     philosophy:
         'Garis yang bersambung terus melambangkan semangat yang tidak pernah '
         'padam dan upaya menjaga kesinambungan hidup.',
-    color: Color(0xFF6D4C41),
+    color: AppColors.soganBrown,
     tone: 'hangat',
   ),
   BatikMotif(
@@ -29,7 +31,7 @@ const List<BatikMotif> batikMotifs = [
     philosophy:
         'Susunan yang seimbang dan simetris dimaknai sebagai kesucian, '
         'keadilan, dan pengendalian diri.',
-    color: Color(0xFF1565C0),
+    color: AppColors.batikBlue,
     tone: 'dingin',
   ),
   BatikMotif(
@@ -43,7 +45,7 @@ const List<BatikMotif> batikMotifs = [
     philosophy:
         'Awan pembawa hujan melambangkan kesabaran dan ketenangan, '
         'yaitu pemimpin yang meneduhkan.',
-    color: Color(0xFF283593),
+    color: AppColors.batikIndigo,
     tone: 'dingin',
   ),
   BatikMotif(
@@ -57,7 +59,7 @@ const List<BatikMotif> batikMotifs = [
     philosophy:
         'Kata truntum berarti tumbuh kembali, yaitu cinta yang bersemi '
         'lagi dan tuntunan bagi generasi berikutnya.',
-    color: Color(0xFFBF360C),
+    color: AppColors.terracottaDark,
     tone: 'hangat',
   ),
   BatikMotif(
@@ -71,7 +73,7 @@ const List<BatikMotif> batikMotifs = [
     philosophy:
         'Sido berarti jadi dan mukti berarti hidup berkecukupan, sehingga '
         'motif ini membawa harapan kehidupan yang sejahtera.',
-    color: Color(0xFF8D6E63),
+    color: AppColors.marketplaceBrownLight,
     tone: 'hangat',
   ),
   BatikMotif(
@@ -85,7 +87,7 @@ const List<BatikMotif> batikMotifs = [
     philosophy:
         'Keberagaman yang tersusun indah melambangkan keindahan dunia dan '
         'kerukunan dalam perbedaan.',
-    color: Color(0xFF455A64),
+    color: AppColors.batikSlate,
     tone: 'netral',
   ),
 ];
@@ -101,24 +103,24 @@ class BatikPalette {
 
 const List<BatikPalette> batikPalettes = [
   BatikPalette('Sogan Klasik', 'hangat', [
-    Color(0xFF5D4037),
-    Color(0xFF8D6E63),
-    Color(0xFFD7B98E),
+    AppColors.marketplaceBrownDark,
+    AppColors.marketplaceBrownLight,
+    AppColors.soganGold,
   ]),
   BatikPalette('Terakota', 'hangat', [
-    Color(0xFFBF360C),
-    Color(0xFFE64A19),
-    Color(0xFFFFCCBC),
+    AppColors.terracottaDark,
+    AppColors.terracotta,
+    AppColors.terracottaLight,
   ]),
   BatikPalette('Indigo Laut', 'dingin', [
-    Color(0xFF1A237E),
-    Color(0xFF3F51B5),
-    Color(0xFFC5CAE9),
+    AppColors.indigoDark,
+    AppColors.indigoMedium,
+    AppColors.indigoLight,
   ]),
   BatikPalette('Abu Netral', 'netral', [
-    Color(0xFF37474F),
-    Color(0xFF90A4AE),
-    Color(0xFFECEFF1),
+    AppColors.slateDark,
+    AppColors.slateMedium,
+    AppColors.slateLight,
   ]),
 ];
 

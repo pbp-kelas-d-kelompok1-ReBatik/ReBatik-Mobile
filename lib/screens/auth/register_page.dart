@@ -151,9 +151,10 @@ class _RegisterPageState extends State<RegisterPage> {
                   obscure: true,
                   textInputAction: TextInputAction.done,
                   validator: (v) {
-                    if ((v ?? '').isEmpty){
+                    if ((v ?? '').isEmpty) {
                       return 'Konfirmasi password wajib diisi';
-                    }if (v != _password.text) return 'Password tidak sama';
+                    }
+                    if (v != _password.text) return 'Password tidak sama';
                     return null;
                   },
                   onSubmitted: (_) => _submit(),
@@ -201,7 +202,7 @@ class _RegisterPageState extends State<RegisterPage> {
     // hanya jika memang tidak muat di atas maskot, dan tetap bisa di-scroll.
     final maxContentHeight = height * _contentMaxFraction - topInset;
     return AuthScaffold(
-      background: AppAssets.bgSignUp,
+      mascot: AppAssets.happyMascot,
       showBack: true,
       child: Align(
         alignment: Alignment.topCenter,

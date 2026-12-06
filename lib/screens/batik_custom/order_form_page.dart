@@ -398,8 +398,6 @@ class _OrderFormPageState extends State<OrderFormPage> {
 
     return ReBatikScaffold(
       title: 'Pemesanan',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: OrnamentBackdrop(
         child: Form(
           key: _formKey,

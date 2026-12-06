@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
+
 // Pilihan sama dengan form web.
 const Map<String, String> kFashionPreferences = {
   'women': 'Fashion perempuan',
@@ -23,18 +25,12 @@ const Map<String, String> kBackgrounds = {
 
 // Warna latar kanvas.
 const Map<String, Color> kBackgroundColors = {
-  'plain': Color(0xFFF5E9D6),
-  'cream': Color(0xFFF1DFC4),
-  'paper': Color(0xFFEAD8BC),
+  'plain': AppColors.customCanvasPlain,
+  'cream': AppColors.customCanvasCream,
+  'paper': AppColors.customCanvasPaper,
 };
 
-const List<String> kDefaultSwatches = [
-  '#874a29',
-  '#c99a52',
-  '#716743',
-  '#f1dfc4',
-  '#542f1c',
-];
+const List<String> kDefaultSwatches = AppColors.customSwatches;
 
 const Map<String, String> kProductTypes = {
   'fabric': 'Kain Batik',
@@ -109,7 +105,7 @@ int _int(dynamic v, [int fallback = 0]) {
 }
 
 // Ubah "#rrggbb" jadi Color.
-Color parseHexColor(String hex, [Color fallback = const Color(0xFF874A29)]) {
+Color parseHexColor(String hex, [Color fallback = AppColors.customTint]) {
   var value = hex.trim();
   if (value.startsWith('#')) value = value.substring(1);
   if (value.length == 3) {
@@ -254,7 +250,7 @@ class PatternSettings {
     this.gap = 50,
     this.rotation = 0,
     this.background = 'cream',
-    this.color = '#874a29',
+    this.color = AppColors.customTintHex,
     this.colorApplied = false,
   });
 
@@ -402,7 +398,9 @@ class SavedDesign {
     scale: _int(json['scale'], 100),
     rotation: _int(json['rotation']),
     gap: _int(json['gap'], 50),
-    color: _str(json['color']).isEmpty ? '#874a29' : _str(json['color']),
+    color: _str(json['color']).isEmpty
+        ? AppColors.customTintHex
+        : _str(json['color']),
     tint: _int(json['tint']),
     isPublic: json['is_public'] == true,
     createdAt: DateTime.tryParse(_str(json['created_at']))?.toLocal(),

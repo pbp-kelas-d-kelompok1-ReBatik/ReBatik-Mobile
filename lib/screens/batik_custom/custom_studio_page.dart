@@ -165,8 +165,6 @@ class _CustomStudioPageState extends State<CustomStudioPage> {
 
     return ReBatikScaffold(
       title: 'Custom Studio',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       actions: [
         IconButton(
           tooltip: 'Desain tersimpan',

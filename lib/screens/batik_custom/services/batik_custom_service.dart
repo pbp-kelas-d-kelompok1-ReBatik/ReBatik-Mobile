@@ -117,7 +117,7 @@ class BatikCustomService {
     return _object(data, BatikOrder.fromJson);
   }
 
-  // Batalkan pesanan (POST /orders/<id>/cancel/).
+  /// Batalkan pesanan (`POST /orders/<id>/cancel/`).
   Future<void> cancelOrder(int id) async {
     await _send('POST', '$_base/orders/$id/cancel/');
   }

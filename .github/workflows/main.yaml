@@ -52,7 +52,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Test
-        run: flutter test
+        run: flutter test --dart-define=API_BASE_URL=https://rebatik.test
 
       - name: Decode release keystore
         if: github.event_name != 'pull_request'

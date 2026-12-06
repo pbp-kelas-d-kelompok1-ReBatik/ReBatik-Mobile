@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
+import '../../../core/widgets/rebatik_backdrop.dart';
 import '../marketplace_style.dart';
 import '../models/product.dart';
 import '../services/marketplace_service.dart';
@@ -12,7 +14,7 @@ import 'product_detail_page.dart';
 class ProductListPage extends StatefulWidget {
   const ProductListPage({
     super.key,
-    this.showDrawer = false,
+    this.showDrawer = true,
     this.initialQuery = '',
   });
 
@@ -70,12 +72,16 @@ class _ProductListPageState extends State<ProductListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const ReBatikBottomNav(
+        selected: ReBatikTab.marketplace,
+        isTabRoot: true,
+      ),
       drawer: widget.showDrawer
           ? const LeftDrawer(active: DrawerDestination.marketplace)
           : null,
-      backgroundColor: AppColors.background,
       appBar: marketplaceAppBar(
         'Marketplace',
+        showMenu: widget.showDrawer,
         actions: [
           IconButton(
             tooltip: 'Drop-Off Point',
@@ -100,102 +106,104 @@ class _ProductListPageState extends State<ProductListPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: TextField(
-              controller: _searchController,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _reload(),
-              decoration: InputDecoration(
-                hintText: 'Cari produk, motif, atau pengrajin',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+      body: ReBatikBackdrop(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: TextField(
+                controller: _searchController,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _reload(),
+                decoration: InputDecoration(
+                  hintText: 'Cari produk, motif, atau pengrajin',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.clear),
+                    onPressed: () {
+                      _searchController.clear();
+                      _reload();
+                    },
+                  ),
                 ),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed: () {
-                    _searchController.clear();
-                    _reload();
+              ),
+            ),
+            SizedBox(
+              height: 48,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                children: [
+                  _categoryChip('', 'Semua'),
+                  for (final c in _categories) _categoryChip(c.value, c.label),
+                ],
+              ),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  _reload();
+                  await _future.catchError((_) => <Product>[]);
+                },
+                child: FutureBuilder<List<Product>>(
+                  future: _future,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (snapshot.hasError) {
+                      return ErrorRetry(
+                        message: snapshot.error.toString(),
+                        onRetry: _reload,
+                      );
+                    }
+                    final products = snapshot.data!;
+                    if (products.isEmpty) {
+                      return ListView(
+                        children: const [
+                          SizedBox(height: 120),
+                          EmptyState(
+                            icon: Icons.inventory_2_outlined,
+                            message: 'Belum ada produk yang cocok.',
+                          ),
+                        ],
+                      );
+                    }
+                    return GridView.builder(
+                      padding: const EdgeInsets.all(12),
+                      gridDelegate:
+                          const SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 240,
+                            childAspectRatio: 0.62,
+                            crossAxisSpacing: 8,
+                            mainAxisSpacing: 8,
+                          ),
+                      itemCount: products.length,
+                      itemBuilder: (context, index) {
+                        final product = products[index];
+                        return ProductCard(
+                          product: product,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  ProductDetailPage(productId: product.id),
+                            ),
+                          ),
+                        );
+                      },
+                    );
                   },
                 ),
               ),
             ),
-          ),
-          SizedBox(
-            height: 48,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: [
-                _categoryChip('', 'Semua'),
-                for (final c in _categories) _categoryChip(c.value, c.label),
-              ],
-            ),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () async {
-                _reload();
-                await _future.catchError((_) => <Product>[]);
-              },
-              child: FutureBuilder<List<Product>>(
-                future: _future,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snapshot.hasError) {
-                    return ErrorRetry(
-                      message: snapshot.error.toString(),
-                      onRetry: _reload,
-                    );
-                  }
-                  final products = snapshot.data!;
-                  if (products.isEmpty) {
-                    return ListView(
-                      children: const [
-                        SizedBox(height: 120),
-                        EmptyState(
-                          icon: Icons.inventory_2_outlined,
-                          message: 'Belum ada produk yang cocok.',
-                        ),
-                      ],
-                    );
-                  }
-                  return GridView.builder(
-                    padding: const EdgeInsets.all(12),
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 240,
-                          childAspectRatio: 0.62,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
-                        ),
-                    itemCount: products.length,
-                    itemBuilder: (context, index) {
-                      final product = products[index];
-                      return ProductCard(
-                        product: product,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                ProductDetailPage(productId: product.id),
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

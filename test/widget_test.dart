@@ -1,72 +1,324 @@
+import 'dart:convert';
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rebatik_mobile/main.dart';
+import 'package:rebatik_mobile/core/theme/app_fonts.dart';
+import 'package:rebatik_mobile/core/theme/app_gradients.dart';
+import 'package:rebatik_mobile/core/theme/app_theme.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
+import 'package:rebatik_mobile/screens/menu.dart';
+import 'package:rebatik_mobile/screens/auth/login_page.dart';
+import 'package:rebatik_mobile/screens/auth/register_page.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/marketplace/marketplace_style.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/dropoff_point.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/product.dart';
+import 'package:rebatik_mobile/screens/notifications/notifications_page.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
-Future<void> _tapMenuButton(WidgetTester tester, String label) async {
-  final button = find.text(label);
-  await tester.scrollUntilVisible(button, 200);
-  await tester.tap(button);
+Future<void> _pumpPreview(WidgetTester tester) async {
+  final memberName = ValueNotifier<String?>(null);
+  addTearDown(memberName.dispose);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      home: ValueListenableBuilder<String?>(
+        valueListenable: memberName,
+        builder: (context, name, child) => ReBatikPage(
+          memberName: name,
+          points: name == null ? null : 158,
+          onSignIn: () => memberName.value = 'Rani',
+          onProfile: () => memberName.value = null,
+        ),
+      ),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
-Future<void> _goBack(WidgetTester tester) async {
-  final pageBackButton = find.text('Kembali ke ReBatik');
-  final rebatikBackButton = find.byTooltip('Kembali');
-  if (pageBackButton.evaluate().isNotEmpty) {
-    await tester.tap(pageBackButton);
-  } else if (rebatikBackButton.evaluate().isNotEmpty) {
-    await tester.tap(rebatikBackButton);
-  } else if (find.byTooltip('Open navigation menu').evaluate().isNotEmpty) {
-    await tester.tap(find.byTooltip('Open navigation menu'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Beranda'));
-  } else {
-    await tester.pageBack();
+Future<void> _showMemberPreview(WidgetTester tester) async {
+  await tester.tap(find.text('Sign In'));
+  await tester.pumpAndSettle();
+}
+
+http.Client _marketplaceClient() => MockClient((request) async {
+  Map<String, dynamic> product(int id) => {
+    'id': id,
+    'name': 'Produk $id',
+    'price': 100000 + id,
+  };
+
+  switch (request.url.path) {
+    case '/api/v1/auth/login/':
+      expect(jsonDecode(request.body), {
+        'username': 'rani',
+        'password': 'contoh123',
+      });
+      return http.Response(
+        '{"user":{"username":"rani","role":"eco_member"}}',
+        200,
+      );
+    case '/api/v1/marketplace/products/':
+      expect(request.url.queryParameters['sort'], 'newest');
+      return http.Response(
+        jsonEncode([for (var i = 1; i <= 11; i++) product(i)]),
+        200,
+      );
+    case '/api/v1/marketplace/products/1/':
+      return http.Response(jsonEncode(product(1)), 200);
+    case '/api/v1/marketplace/products/10/':
+      return http.Response(jsonEncode(product(10)), 200);
+    default:
+      throw StateError('Unexpected request: ${request.url.path}');
   }
-  await tester.pumpAndSettle();
-}
+});
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    AuthSession.clear();
+  });
+  setUpAll(() async {
+    await (FontLoader(
+      AppFonts.garamond,
+    )..addFont(rootBundle.load('assets/fonts/Garamond.ttf'))).load();
+    await (FontLoader(AppFonts.plusJakartaSans)..addFont(
+          rootBundle.load('assets/fonts/PlusJakartaSans-Variable.ttf'),
+        ))
+        .load();
+  });
+
+  for (final width in [320.0, 390.0, 430.0]) {
+    testWidgets(
+      'Guest dan Eco-Member dapat digunakan pada lebar $width',
+      (tester) => http.runWithClient(() async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = Size(width, 844);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        await _pumpPreview(tester);
+
+        expect(find.text('Selamat Datang di'), findsOneWidget);
+        expect(find.text('Sign Up').hitTestable(), findsOneWidget);
+        expect(find.bySemanticsLabel('Kapy, maskot ReBatik'), findsOneWidget);
+        final navigation = find.text('Marketplace');
+        final navigationPosition = tester.getCenter(navigation);
+        final homeScrollView = find.byWidgetPredicate(
+          (widget) =>
+              widget is SingleChildScrollView &&
+              widget.scrollDirection == Axis.vertical,
+        );
+        final scroll = tester
+            .widget<SingleChildScrollView>(homeScrollView)
+            .controller!;
+        final backdrop = find.descendant(
+          of: homeScrollView,
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is DecoratedBox &&
+                widget.decoration ==
+                    const BoxDecoration(gradient: AppGradients.hero),
+          ),
+        );
+        final guestBackdropTop = tester.getTopLeft(backdrop).dy;
+        await tester.drag(
+          find.text('Selamat Datang di'),
+          const Offset(0, -180),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+        expect(scroll.offset, greaterThan(0));
+        expect(
+          tester.getTopLeft(backdrop).dy,
+          closeTo(guestBackdropTop - scroll.offset, 0.01),
+        );
+        await tester.tap(find.text('Home'));
+        await tester.pumpAndSettle();
+        expect(scroll.offset, 0);
+
+        await _showMemberPreview(tester);
+        expect(find.text('Halo, Rani!'), findsOneWidget);
+        expect(find.text('158 poin'), findsOneWidget);
+        expect(find.text('Donasikan Kain →').hitTestable(), findsOneWidget);
+        final memberBackdropTop = tester.getTopLeft(backdrop).dy;
+        expect(tester.takeException(), isNull);
+        await tester.drag(
+          find.byType(PageView),
+          const Offset(-280, 0),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Jelajahi Batik Story →').hitTestable(),
+          findsOneWidget,
+        );
+        await tester.tap(find.byTooltip('Slide Upcycling'));
+        await tester.pumpAndSettle();
+        expect(find.text('Ajukan Upcycling →').hitTestable(), findsOneWidget);
+
+        await tester.tap(find.text('Ajukan Upcycling →'));
+        await tester.pumpAndSettle();
+        expect(find.text('Permintaan Saya'), findsOneWidget);
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Upcycling').hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.text('Permintaan Saya'), findsOneWidget);
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await tester.pumpAndSettle();
+
+        await tester.drag(
+          find.byType(PageView),
+          const Offset(0, -520),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Impact Tracker'), findsOneWidget);
+        expect(find.text('Produk Upcycling'), findsOneWidget);
+        expect(find.text('Produk 1').hitTestable(), findsOneWidget);
+        expect(find.text('Produk 2').hitTestable(), findsOneWidget);
+        final productStrip = find.byWidgetPredicate(
+          (widget) =>
+              widget is SingleChildScrollView &&
+              widget.scrollDirection == Axis.horizontal,
+        );
+        final secondCard = find.widgetWithText(InkWell, 'Produk 2');
+        expect(
+          tester.getRect(secondCard).right,
+          greaterThan(tester.getRect(productStrip).right),
+        );
+        expect(find.text('Produk 10'), findsOneWidget);
+        expect(find.text('Produk 11'), findsNothing);
+        expect(scroll.offset, greaterThan(0));
+        expect(
+          tester.getTopLeft(backdrop).dy,
+          closeTo(memberBackdropTop - scroll.offset, 0.01),
+        );
+        expect(tester.getCenter(navigation), navigationPosition);
+        expect(tester.takeException(), isNull);
+
+        final lastProduct = find.text('Produk 10');
+        await tester.drag(
+          productStrip,
+          const Offset(-180, 0),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Produk 3').hitTestable(), findsOneWidget);
+        await tester.ensureVisible(lastProduct);
+        await tester.pumpAndSettle();
+        await tester.tap(lastProduct.hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(AppBar, 'Detail Produk'), findsOneWidget);
+        expect(find.text('Produk 10'), findsOneWidget);
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Profil').hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.text('Sign In').hitTestable(), findsOneWidget);
+      }, _marketplaceClient),
+    );
+  }
+
   testWidgets(
-    'Halaman utama membuka Donasi, Upcycling, Rewards, Marketplace, dan Drop-Off Point',
-    (tester) async {
-      await tester.pumpWidget(const MyApp(startAtLogin: false, showSplash: false));
-      expect(find.text('Selamat Datang di ReBatik!'), findsOneWidget);
+    'Carousel berputar otomatis dan mengulang jeda setelah dipilih',
+    (tester) => http.runWithClient(() async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await _pumpPreview(tester);
+      await _showMemberPreview(tester);
 
-      await _tapMenuButton(tester, 'Buka Halaman Donasi');
-      expect(find.text('Donasi ReBatik'), findsOneWidget);
-      await _goBack(tester);
+      expect(find.text('Donasikan Kain →').hitTestable(), findsOneWidget);
+      final firstDot = tester.getCenter(find.byTooltip('Slide Donasi'));
+      final secondDot = tester.getCenter(find.byTooltip('Slide Batik Story'));
+      expect(secondDot.dx - firstDot.dx, 26);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('Jelajahi Batik Story →').hitTestable(), findsOneWidget);
 
-      await _tapMenuButton(tester, 'Lihat Rewards');
-      expect(find.widgetWithText(AppBar, 'Points & Rewards'), findsOneWidget);
-      expect(find.text('Menuju Penenun Mahir'), findsOneWidget);
-      await _goBack(tester);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.tap(find.byTooltip('Slide Upcycling'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('Ajukan Upcycling →').hitTestable(), findsOneWidget);
 
-      await _tapMenuButton(tester, 'Buka Upcycling');
-      expect(find.widgetWithText(AppBar, 'Upcycling'), findsOneWidget);
-      expect(find.text('Permintaan Saya'), findsOneWidget);
-      expect(find.text('Belum ada permintaan'), findsOneWidget);
-      await _goBack(tester);
-
-      await _tapMenuButton(tester, 'Buka Marketplace');
-      expect(find.widgetWithText(AppBar, 'Marketplace'), findsOneWidget);
-      expect(find.text('Cari produk, motif, atau pengrajin'), findsOneWidget);
-      await _goBack(tester);
-
-      await _tapMenuButton(tester, 'Lihat Drop-Off Point');
-      expect(find.widgetWithText(AppBar, 'Drop-Off Point'), findsOneWidget);
-    },
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.text('Donasikan Kain →').hitTestable(), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }, _marketplaceClient),
   );
+
+  testWidgets('Bottom nav tersedia di tab utama dan detail produk', (
+    tester,
+  ) => http.runWithClient(() async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 700);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await _pumpPreview(tester);
+
+    final bar = find.byType(ReBatikBottomNav);
+    Future<void> openTab(ReBatikTab tab) async {
+      await tester.tap(
+        find.descendant(of: bar, matching: find.text(tab.label)),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<ReBatikBottomNav>(bar).selected, tab);
+      expect(tester.takeException(), isNull, reason: tab.label);
+    }
+
+    for (final tab in [
+      ReBatikTab.story,
+      ReBatikTab.rewards,
+      ReBatikTab.marketplace,
+    ]) {
+      await openTab(tab);
+    }
+
+    await tester.tap(find.text('Produk 1').hitTestable().first);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Detail Produk'), findsOneWidget);
+    expect(tester.widget<ReBatikBottomNav>(bar).selected, ReBatikTab.marketplace);
+    expect(find.byTooltip('Open navigation menu'), findsNothing);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await openTab(ReBatikTab.home);
+    expect(Navigator.of(tester.element(bar)).canPop(), isFalse);
+    expect(tester.takeException(), isNull);
+  }, _marketplaceClient));
 
   testWidgets('Drawer membuka Rewards, Marketplace, dan Drop-Off Point', (
     tester,
   ) async {
-    await tester.pumpWidget(const MyApp(startAtLogin: false, showSplash: false));
+    await tester.pumpWidget(
+      const MyApp(startAtLogin: false, showSplash: false),
+    );
+    expect(find.text('Selamat Datang di'), findsOneWidget);
+
+    final menu = find.byTooltip('Open navigation menu');
+    expect(
+      tester.getCenter(menu).dx,
+      lessThan(tester.getCenter(find.byTooltip('Notifikasi')).dx),
+    );
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(Drawer)).dx, 0);
+    await tester.tap(find.byTooltip('Tutup menu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Drawer), findsNothing);
+
     for (final title in ['Points & Rewards', 'Marketplace', 'Drop-Off Point']) {
       await tester.tap(find.byTooltip('Open navigation menu'));
       await tester.pumpAndSettle();
@@ -81,7 +333,13 @@ void main() {
       await tester.tap(item);
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, title), findsOneWidget);
+      expect(find.byType(ReBatikBackdrop), findsOneWidget);
     }
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Beranda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selamat Datang di'), findsOneWidget);
   });
 
   testWidgets('Sign In punya tombol Lanjut sebagai Tamu menuju beranda', (
@@ -89,18 +347,21 @@ void main() {
   ) async {
     AuthSession.clear();
     await tester.pumpWidget(const MyApp(showSplash: false));
+    expect(find.byType(ReBatikBackdrop), findsOneWidget);
     final guest = find.text('Lanjut sebagai Tamu');
     expect(guest, findsOneWidget);
     await tester.ensureVisible(guest);
     await tester.tap(guest);
     await tester.pumpAndSettle();
-    expect(find.text('Selamat Datang di ReBatik!'), findsOneWidget);
+    expect(find.text('Selamat Datang di'), findsOneWidget);
     expect(AuthSession.isLoggedIn, isFalse);
   });
 
   testWidgets('Drawer tamu menampilkan Sign In dan Sign Up', (tester) async {
     AuthSession.clear();
-    await tester.pumpWidget(const MyApp(startAtLogin: false, showSplash: false));
+    await tester.pumpWidget(
+      const MyApp(startAtLogin: false, showSplash: false),
+    );
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     final drawer = find.byType(Drawer);
@@ -114,14 +375,18 @@ void main() {
       await tester.ensureVisible(item);
       expect(item, findsOneWidget);
     }
-    expect(find.descendant(of: drawer, matching: find.text('Keluar')),
-        findsNothing);
+    expect(
+      find.descendant(of: drawer, matching: find.text('Keluar')),
+      findsNothing,
+    );
   });
 
   testWidgets('Drawer pengguna masuk menampilkan menu akun', (tester) async {
     AuthSession.current = const AuthUser(username: 'budi santoso');
     addTearDown(AuthSession.clear);
-    await tester.pumpWidget(const MyApp(startAtLogin: false, showSplash: false));
+    await tester.pumpWidget(
+      const MyApp(startAtLogin: false, showSplash: false),
+    );
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     final drawer = find.byType(Drawer);
@@ -139,9 +404,67 @@ void main() {
       await tester.ensureVisible(item);
       expect(item, findsOneWidget, reason: label);
     }
-    expect(find.descendant(of: drawer, matching: find.text('Sign In')),
-        findsNothing);
+    expect(
+      find.descendant(of: drawer, matching: find.text('Sign In')),
+      findsNothing,
+    );
+    final settings = find.descendant(of: drawer, matching: find.text('Atur Akun'));
+    await tester.ensureVisible(settings);
+    await tester.pumpAndSettle();
+    await tester.tap(settings);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Open navigation menu'), findsNothing);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Open navigation menu'), findsOneWidget);
+    expect(find.byTooltip('Tutup menu'), findsNothing);
   });
+
+  testWidgets(
+    'Home memakai rute auth resmi dan sesi Eco-Member',
+    (tester) => http.runWithClient(() async {
+      await tester.pumpWidget(
+        const MyApp(startAtLogin: false, showSplash: false),
+      );
+      await tester.tap(find.text('Sign Up'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RegisterPage), findsOneWidget);
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Notifikasi'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginPage), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField).at(0), 'rani');
+      await tester.enterText(find.byType(TextFormField).at(1), 'contoh123');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(AuthSession.current?.username, 'rani');
+      expect(find.text('Halo, rani!'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Notifikasi'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsPage), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Halo, rani!'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      final logout = find.text('Keluar');
+      await tester.ensureVisible(logout);
+      await tester.pumpAndSettle();
+      await tester.tap(logout.hitTestable());
+      await tester.pumpAndSettle();
+      expect(AuthSession.isLoggedIn, isFalse);
+      expect(find.byType(LoginPage), findsOneWidget);
+      final guest = find.text('Lanjut sebagai Tamu');
+      await tester.ensureVisible(guest);
+      await tester.tap(guest);
+      await tester.pumpAndSettle();
+      expect(find.text('Selamat Datang di'), findsOneWidget);
+    }, _marketplaceClient),
+  );
 
   test('formatRupiah memakai pemisah ribuan titik', () {
     expect(formatRupiah(0), 'Rp0');

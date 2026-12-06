@@ -3,15 +3,16 @@ import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_fonts.dart';
+import '../../../core/widgets/rebatik_backdrop.dart';
 import 'auth_style.dart';
 
-// Kerangka halaman auth: latar batik, status bar terang, dan konten scroll.
+// Kerangka halaman autentikasi dengan latar ReBatik dan konten scroll.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     required this.child,
     this.showBack = false,
     this.scrollable = true,
-    this.background = AppAssets.authBackground,
+    this.mascot,
     super.key,
   });
 
@@ -19,11 +20,11 @@ class AuthScaffold extends StatelessWidget {
   final bool showBack;
   final bool scrollable;
 
-  // Gambar latar halaman (default: latar auth lama).
-  final String background;
+  final String? mascot;
 
   @override
   Widget build(BuildContext context) {
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
     final content = scrollable
         ? LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
@@ -37,47 +38,56 @@ class AuthScaffold extends StatelessWidget {
         : child;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: const Color(0xFFFDF1E3),
         // Latar tidak ikut mengecil saat keyboard muncul (mencegah efek zoom).
         resizeToAvoidBottomInset: false,
-        body: Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(
-                background,
-                fit: BoxFit.cover,
-                alignment: Alignment.topCenter,
+        body: ReBatikBackdrop(
+          child: Stack(
+            children: [
+              if (keyboardInset == 0)
+                if (mascot case final asset?)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: FractionallySizedBox(
+                          widthFactor: 0.9,
+                          heightFactor: 0.32,
+                          child: Image.asset(
+                            asset,
+                            fit: BoxFit.contain,
+                            excludeFromSemantics: true,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              Padding(
+                padding: EdgeInsets.only(bottom: keyboardInset),
+                child: SafeArea(bottom: false, child: content),
               ),
-            ),
-            // Isi tetap naik di atas keyboard lewat padding manual.
-            Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-              ),
-              child: SafeArea(bottom: false, child: content),
-            ),
-            if (showBack)
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 18, top: 34),
-                  child: IconButton(
-                    tooltip: 'Kembali',
-                    icon: const Icon(Icons.arrow_back, size: 28),
-                    color: AuthStyle.ink,
-                    onPressed: () => Navigator.maybePop(context),
+              if (showBack)
+                SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 18, top: 34),
+                    child: IconButton(
+                      tooltip: 'Kembali',
+                      icon: const Icon(Icons.arrow_back, size: 28),
+                      color: AuthStyle.ink,
+                      onPressed: () => Navigator.maybePop(context),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-// Membatasi konten agar selalu selesai di atas maskot pada gambar latar.
+// Membatasi konten agar selalu selesai di atas maskot.
 // Skala hanya bergantung pada tinggi layar penuh (bukan keyboard), sehingga
 // konten tidak "zoom" saat keyboard muncul. Konten diperkecil hanya jika
 // tidak muat, dan tetap bisa di-scroll.

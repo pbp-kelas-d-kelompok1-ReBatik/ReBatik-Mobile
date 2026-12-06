@@ -122,7 +122,7 @@ class StoryCard extends StatelessWidget {
         border: Border.all(color: AppColors.storyCardBorder),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x246B2B14),
+            color: AppColors.storyCardShadow,
             blurRadius: 14,
             offset: Offset(0, 6),
           ),
@@ -287,7 +287,7 @@ class _ReadButton extends StatelessWidget {
           ),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x44000000),
+              color: AppColors.storyOverlayShadow,
               blurRadius: 6,
               offset: Offset(0, 3),
             ),
@@ -309,12 +309,12 @@ class _ReadButton extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFFFFF4E2),
+                      color: AppColors.navbarCream,
                     ),
                   ),
                 ),
                 SizedBox(width: 8),
-                Icon(Icons.arrow_forward, size: 17, color: Color(0xFFFFF4E2)),
+                Icon(Icons.arrow_forward, size: 17, color: AppColors.navbarCream),
               ],
             ),
           ),

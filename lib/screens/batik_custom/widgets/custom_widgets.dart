@@ -210,7 +210,7 @@ class Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8EAD4),
+        color: AppColors.customDesignSurface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(

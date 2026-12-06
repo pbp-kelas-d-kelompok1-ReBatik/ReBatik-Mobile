@@ -62,8 +62,6 @@ class _StyleQuizPageState extends State<StyleQuizPage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Batik Custom',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: FutureBuilder<List<StyleOption>>(
         future: _future,
         builder: (context, snapshot) {

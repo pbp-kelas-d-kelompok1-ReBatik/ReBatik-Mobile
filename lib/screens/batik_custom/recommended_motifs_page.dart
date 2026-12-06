@@ -142,8 +142,6 @@ class _RecommendedMotifsPageState extends State<RecommendedMotifsPage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Batik Custom',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: Stack(
         children: [
           FutureBuilder<List<RecommendedMotif>>(
@@ -269,7 +267,7 @@ class _MotifCard extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [AppColors.homeCreamLight, Color(0xFFFCEBD3)],
+                colors: [AppColors.homeCreamLight, AppColors.customRecommendationShade],
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.border),

@@ -6,8 +6,7 @@ import '../models/custom_models.dart';
 import '../services/batik_custom_service.dart';
 import 'custom_widgets.dart';
 
-/// Meminta konfirmasi lalu membatalkan [order]. Mengembalikan `true` bila
-/// server menerima pembatalan; kegagalan ditampilkan sebagai snackbar.
+/// Konfirmasi lalu batalkan pesanan, true kalau berhasil.
 Future<bool> confirmCancelOrder(
   BuildContext context,
   BatikCustomService service,

@@ -5,10 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import 'story_ornaments.dart';
 
-/// App bar cokelat mahoni dengan ornamen emas di kanan atas, dipakai oleh
-/// halaman daftar dan detail Batik Story.
-///
-/// Tombol menu (drawer) atau kembali ditentukan otomatis oleh [Scaffold].
+/// App bar cokelat buat halaman daftar & detail.
 AppBar storyAppBar({
   required String title,
   bool showFlowerMark = false,
@@ -56,7 +53,7 @@ AppBar storyAppBar({
   );
 }
 
-/// Lonceng notifikasi dengan lencana jumlah, sesuai mockup.
+/// Lonceng notifikasi + jumlahnya.
 class StoryBellButton extends StatelessWidget {
   const StoryBellButton({super.key, required this.count, required this.onPressed});
 

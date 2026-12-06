@@ -1,4 +1,4 @@
-/// Memotong [text] menjadi paling banyak [maxWords] kata, seperti filter
+/// Potong teks maksimal [maxWords] kata.
 String truncateWords(String text, int maxWords) {
   final words = text
       .trim()
@@ -9,7 +9,7 @@ String truncateWords(String text, int maxWords) {
   return '${words.take(maxWords).join(' ')} …';
 }
 
-/// Kalimat pertama [text], dipakai untuk kutipan singkat di halaman detail.
+/// Kalimat pertama buat kutipan.
 String firstSentence(String text, {int maxChars = 110}) {
   final clean = text.trim().replaceAll(RegExp(r'\s+'), ' ');
   if (clean.isEmpty) return '';

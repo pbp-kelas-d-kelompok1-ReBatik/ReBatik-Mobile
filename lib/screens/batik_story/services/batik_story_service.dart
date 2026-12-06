@@ -7,7 +7,7 @@ import '../../../core/api_config.dart';
 import '../../auth/services/auth_service.dart';
 import '../models/story_motif.dart';
 
-/// Error yang pesannya aman ditampilkan langsung ke pengguna.
+/// Error yang aman ditampilkan ke user.
 class BatikStoryException implements Exception {
   const BatikStoryException(
     this.message, {
@@ -18,20 +18,14 @@ class BatikStoryException implements Exception {
   final String message;
   final int? statusCode;
 
-  /// Pesan error per field dari validasi server (status 400), contoh
-  /// `{'nama': 'Nama motif tidak boleh kosong.'}`.
+  /// Pesan error per field dari server.
   final Map<String, String> fieldErrors;
 
   @override
   String toString() => message;
 }
 
-/// Klien REST untuk fitur Batik Story.
-///
-/// Membaca katalog bersifat publik. Favorit butuh login, sedangkan tambah,
-/// ubah, dan hapus hanya untuk staff. Autentikasinya memakai session Django
-/// yang sama dengan web, jadi request tulis harus membawa cookie sesi,
-/// header `X-CSRFToken`, serta `Origin`/`Referer` (dicek Django pada HTTPS).
+/// Klien REST buat Batik Story. Request tulis butuh cookie sesi & CSRF.
 class BatikStoryService {
   BatikStoryService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -39,7 +33,7 @@ class BatikStoryService {
   static const _base = '/api/v1/batik-story';
   static const _timeout = Duration(seconds: 15);
 
-  /// Daftar motif. [sort] bernilai `nama_asc` atau `nama_desc`.
+  /// Daftar motif, sort: nama_asc / nama_desc.
   Future<List<StoryMotif>> fetchMotifs({
     String query = '',
     String origin = '',
@@ -73,7 +67,7 @@ class BatikStoryService {
     ];
   }
 
-  /// Menyukai atau membatalkan suka. Mengembalikan motif terbaru.
+  /// Suka / batal suka, balikin motif terbaru.
   Future<StoryMotif> toggleFavorite(String id) async {
     final data = await _send('POST', '$_base/motifs/$id/favorite/');
     return _parseMotif(data);
@@ -158,7 +152,7 @@ class BatikStoryService {
     }
   }
 
-  /// Error validasi DRF berbentuk `{"nama": ["pesan"]}`.
+  /// Error validasi DRF.
   Map<String, String> _fieldErrors(dynamic json) {
     if (json is! Map<String, dynamic>) return const {};
     return {

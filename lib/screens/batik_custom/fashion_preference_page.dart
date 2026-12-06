@@ -7,7 +7,7 @@ import 'models/custom_models.dart';
 import 'style_quiz_page.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Langkah 1 dari 3: memilih kategori fashion (women, men, unisex).
+/// Langkah 1: pilih kategori fashion.
 class FashionPreferencePage extends StatefulWidget {
   const FashionPreferencePage({super.key});
 

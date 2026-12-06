@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Design token warna yang bersumber dari stylesheet situs web ReBatik.
+// Design token warna yang bersumber dari stylesheet situs web ReBatik.
 class AppColors {
   AppColors._();
 
@@ -77,10 +77,10 @@ class AppColors {
   static const Color statusCancelled = Color(0xFFF4D6D2);
   static const Color statusCancelledText = Color(0xFF7A3027);
 
-  /// Bayangan card yang setara dengan cokelat web pada opasitas 22 persen.
+  // Bayangan card yang setara dengan cokelat web pada opasitas 22 persen.
   static const Color cardShadow = Color(0x384A2E23);
 
-  /// Bayangan tombol aksi utama pada opasitas 30 persen.
+  // Bayangan tombol aksi utama pada opasitas 30 persen.
   static const Color primaryActionShadow = Color(0x4D4A2E23);
 
   // Token khusus modul Batik Story (mengikuti mockup desain terbaru).

@@ -9,7 +9,7 @@ import 'widgets/auth_scaffold.dart';
 import 'widgets/auth_style.dart';
 import 'widgets/auth_widgets.dart';
 
-/// Layar "Akun Berhasil Dibuat!" setelah registrasi sukses.
+// Layar "Akun Berhasil Dibuat!" setelah registrasi sukses.
 class RegisterSuccessPage extends StatelessWidget {
   const RegisterSuccessPage({super.key});
 
@@ -125,7 +125,7 @@ class RegisterSuccessPage extends StatelessWidget {
   }
 }
 
-/// Lencana centang bergerigi berwarna oranye.
+// Lencana centang bergerigi berwarna oranye.
 class _CheckBadge extends StatelessWidget {
   const _CheckBadge();
 
@@ -146,7 +146,7 @@ class _CheckBadge extends StatelessWidget {
   }
 }
 
-/// Tiga garis kuning kilau di sisi kanan atas maskot.
+// Tiga garis kuning kilau di sisi kanan atas maskot.
 class _SparklePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {

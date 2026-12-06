@@ -4,8 +4,7 @@ import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/screens/batik_story/widgets/story_ornaments.dart';
 
-/// Dialog "Hapus Akun" dengan maskot menangis. Mengembalikan true bila
-/// pengguna menekan tombol Hapus Akun.
+/// Dialog hapus akun, true kalau user tekan Hapus Akun.
 Future<bool> showDeleteAccountDialog(BuildContext context) async {
   final result = await showDialog<bool>(
     context: context,
@@ -205,7 +204,7 @@ class _DeleteAccountDialog extends StatelessWidget {
               ),
             ),
           ),
-          // Maskot menangis menempel di atas kartu.
+          // Maskot di atas kartu.
           Positioned(
             top: 0,
             child: Container(
@@ -220,7 +219,7 @@ class _DeleteAccountDialog extends StatelessWidget {
               child: Image.asset(AppAssets.cryingMascot, fit: BoxFit.contain),
             ),
           ),
-          // Tombol tutup (X) di pojok kanan atas kartu.
+          // Tombol tutup (X).
           Positioned(
             top: 50,
             right: -4,

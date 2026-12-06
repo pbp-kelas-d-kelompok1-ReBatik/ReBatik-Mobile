@@ -9,8 +9,7 @@ import 'widgets/custom_decor.dart';
 import 'widgets/custom_widgets.dart';
 import 'widgets/pattern_preview.dart';
 
-/// Edit pengaturan desain tersimpan (sama dengan halaman Edit Design di web).
-/// Motif tidak bisa diganti. Mengembalikan [SavedDesign] terbaru lewat pop.
+/// Edit pengaturan desain tersimpan, motif gak bisa diganti.
 class SavedDesignFormPage extends StatefulWidget {
   const SavedDesignFormPage({required this.design, this.service, super.key});
 

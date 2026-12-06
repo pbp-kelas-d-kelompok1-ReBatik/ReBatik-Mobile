@@ -12,8 +12,7 @@ import '../../../core/theme/app_fonts.dart';
 import '../models/custom_models.dart';
 import 'pattern_preview.dart';
 
-/// Membuka dialog "Bagikan Karya Batikmu" berisi pratinjau kartu desain yang
-/// bisa diunduh ke galeri atau dibagikan sebagai gambar.
+/// Dialog bagikan karya: pratinjau kartu, bisa diunduh/dibagikan.
 Future<void> showDesignShareDialog(
   BuildContext context, {
   required String motifName,
@@ -38,7 +37,7 @@ Future<void> showDesignShareDialog(
   );
 }
 
-/// Kartu desain personal yang dirender lalu diunduh/dibagikan.
+/// Kartu desain personal.
 class DesignCard extends StatelessWidget {
   const DesignCard({
     required this.motifName,
@@ -220,7 +219,7 @@ class DesignCard extends StatelessWidget {
   );
 }
 
-/// Kartu mungil bermiring untuk ajakan "Buat Kartu Desain" di Custom Studio.
+/// Kartu mini ajakan Buat Kartu Desain.
 class DesignCardTeaser extends StatelessWidget {
   const DesignCardTeaser({
     required this.imageUrl,

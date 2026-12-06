@@ -4,8 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import 'story_ornaments.dart';
 
-/// Empat kartu pintasan di bawah hero: Sejarah & Makna, Eksplorasi Motif,
-/// Buat Custom, dan Dukung Pengrajin, tersusun satu baris.
+/// Empat kartu pintasan di bawah hero.
 class StoryFeatureCards extends StatelessWidget {
   const StoryFeatureCards({
     super.key,
@@ -26,7 +25,7 @@ class StoryFeatureCards extends StatelessWidget {
       (Icons.edit_outlined, 'Buat\nCustom', onCustom),
       (Icons.storefront_outlined, 'Dukung\nPengrajin', onMarketplace),
     ];
-    // IntrinsicHeight: keempat kartu sama tinggi walau ListView tak membatasi.
+    // Biar keempat kartu sama tinggi.
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,7 +104,7 @@ class _FeatureCard extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 14, 4, 22),
-                  // Selebar kartu agar ikon dan teks benar-benar di tengah.
+                  // Selebar kartu biar isi di tengah.
                   child: SizedBox(
                     width: double.infinity,
                     child: Column(

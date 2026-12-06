@@ -5,8 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 
-/// Ornamen flora emas di sudut. Gambar aslinya menempel di kiri bawah; sudut
-/// lain didapat dengan membalik gambar.
+/// Ornamen bunga emas di sudut.
 class StoryOrnament extends StatelessWidget {
   const StoryOrnament({
     super.key,
@@ -16,7 +15,7 @@ class StoryOrnament extends StatelessWidget {
     this.opacity = 0.9,
   });
 
-  /// Sudut tempat ornamen menempel: topLeft, topRight, bottomLeft, bottomRight.
+  /// Sudut tempat ornamen menempel.
   final Alignment alignment;
   final double width;
   final double height;
@@ -53,7 +52,7 @@ class StoryOrnament extends StatelessWidget {
   }
 }
 
-/// Garis emas dengan ornamen berlian di tengah, pemisah bagian.
+/// Garis emas pemisah.
 class StoryDivider extends StatelessWidget {
   const StoryDivider({
     super.key,
@@ -129,7 +128,7 @@ class _DiamondPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// Logo bunga emas delapan kelopak di app bar Batik Story.
+/// Logo bunga emas di app bar.
 class StoryFlowerMark extends StatelessWidget {
   const StoryFlowerMark({super.key, this.size = 34});
 
@@ -178,12 +177,11 @@ class _FlowerPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Pola Kawung (lingkaran bersilangan) sebagai gambar pengganti motif ketika
-/// belum ada foto, seperti pada mockup Batik Kawung.
+/// Pola Kawung buat pengganti foto motif.
 class KawungPattern extends StatelessWidget {
   const KawungPattern({super.key, this.cell = 46});
 
-  /// Ukuran satu sel pola dalam piksel logis.
+  /// Ukuran satu sel pola.
   final double cell;
 
   @override
@@ -267,7 +265,7 @@ class _KawungPainter extends CustomPainter {
       oldDelegate.cell != cell;
 }
 
-/// Ilustrasi candi dan awan di sisi kanan header detail.
+/// Ilustrasi candi & awan.
 class TempleSilhouette extends StatelessWidget {
   const TempleSilhouette({super.key, this.width = 170});
 

@@ -11,7 +11,7 @@ import 'services/batik_custom_service.dart';
 import 'widgets/custom_decor.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Galeri desain batik milik pengguna, dengan pencarian dan filter susunan.
+/// Galeri desain user + cari & filter.
 class SavedDesignListPage extends StatefulWidget {
   const SavedDesignListPage({this.service, super.key});
 
@@ -28,8 +28,7 @@ class _SavedDesignListPageState extends State<SavedDesignListPage> {
   String _layout = '';
   late Future<List<SavedDesign>> _future = _load();
 
-  // Semua desain diambil sekali; pencarian dan filter susunan dijalankan di
-  // aplikasi sehingga langsung bekerja tanpa bergantung pada server.
+  // Semua desain diambil sekali, cari & filter di app.
   Future<List<SavedDesign>> _load() => _service.fetchDesigns();
 
   void _reload() => setState(() => _future = _load());
@@ -222,7 +221,7 @@ class _SavedDesignListPageState extends State<SavedDesignListPage> {
   }
 }
 
-/// Hasil pencarian kosong: maskot menangis dan saran mengganti kata kunci.
+/// Tampilan kalau hasil cari kosong.
 class _NoResults extends StatelessWidget {
   const _NoResults();
 

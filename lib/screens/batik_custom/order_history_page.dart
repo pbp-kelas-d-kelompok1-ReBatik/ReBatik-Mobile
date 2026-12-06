@@ -15,7 +15,7 @@ import 'widgets/cancel_order.dart';
 import 'widgets/custom_decor.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Riwayat pesanan custom batik milik pengguna yang sedang login.
+/// Riwayat pesanan user.
 class OrderHistoryPage extends StatefulWidget {
   const OrderHistoryPage({this.service, super.key});
 
@@ -169,7 +169,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
   }
 }
 
-/// Keadaan kosong: maskot, ajakan memulai Batik Custom, dan tautan marketplace.
+/// Tampilan kosong + ajakan mulai.
 class _EmptyOrders extends StatelessWidget {
   const _EmptyOrders();
 

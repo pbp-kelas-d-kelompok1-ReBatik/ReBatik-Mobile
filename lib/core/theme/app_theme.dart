@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_fonts.dart';
 
-/// Konfigurasi tema global yang menerjemahkan design token web ke Flutter.
+// Konfigurasi tema global yang menerjemahkan design token web ke Flutter.
 class AppTheme {
   AppTheme._();
 

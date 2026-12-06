@@ -6,11 +6,7 @@ import '../models/story_motif.dart';
 import 'story_card.dart';
 import 'story_ornaments.dart';
 
-/// Kartu bergambar yang dibagikan atau diunduh: header ReBatik, foto motif,
-/// panel krem berisi daerah, nama, tag, kutipan, lalu ajakan ke Batik Story.
-///
-/// Ukurannya tetap ([designWidth] x [designHeight]) agar hasil gambar sama di
-/// semua perangkat; tampilan di layar cukup diperkecil dengan FittedBox.
+/// Kartu gambar yang dibagikan, ukuran tetap biar hasil sama di semua HP.
 class StoryShareCard extends StatelessWidget {
   const StoryShareCard({super.key, required this.motif, required this.quote});
 
@@ -19,7 +15,7 @@ class StoryShareCard extends StatelessWidget {
 
   final StoryMotif motif;
 
-  /// Kutipan singkat pada kotak di bagian bawah panel.
+  /// Kutipan singkat di bawah.
   final String quote;
 
   @override
@@ -77,7 +73,7 @@ class StoryShareCard extends StatelessWidget {
                 ),
               ),
               const Positioned(left: 22, top: 16, child: _Brand()),
-              // Foto motif dalam bingkai emas.
+              // Foto motif dengan bingkai emas.
               Positioned(
                 left: 14,
                 right: 14,
@@ -133,7 +129,7 @@ class StoryShareCard extends StatelessWidget {
                 top: 428,
                 child: Center(child: _BrandButton()),
               ),
-              // Bunga emas besar di sudut kanan atas foto.
+              // Bunga emas di pojok foto.
               const Positioned(
                 right: 6,
                 top: 28,
@@ -394,7 +390,7 @@ class _BrandButton extends StatelessWidget {
   }
 }
 
-/// Panel krem dengan tepi atas dan bawah bergelombang.
+/// Panel krem tepi bergelombang.
 class _PanelClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {

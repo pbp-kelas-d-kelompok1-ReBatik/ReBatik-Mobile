@@ -21,9 +21,7 @@ import 'package:rebatik_mobile/screens/marketplace/screens/product_list_page.dar
 import 'package:rebatik_mobile/screens/marketplace/widgets/async_states.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
-/// Halaman Batik Story, mengikuti mockup desain: hero, pintasan,
-/// pencarian + filter daerah + urutan (semuanya lewat API), kartu cerita,
-/// favorit, dan pengelolaan motif untuk staff.
+/// Halaman Batik Story: hero, pencarian, filter, daftar cerita.
 class BatikStoryPage extends StatefulWidget {
   const BatikStoryPage({
     super.key,
@@ -31,11 +29,10 @@ class BatikStoryPage extends StatefulWidget {
     this.notificationCount = 8,
   });
 
-  /// Bisa diganti saat testing.
+  /// Bisa diganti pas testing.
   final BatikStoryService? service;
 
-  /// Jumlah notifikasi pada lonceng di app bar. Nilai awal mengikuti mockup;
-  /// ganti dengan data notifikasi sungguhan saat fiturnya tersedia.
+  /// Jumlah notifikasi di lonceng.
   final int notificationCount;
 
   @override
@@ -86,7 +83,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
         origin: _origin,
         sort: _sort,
       );
-      // Abaikan jawaban lama bila pengguna sudah mengetik lagi.
+      // Abaikan hasil lama kalau user ngetik lagi.
       if (!mounted || requestId != _requestId) return;
       setState(() {
         _motifs = motifs;
@@ -107,7 +104,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       final origins = await _service.fetchOrigins();
       if (mounted) setState(() => _origins = origins);
     } on BatikStoryException {
-      // Filter daerah disembunyikan sampai daftar daerah berhasil dimuat.
+      // Filter daerah disembunyiin sampai daftar daerah termuat.
     }
   }
 
@@ -363,7 +360,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       return [ErrorRetry(message: _error!, onRetry: _load)];
     }
     if (_error != null) {
-      // Daftar lama tetap tampil; beri tahu pembaruan gagal.
+      // Daftar lama tetap tampil, kasih tahu kalau gagal update.
       return [
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -458,7 +455,7 @@ class _SectionHeading extends StatelessWidget {
   }
 }
 
-/// Judul "Koleksi Cerita" dengan lencana jumlah cerita di kanan.
+/// Judul Koleksi Cerita + jumlah cerita.
 class _CollectionHeader extends StatelessWidget {
   const _CollectionHeader({super.key, required this.count});
 
@@ -534,7 +531,7 @@ class _CollectionHeader extends StatelessWidget {
   }
 }
 
-/// Pita ornamen emas di ujung halaman.
+/// Pita ornamen emas.
 class _BottomOrnament extends StatelessWidget {
   const _BottomOrnament();
 
@@ -611,7 +608,7 @@ class _EmptyStories extends StatelessWidget {
   }
 }
 
-/// Kartu "Tambahkan Motif Batik" yang hanya muncul untuk staff.
+/// Kartu tambah motif (staff).
 class _AddMotifCard extends StatelessWidget {
   const _AddMotifCard({required this.onAdd});
 

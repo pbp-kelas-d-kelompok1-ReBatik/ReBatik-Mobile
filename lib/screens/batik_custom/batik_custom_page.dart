@@ -10,8 +10,7 @@ import 'fashion_preference_page.dart';
 import '../orders/my_orders_page.dart';
 import 'saved_design_list_page.dart';
 
-/// Halaman awal Batik Custom ("Discover Your Style in Every Story"), setara
-/// dengan home_custom.html di web.
+/// Halaman awal Batik Custom.
 class BatikCustomPage extends StatefulWidget {
   const BatikCustomPage({super.key});
 
@@ -171,7 +170,7 @@ class _Hero extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              // Foto di kanan, memudar ke warna latar di sisi kiri.
+              // Foto di kanan, memudar ke kiri.
               Positioned(
                 right: 0,
                 top: 0,

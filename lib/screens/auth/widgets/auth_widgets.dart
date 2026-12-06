@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'auth_style.dart';
 
-/// Kolom input berbentuk kapsul dengan ikon di kiri (dan tombol lihat password).
+// Kolom input berbentuk kapsul dengan ikon di kiri (dan tombol lihat password).
 class AuthTextField extends StatefulWidget {
   const AuthTextField({
     required this.controller,
@@ -30,7 +30,7 @@ class AuthTextField extends StatefulWidget {
   final Iterable<String>? autofillHints;
   final bool enabled;
 
-  /// Versi lebih pendek untuk form yang panjang (mis. Sign Up).
+  // Versi lebih pendek untuk form yang panjang (mis. Sign Up).
   final bool dense;
 
   @override
@@ -76,7 +76,9 @@ class _AuthTextFieldState extends State<AuthTextField> {
             : null,
         suffixIcon: widget.obscure
             ? IconButton(
-                tooltip: _hidden ? 'Tampilkan password' : 'Sembunyikan password',
+                tooltip: _hidden
+                    ? 'Tampilkan password'
+                    : 'Sembunyikan password',
                 icon: Icon(
                   _hidden ? Icons.visibility_off : Icons.visibility,
                   color: AuthStyle.accent,
@@ -101,7 +103,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
   }
 }
 
-/// Tombol utama kapsul dengan gradient, teks, dan panah (atau loading).
+// Tombol utama kapsul dengan gradient, teks, dan panah (atau loading).
 class AuthButton extends StatelessWidget {
   const AuthButton({
     required this.label,
@@ -184,16 +186,14 @@ class AuthButton extends StatelessWidget {
   }
 }
 
-/// Garis pemisah dengan teks di tengah, mis. "atau masuk dengan".
+// Garis pemisah dengan teks di tengah, mis. "atau masuk dengan".
 class AuthDivider extends StatelessWidget {
   const AuthDivider(this.text, {super.key});
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    final line = Expanded(
-      child: Container(height: 1, color: AuthStyle.border),
-    );
+    final line = Expanded(child: Container(height: 1, color: AuthStyle.border));
     return Row(
       children: [
         line,
@@ -207,7 +207,7 @@ class AuthDivider extends StatelessWidget {
   }
 }
 
-/// Tombol "Google" berbentuk kapsul.
+// Tombol "Google" berbentuk kapsul.
 class GoogleButton extends StatelessWidget {
   const GoogleButton({required this.onPressed, super.key});
   final VoidCallback? onPressed;
@@ -266,7 +266,7 @@ class GoogleButton extends StatelessWidget {
   }
 }
 
-/// Menampilkan pesan error / info singkat.
+// Menampilkan pesan error / info singkat.
 void showAuthSnack(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -285,7 +285,7 @@ void showAuthSnack(BuildContext context, String message) {
     );
 }
 
-/// Validator yang dipakai bersama oleh Sign In dan Sign Up.
+// Validator yang dipakai bersama oleh Sign In dan Sign Up.
 class AuthValidators {
   AuthValidators._();
 
@@ -303,7 +303,7 @@ class AuthValidators {
     return null;
   }
 
-  /// Kolom Sign In: boleh username atau email.
+  // Kolom Sign In: boleh username atau email.
   static String? identifier(String? v) {
     final value = (v ?? '').trim();
     if (value.isEmpty) return 'Username atau email wajib diisi';

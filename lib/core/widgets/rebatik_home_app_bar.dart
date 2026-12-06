@@ -5,7 +5,8 @@ import '../../widgets/left_drawer.dart';
 import '../constants/app_assets.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
-import '../../screens/batik_story/widgets/story_dialogs.dart' show showLoginRequired;
+import '../../screens/batik_story/widgets/story_dialogs.dart'
+    show showLoginRequired;
 import '../../screens/notifications/notifications_page.dart';
 import 'coming_soon_page.dart';
 
@@ -13,11 +14,11 @@ const Color _cream = Color(0xFFFFF4E2);
 const Color _gold = Color(0xFFC98A3A);
 const Color _badgeRed = Color(0xFFE8262E);
 
-/// App bar utama ReBatik: hamburger (atau panah kembali bila halaman tidak
-/// punya drawer), logo bulat berbingkai emas, tulisan "ReBatik" italic dengan
-/// [subtitle] nama halaman, lalu ikon keranjang dan lonceng berbadge.
-///
-/// Tamu tetap melihat kedua ikon; menekannya memunculkan ajakan masuk.
+// App bar utama ReBatik: hamburger (atau panah kembali bila halaman tidak
+// punya drawer), logo bulat berbingkai emas, tulisan "ReBatik" italic dengan
+// [subtitle] nama halaman, lalu ikon keranjang dan lonceng berbadge.
+//
+// Tamu tetap melihat kedua ikon; menekannya memunculkan ajakan masuk.
 class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const RebatikHomeAppBar({
     this.subtitle,
@@ -27,13 +28,13 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
   });
 
-  /// Nama halaman, tampil kecil di bawah tulisan "ReBatik".
+  // Nama halaman, tampil kecil di bawah tulisan "ReBatik".
   final String? subtitle;
 
-  /// Aksi tambahan khusus halaman, ditaruh sebelum keranjang dan lonceng.
+  // Aksi tambahan khusus halaman, ditaruh sebelum keranjang dan lonceng.
   final List<Widget> actions;
 
-  /// Menimpa aksi bawaan keranjang / lonceng (mis. membuka pengaturan notifikasi).
+  // Menimpa aksi bawaan keranjang / lonceng (mis. membuka pengaturan notifikasi).
   final VoidCallback? onCartTap;
   final VoidCallback? onBellTap;
 
@@ -204,7 +205,10 @@ class _BadgeIcon extends StatelessWidget {
               top: 4,
               child: IgnorePointer(
                 child: Container(
-                  constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
+                  constraints: const BoxConstraints(
+                    minWidth: 22,
+                    minHeight: 22,
+                  ),
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(

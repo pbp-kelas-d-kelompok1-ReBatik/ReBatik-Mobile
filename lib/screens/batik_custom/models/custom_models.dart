@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Pilihan yang sama dengan form web (batik_custom/forms.py dan models.py).
+/// Pilihan sama dengan form web.
 const Map<String, String> kFashionPreferences = {
   'women': 'Fashion perempuan',
   'men': 'Fashion laki-laki',
@@ -21,7 +21,7 @@ const Map<String, String> kBackgrounds = {
   'paper': 'Textured Paper',
 };
 
-/// Warna latar kanvas studio (sama dengan `backgrounds` di custom_studio.js).
+/// Warna latar kanvas.
 const Map<String, Color> kBackgroundColors = {
   'plain': Color(0xFFF5E9D6),
   'cream': Color(0xFFF1DFC4),
@@ -108,7 +108,7 @@ int _int(dynamic v, [int fallback = 0]) {
   return int.tryParse(_str(v)) ?? fallback;
 }
 
-/// "#rrggbb" -> [Color]; nilai tidak valid memakai [fallback].
+/// Ubah "#rrggbb" jadi Color.
 Color parseHexColor(String hex, [Color fallback = const Color(0xFF874A29)]) {
   var value = hex.trim();
   if (value.startsWith('#')) value = value.substring(1);
@@ -122,7 +122,7 @@ Color parseHexColor(String hex, [Color fallback = const Color(0xFF874A29)]) {
 bool isValidHexColor(String hex) =>
     RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(hex.trim());
 
-/// Format angka ke Rupiah, contoh: 150000 -> "Rp150.000".
+/// Format Rupiah, mis. Rp150.000.
 String rupiah(int value) {
   final digits = value.toString();
   final buffer = StringBuffer();
@@ -173,7 +173,7 @@ class ColorPaletteOption {
   final String name;
   final String description;
 
-  /// Kode warna hex dari server, contoh `#874a29`.
+  /// Kode warna hex.
   final List<String> colors;
   final String imageUrl;
 
@@ -232,7 +232,7 @@ class ProductOption {
   final String description;
   final String imageUrl;
 
-  /// Harga satuan (rupiah) dari katalog harga server.
+  /// Harga satuan (rupiah).
   final int price;
 
   factory ProductOption.fromJson(Map<String, dynamic> json) => ProductOption(
@@ -245,7 +245,7 @@ class ProductOption {
   );
 }
 
-/// Pengaturan pola yang dipakai kanvas studio dan pratinjau desain tersimpan.
+/// Pengaturan pola buat kanvas & pratinjau.
 @immutable
 class PatternSettings {
   const PatternSettings({
@@ -258,15 +258,15 @@ class PatternSettings {
     this.colorApplied = false,
   });
 
-  /// Nilai awal studio di web: tata letak single, latar krem, warna asli.
+  /// Nilai awal studio.
   static const PatternSettings initial = PatternSettings();
 
   final String layout;
 
-  /// 50-150 di studio (web), 40-220 pada desain tersimpan.
+  /// 50-150 di studio, 40-220 di desain tersimpan.
   final int scale;
 
-  /// Kerapatan 0-100 (studio web).
+  /// Kerapatan 0-100.
   final int gap;
 
   /// Derajat -180..180.
@@ -274,7 +274,7 @@ class PatternSettings {
   final String background;
   final String color;
 
-  /// `false` berarti motif memakai warna aslinya (belum memilih swatch).
+  /// false = pakai warna asli motif.
   final bool colorApplied;
 
   PatternSettings copyWith({
@@ -295,8 +295,7 @@ class PatternSettings {
     colorApplied: colorApplied ?? this.colorApplied,
   );
 
-  /// Pratinjau dari desain tersimpan. `gap` tersimpan 0-60 sedangkan kanvas
-  /// memakai 0-100, dan tint > 0 berarti warna diterapkan.
+  /// Pratinjau dari desain tersimpan.
   factory PatternSettings.fromSaved(SavedDesign design) => PatternSettings(
     layout: design.layout,
     scale: design.scale,
@@ -307,8 +306,7 @@ class PatternSettings {
     colorApplied: design.tint > 0,
   );
 
-  /// Snapshot untuk `design_settings` pesanan. Web mengirim semuanya sebagai
-  /// string dari query URL, jadi bentuk yang sama dipakai di sini.
+  /// Snapshot buat design_settings pesanan.
   Map<String, dynamic> toOrderSnapshot() => {
     'layout': layout,
     'scale': '$scale',
@@ -318,8 +316,7 @@ class PatternSettings {
     'color': color,
   };
 
-  /// Ubah ke field SavedDesign. Server hanya menerima rotasi 0/90/180/270,
-  /// gap 0-60, dan scale 40-220, jadi nilai studio disesuaikan.
+  /// Ubah ke field SavedDesign, nilai disesuaikan batas server.
   Map<String, dynamic> toSavedFields() {
     final normalized = ((rotation % 360) + 360) % 360;
     final snapped = ((normalized / 90).round() * 90) % 360;
@@ -450,7 +447,7 @@ class BatikOrder {
   final String statusDisplay;
   final DateTime? createdAt;
 
-  /// Nomor pesanan seperti di web, contoh `#RB-12`.
+  /// Nomor pesanan, mis. #RB-12.
   String get code => '#RB-$id';
 
   bool get isCancelled {
@@ -458,21 +455,14 @@ class BatikOrder {
     return s.contains('cancel') || s.contains('batal');
   }
 
-  /// Pesanan masih boleh dibatalkan selama belum dibatalkan atau selesai.
-  /// Server tetap penentu akhir dan menolak bila statusnya sudah tidak
-  /// memungkinkan.
+  /// Boleh dibatalkan selama masih menunggu / dikonfirmasi.
   bool get canCancel {
     if (isCancelled) return false;
-    final s = status.toLowerCase();
-    const closed = [
-      'complete', 'done', 'finish', 'selesai', 'ship', 'kirim', 'deliver',
-      'terima',
-    ];
-    return !closed.any(s.contains);
+    // sama dengan backend: hanya pending / confirmed
+    return status == 'pending' || status == 'confirmed';
   }
 
-  /// Salinan pesanan dengan status dibatalkan, dipakai setelah server
-  /// menerima pembatalan.
+  /// Salinan pesanan berstatus dibatalkan.
   BatikOrder asCancelled() => BatikOrder(
     id: id,
     motifName: motifName,
@@ -520,8 +510,7 @@ class BatikOrder {
   );
 }
 
-/// Data form pesanan yang dikirim ke `POST /orders/`. Harga, total, dan status
-/// sengaja tidak ada: semuanya ditentukan server.
+/// Data form pesanan (harga & status dari server).
 class OrderDraft {
   const OrderDraft({
     required this.motifId,
@@ -600,12 +589,12 @@ class OrderDraft {
   };
 }
 
-/// Pilihan pengguna di langkah 1-3 (di web disimpan di session Django).
+/// Pilihan user di langkah 1-3.
 @immutable
 class CustomFlow {
   const CustomFlow({required this.preference, this.style, this.palette});
 
-  /// `women`, `men`, atau `unisex`.
+  /// women, men, atau unisex.
   final String preference;
   final StyleOption? style;
   final ColorPaletteOption? palette;

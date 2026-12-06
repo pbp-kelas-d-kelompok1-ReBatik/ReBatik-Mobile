@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import 'story_ornaments.dart';
 
-/// Panel cokelat berisi pencarian, filter asal daerah, dan urutan A–Z / Z–A,
-/// setara form `.story-search` di web.
+/// Panel pencarian, filter daerah, dan urutan A–Z.
 class StoryFilterBar extends StatelessWidget {
   const StoryFilterBar({
     super.key,
@@ -20,17 +19,17 @@ class StoryFilterBar extends StatelessWidget {
 
   final TextEditingController controller;
 
-  /// Label daerah terpilih, atau 'Semua daerah'.
+  /// Label daerah terpilih.
   final String originLabel;
   final String sort;
 
-  /// Filter daerah disembunyikan bila daftar daerah gagal dimuat.
+  /// Filter daerah disembunyiin kalau daftar gagal dimuat.
   final bool hasOrigins;
   final ValueChanged<String> onQueryChanged;
   final VoidCallback onPickOrigin;
   final ValueChanged<String> onSortChanged;
 
-  /// Dipanggil tombol filter emas untuk mengosongkan semua pencarian.
+  /// Tombol reset pencarian.
   final VoidCallback onReset;
 
   @override
@@ -252,8 +251,7 @@ class _Options extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Satu baris seperti mockup. FittedBox mengecilkan baris pada layar
-    // sempit sehingga tidak ada teks yang terpotong.
+    // Satu baris, FittedBox biar teks gak terpotong.
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,

@@ -5,7 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_gradients.dart';
 
-/// Template halaman bersama yang berperan seperti `base.html` pada web ReBatik.
+// Template halaman bersama yang berperan seperti `base.html` pada web ReBatik.
 class ReBatikScaffold extends StatelessWidget {
   const ReBatikScaffold({
     required this.title,
@@ -23,41 +23,41 @@ class ReBatikScaffold extends StatelessWidget {
     super.key,
   });
 
-  /// Judul halaman yang ditampilkan pada AppBar.
+  // Judul halaman yang ditampilkan pada AppBar.
   final String title;
 
-  /// Isi utama yang disediakan oleh masing-masing modul.
+  // Isi utama yang disediakan oleh masing-masing modul.
   final Widget body;
 
-  /// Daftar aksi opsional di sisi kanan AppBar.
+  // Daftar aksi opsional di sisi kanan AppBar.
   final List<Widget>? actions;
 
-  /// Tombol aksi mengambang opsional milik halaman.
+  // Tombol aksi mengambang opsional milik halaman.
   final Widget? floatingActionButton;
 
-  /// Slot navigasi bawah yang dapat diisi setelah pola navigasi disepakati.
+  // Slot navigasi bawah yang dapat diisi setelah pola navigasi disepakati.
   final Widget? bottomNavigationBar;
 
-  /// Menampilkan tombol kembali yang memanggil `Navigator.maybePop`.
+  // Menampilkan tombol kembali yang memanggil `Navigator.maybePop`.
   final bool showBackButton;
 
-  /// Menampilkan logo ReBatik sebelum judul halaman.
+  // Menampilkan logo ReBatik sebelum judul halaman.
   final bool showLogo;
 
-  /// Menggunakan gradient hero web sebagai latar halaman.
+  // Menggunakan gradient hero web sebagai latar halaman.
   final bool useGradientBackground;
 
-  /// Warna latar khusus ketika halaman tidak memakai gradient.
+  // Warna latar khusus ketika halaman tidak memakai gradient.
   final Color? backgroundColor;
 
-  /// Mengikuti perilaku Scaffold ketika keyboard muncul.
+  // Mengikuti perilaku Scaffold ketika keyboard muncul.
   final bool resizeToAvoidBottomInset;
 
-  /// Bila diisi, AppBar menampilkan nama merek miring ini di atas [title]
-  /// (gaya "ReBatik / Batik Custom"); bila kosong hanya [title] yang tampil.
+  // Bila diisi, AppBar menampilkan nama merek miring ini di atas [title]
+  // (gaya "ReBatik / Batik Custom"); bila kosong hanya [title] yang tampil.
   final String? brandLabel;
 
-  /// Menggambar bunga emas di pojok kanan atas layar, menimpa AppBar dan isi
+  // Menggambar bunga emas di pojok kanan atas layar, menimpa AppBar dan isi
   final bool topRightOrnament;
 
   @override

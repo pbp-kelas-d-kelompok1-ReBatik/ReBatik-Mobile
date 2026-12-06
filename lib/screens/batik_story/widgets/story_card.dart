@@ -6,7 +6,7 @@ import '../models/story_motif.dart';
 import '../utils/story_text.dart';
 import 'story_ornaments.dart';
 
-/// Tombol hati dengan jumlah favorit, setara tombol `.love` di web.
+/// Tombol hati + jumlah favorit.
 class StoryFavoriteButton extends StatelessWidget {
   const StoryFavoriteButton({
     super.key,
@@ -65,8 +65,7 @@ class StoryFavoriteButton extends StatelessWidget {
   }
 }
 
-/// Gambar motif. Bila belum ada foto (atau gagal dimuat), yang tampil adalah
-/// pola Kawung bergaya batik.
+/// Gambar motif, kalau kosong pakai pola Kawung.
 class StoryImage extends StatelessWidget {
   const StoryImage({super.key, required this.url});
 
@@ -88,7 +87,7 @@ class StoryImage extends StatelessWidget {
   }
 }
 
-/// Kartu satu motif pada daftar Batik Story: foto di kiri, teks di kanan.
+/// Kartu motif di daftar.
 class StoryCard extends StatelessWidget {
   const StoryCard({
     super.key,

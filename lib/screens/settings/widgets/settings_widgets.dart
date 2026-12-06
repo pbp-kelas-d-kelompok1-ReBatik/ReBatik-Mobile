@@ -65,6 +65,7 @@ AppBar settingsAppBar({
         ),
       ],
     ),
+    // ignore: use_null_aware_elements
     actions: [if (action != null) action, const SizedBox(width: 8)],
   );
 }
@@ -133,6 +134,7 @@ class SettingsSheet extends StatelessWidget {
               Column(
                 children: [
                   Expanded(child: child),
+                  // ignore: use_null_aware_elements
                   if (bottom != null) bottom!,
                 ],
               ),

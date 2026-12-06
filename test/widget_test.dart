@@ -12,6 +12,7 @@ import 'package:rebatik_mobile/main.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/theme/app_gradients.dart';
 import 'package:rebatik_mobile/core/theme/app_theme.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/screens/menu.dart';
 import 'package:rebatik_mobile/screens/auth/login_page.dart';
 import 'package:rebatik_mobile/screens/auth/register_page.dart';
@@ -19,6 +20,7 @@ import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/marketplace/marketplace_style.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/dropoff_point.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/product.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 Future<void> _pumpPreview(WidgetTester tester) async {
   final memberName = ValueNotifier<String?>(null);
@@ -68,6 +70,8 @@ http.Client _marketplaceClient() => MockClient((request) async {
         jsonEncode([for (var i = 1; i <= 11; i++) product(i)]),
         200,
       );
+    case '/api/v1/marketplace/products/1/':
+      return http.Response(jsonEncode(product(1)), 200);
     case '/api/v1/marketplace/products/10/':
       return http.Response(jsonEncode(product(10)), 200);
     default:
@@ -255,6 +259,44 @@ void main() {
     }, _marketplaceClient),
   );
 
+  testWidgets('Bottom nav tersedia di tab utama dan detail produk', (
+    tester,
+  ) => http.runWithClient(() async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 700);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await _pumpPreview(tester);
+
+    final bar = find.byType(ReBatikBottomNav);
+    Future<void> openTab(ReBatikTab tab) async {
+      await tester.tap(
+        find.descendant(of: bar, matching: find.text(tab.label)),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<ReBatikBottomNav>(bar).selected, tab);
+      expect(tester.takeException(), isNull, reason: tab.label);
+    }
+
+    for (final tab in [
+      ReBatikTab.story,
+      ReBatikTab.rewards,
+      ReBatikTab.marketplace,
+    ]) {
+      await openTab(tab);
+    }
+
+    await tester.tap(find.text('Produk 1').hitTestable().first);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Detail Produk'), findsOneWidget);
+    expect(tester.widget<ReBatikBottomNav>(bar).selected, ReBatikTab.marketplace);
+    Navigator.of(tester.element(bar)).pop();
+    await tester.pumpAndSettle();
+    await openTab(ReBatikTab.home);
+    expect(Navigator.of(tester.element(bar)).canPop(), isFalse);
+    expect(tester.takeException(), isNull);
+  }, _marketplaceClient));
+
   testWidgets('Drawer membuka Rewards, Marketplace, dan Drop-Off Point', (
     tester,
   ) async {
@@ -277,6 +319,7 @@ void main() {
       await tester.tap(item);
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, title), findsOneWidget);
+      expect(find.byType(ReBatikBackdrop), findsOneWidget);
     }
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
@@ -290,6 +333,7 @@ void main() {
   ) async {
     AuthSession.clear();
     await tester.pumpWidget(const MyApp(showSplash: false));
+    expect(find.byType(ReBatikBackdrop), findsOneWidget);
     final guest = find.text('Lanjut sebagai Tamu');
     expect(guest, findsOneWidget);
     await tester.ensureVisible(guest);

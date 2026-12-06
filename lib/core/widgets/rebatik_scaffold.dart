@@ -6,9 +6,6 @@ import '../theme/app_fonts.dart';
 import '../theme/app_gradients.dart';
 
 /// Template halaman bersama yang berperan seperti `base.html` pada web ReBatik.
-///
-/// Widget ini menyediakan identitas visual dan slot layout bersama. Setiap
-/// modul tetap mengatur isi, scrolling, dan state halaman melalui [body].
 class ReBatikScaffold extends StatelessWidget {
   const ReBatikScaffold({
     required this.title,
@@ -21,6 +18,8 @@ class ReBatikScaffold extends StatelessWidget {
     this.useGradientBackground = true,
     this.backgroundColor,
     this.resizeToAvoidBottomInset = true,
+    this.brandLabel,
+    this.topRightOrnament = false,
     super.key,
   });
 
@@ -54,9 +53,16 @@ class ReBatikScaffold extends StatelessWidget {
   /// Mengikuti perilaku Scaffold ketika keyboard muncul.
   final bool resizeToAvoidBottomInset;
 
+  /// Bila diisi, AppBar menampilkan nama merek miring ini di atas [title]
+  /// (gaya "ReBatik / Batik Custom"); bila kosong hanya [title] yang tampil.
+  final String? brandLabel;
+
+  /// Menggambar bunga emas di pojok kanan atas layar, menimpa AppBar dan isi
+  final bool topRightOrnament;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final scaffold = Scaffold(
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -88,17 +94,47 @@ class ReBatikScaffold extends StatelessWidget {
               const SizedBox(width: 10),
             ],
             Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.navbarText,
-                  fontFamily: AppFonts.garamond,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: brandLabel == null
+                  ? Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.navbarText,
+                        fontFamily: AppFonts.garamond,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          brandLabel!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.navbarText,
+                            fontFamily: AppFonts.garamond,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            fontStyle: FontStyle.italic,
+                            height: 1.05,
+                          ),
+                        ),
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.navbarText,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
             ),
           ],
         ),
@@ -115,6 +151,38 @@ class ReBatikScaffold extends StatelessWidget {
       ),
       floatingActionButton: floatingActionButton,
       bottomNavigationBar: bottomNavigationBar,
+    );
+    if (!topRightOrnament) return scaffold;
+
+    return Stack(
+      children: [
+        scaffold,
+        Positioned(
+          top: 0,
+          right: 0,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: SizedBox(
+                width: 170,
+                height: 170,
+                child: Transform.flip(
+                  flipX: true,
+                  flipY: true,
+                  child: ClipRect(
+                    child: Image.asset(
+                      AppAssets.storyOrnament,
+                      fit: BoxFit.cover,
+                      alignment: Alignment.bottomLeft,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

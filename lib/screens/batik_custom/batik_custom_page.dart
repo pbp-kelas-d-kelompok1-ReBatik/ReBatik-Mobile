@@ -7,7 +7,7 @@ import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
 import '../../widgets/left_drawer.dart';
 import 'fashion_preference_page.dart';
-import 'order_history_page.dart';
+import '../orders/my_orders_page.dart';
 import 'saved_design_list_page.dart';
 
 /// Halaman awal Batik Custom ("Discover Your Style in Every Story"), setara
@@ -74,8 +74,8 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
                     Expanded(
                       child: _ShortcutCard(
                         icon: Icons.inventory_2_outlined,
-                        label: 'Riwayat\nPesanan',
-                        onTap: () => _push(const OrderHistoryPage()),
+                        label: 'Pesanan\nSaya',
+                        onTap: () => _push(const MyOrdersPage()),
                       ),
                     ),
                   ],

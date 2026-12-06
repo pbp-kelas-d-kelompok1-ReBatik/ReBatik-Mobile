@@ -7,6 +7,7 @@ import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_scaffold.dart';
 import '../../core/constants/app_assets.dart';
 import 'models/custom_models.dart';
+import '../notifications/notification_store.dart';
 import 'order_confirmation_page.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/custom_decor.dart';
@@ -261,6 +262,8 @@ class _OrderFormPageState extends State<OrderFormPage> {
           paymentMethod: _payment!,
         ),
       );
+      // Pesanan baru langsung jadi notifikasi (angka di lonceng bertambah).
+      NotificationStore.recordOrder(order, fresh: true);
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(

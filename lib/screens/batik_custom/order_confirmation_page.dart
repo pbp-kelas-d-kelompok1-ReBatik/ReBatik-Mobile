@@ -5,7 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_scaffold.dart';
 import 'models/custom_models.dart';
-import 'order_history_page.dart';
+import '../orders/my_orders_page.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/cancel_order.dart';
 import 'widgets/custom_widgets.dart';
@@ -187,10 +187,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
           ],
           if (!fromHistory) ...[
             PrimaryActionButton(
-              label: 'Lihat Riwayat Pesanan',
+              label: 'Lihat di Pesanan Saya',
               expand: true,
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const OrderHistoryPage()),
+                MaterialPageRoute(builder: (_) => const MyOrdersPage()),
               ),
             ),
             const SizedBox(height: 8),

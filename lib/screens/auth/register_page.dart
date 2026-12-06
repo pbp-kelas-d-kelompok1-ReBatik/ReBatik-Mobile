@@ -151,9 +151,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   obscure: true,
                   textInputAction: TextInputAction.done,
                   validator: (v) {
-                    if ((v ?? '').isEmpty)
+                    if ((v ?? '').isEmpty){
                       return 'Konfirmasi password wajib diisi';
-                    if (v != _password.text) return 'Password tidak sama';
+                    }if (v != _password.text) return 'Password tidak sama';
                     return null;
                   },
                   onSubmitted: (_) => _submit(),

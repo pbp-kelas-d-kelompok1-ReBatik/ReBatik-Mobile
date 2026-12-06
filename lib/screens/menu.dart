@@ -85,7 +85,7 @@ class _ReBatikPageState extends State<ReBatikPage> {
       appBar: rebatikAppBar(
         'ReBatik',
         toolbarHeight: 64,
-        automaticallyImplyLeading: false,
+        showMenu: true,
         titleWidget: Row(
           children: [
             Stack(

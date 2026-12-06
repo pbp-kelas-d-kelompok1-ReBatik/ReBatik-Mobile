@@ -14,7 +14,7 @@ import 'product_detail_page.dart';
 class ProductListPage extends StatefulWidget {
   const ProductListPage({
     super.key,
-    this.showDrawer = false,
+    this.showDrawer = true,
     this.initialQuery = '',
   });
 
@@ -81,6 +81,7 @@ class _ProductListPageState extends State<ProductListPage> {
           : null,
       appBar: marketplaceAppBar(
         'Marketplace',
+        showMenu: widget.showDrawer,
         actions: [
           IconButton(
             tooltip: 'Drop-Off Point',

@@ -8,7 +8,6 @@ import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/settings/notification_settings_page.dart';
 import 'package:rebatik_mobile/screens/settings/widgets/delete_account_dialog.dart';
 import 'package:rebatik_mobile/screens/settings/widgets/settings_widgets.dart';
-import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
 // Halaman Atur Akun (email, sandi, 2FA, notifikasi, hapus akun).
 class AccountSettingsPage extends StatefulWidget {
@@ -125,7 +124,6 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
     return Scaffold(
       bottomNavigationBar: const ReBatikBottomNav(),
       backgroundColor: AppColors.storyMahogany,
-      drawer: const LeftDrawer(active: DrawerDestination.accountSettings),
       appBar: RebatikHomeAppBar(onBellTap: _openNotificationSettings),
       body: SettingsSheet(
         child: ListView(

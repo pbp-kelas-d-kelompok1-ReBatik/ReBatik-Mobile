@@ -54,8 +54,8 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       bottomNavigationBar: const ReBatikBottomNav(),
-      appBar: rebatikAppBar('Batik Custom'),
-      drawer: const LeftDrawer(),
+      appBar: rebatikAppBar('Batik Custom', showMenu: true),
+      drawer: const LeftDrawer(active: DrawerDestination.batikCustom),
       body: ReBatikBackdrop(
         child: ListView(
           padding: EdgeInsets.zero,

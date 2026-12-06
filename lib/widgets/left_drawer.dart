@@ -31,7 +31,6 @@ enum DrawerDestination {
   rewards,
   marketplace,
   dropOff,
-  accountSettings,
   myOrders,
   none,
 }
@@ -110,7 +109,7 @@ class LeftDrawer extends StatelessWidget {
                       else
                         ..._guestItems(context),
                       const Spacer(),
-                      _DrawerFooter(loggedIn: loggedIn, active: active),
+                      _DrawerFooter(loggedIn: loggedIn),
                     ],
                   ),
                 ),
@@ -289,7 +288,15 @@ class LeftDrawer extends StatelessWidget {
       icon: icon,
       active: isActive,
       counter: counter,
-      onTap: () => isActive ? Navigator.pop(context) : _open(context, page),
+      onTap: () {
+        if (isActive) {
+          Scaffold.of(context).closeDrawer();
+        } else if (destination == DrawerDestination.none) {
+          _pushFromDrawer(context, page);
+        } else {
+          _open(context, page);
+        }
+      },
     );
   }
 }
@@ -298,6 +305,12 @@ class LeftDrawer extends StatelessWidget {
 void _open(BuildContext context, WidgetBuilder page) {
   final navigator = Navigator.of(context);
   navigator.pushReplacement(MaterialPageRoute<void>(builder: page));
+}
+
+void _pushFromDrawer(BuildContext context, WidgetBuilder page) {
+  final navigator = Navigator.of(context);
+  Scaffold.of(context).closeDrawer();
+  navigator.push(MaterialPageRoute<void>(builder: page));
 }
 
 // -----------------------------------------------------------------------------
@@ -384,7 +397,7 @@ class _DrawerHeader extends StatelessWidget {
                   tooltip: 'Tutup menu',
                   icon: const Icon(Icons.close_rounded, size: 30),
                   color: AppColors.navbarCream,
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: Scaffold.of(context).closeDrawer,
                 ),
               ],
             ),
@@ -453,7 +466,8 @@ class _NotificationBell extends StatelessWidget {
             tooltip: 'Notifikasi',
             icon: const Icon(Icons.notifications_none_rounded, size: 30),
             color: AppColors.navbarCream,
-            onPressed: () => _open(context, (_) => const NotificationsPage()),
+            onPressed: () =>
+                _pushFromDrawer(context, (_) => const NotificationsPage()),
           ),
           if (count > 0)
             Positioned(
@@ -723,10 +737,9 @@ class _ProfileCard extends StatelessWidget {
 // -----------------------------------------------------------------------------
 
 class _DrawerFooter extends StatefulWidget {
-  const _DrawerFooter({required this.loggedIn, required this.active});
+  const _DrawerFooter({required this.loggedIn});
 
   final bool loggedIn;
-  final DrawerDestination active;
 
   @override
   State<_DrawerFooter> createState() => _DrawerFooterState();
@@ -765,9 +778,7 @@ class _DrawerFooterState extends State<_DrawerFooter> {
   // Sign In / Sign Up dibuka di atas halaman yang sedang tampil, sehingga
   // tombol kembali mengantar tamu ke tempat semula.
   void _openAuth(Widget page) {
-    final navigator = Navigator.of(context);
-    navigator.pop();
-    navigator.push(MaterialPageRoute<void>(builder: (_) => page));
+    _pushFromDrawer(context, (_) => page);
   }
 
   @override
@@ -780,10 +791,8 @@ class _DrawerFooterState extends State<_DrawerFooter> {
         children: [
           if (widget.loggedIn) ...[
             _AccountTile(
-              active: widget.active == DrawerDestination.accountSettings,
-              onTap: () => widget.active == DrawerDestination.accountSettings
-                  ? Navigator.pop(context)
-                  : _open(context, (_) => const AccountSettingsPage()),
+              onTap: () =>
+                  _pushFromDrawer(context, (_) => const AccountSettingsPage()),
             ),
             const SizedBox(height: 12),
           ] else ...[
@@ -917,9 +926,8 @@ class _AuthPill extends StatelessWidget {
 
 // "Atur Akun": pil cokelat tua berbingkai emas, menonjol dari menu lain.
 class _AccountTile extends StatelessWidget {
-  const _AccountTile({required this.active, required this.onTap});
+  const _AccountTile({required this.onTap});
 
-  final bool active;
   final VoidCallback onTap;
 
   @override

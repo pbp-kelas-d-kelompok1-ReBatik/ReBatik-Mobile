@@ -271,6 +271,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       appBar: storyAppBar(
         title: 'Batik Story',
         showFlowerMark: true,
+        showMenu: true,
         actions: [
           ValueListenableBuilder<int>(
             valueListenable: DrawerCounters.notifications,

@@ -3,15 +3,18 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
+import '../../../core/widgets/rebatik_app_bar.dart';
 import 'story_ornaments.dart';
 
 // App bar cokelat buat halaman daftar & detail.
 AppBar storyAppBar({
   required String title,
   bool showFlowerMark = false,
+  bool showMenu = false,
   List<Widget>? actions,
 }) {
   return AppBar(
+    leading: showMenu ? const ReBatikDrawerButton() : null,
     backgroundColor: AppColors.storyMahogany,
     foregroundColor: AppColors.navbarCream,
     elevation: 0,

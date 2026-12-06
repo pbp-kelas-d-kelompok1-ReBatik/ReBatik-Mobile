@@ -29,7 +29,7 @@ class RewardsPage extends StatelessWidget {
         isTabRoot: true,
       ),
       backgroundColor: Colors.transparent,
-      appBar: rebatikAppBar('Points & Rewards'),
+      appBar: rebatikAppBar('Points & Rewards', showMenu: true),
       drawer: const LeftDrawer(active: DrawerDestination.rewards),
       body: ReBatikBackdrop(
         child: SizedBox.expand(

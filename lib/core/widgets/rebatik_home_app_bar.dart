@@ -9,6 +9,7 @@ import '../../screens/batik_story/widgets/story_dialogs.dart'
     show showLoginRequired;
 import '../../screens/notifications/notifications_page.dart';
 import 'coming_soon_page.dart';
+import 'rebatik_app_bar.dart';
 
 const Color _cream = AppColors.navbarCream;
 const Color _gold = AppColors.brandOutline;
@@ -77,20 +78,9 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: Builder(
         builder: (context) {
           final hasDrawer = Scaffold.maybeOf(context)?.hasDrawer ?? false;
-          if (hasDrawer) {
-            return IconButton(
-              tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-              icon: const Icon(Icons.menu_rounded, size: 34),
-              color: _cream,
-              onPressed: () => Scaffold.of(context).openDrawer(),
-            );
-          }
-          return IconButton(
-            tooltip: 'Kembali',
-            icon: const Icon(Icons.arrow_back_rounded, size: 30),
-            color: _cream,
-            onPressed: () => Navigator.of(context).maybePop(),
-          );
+          return hasDrawer
+              ? const ReBatikDrawerButton()
+              : const BackButton();
         },
       ),
       title: Row(

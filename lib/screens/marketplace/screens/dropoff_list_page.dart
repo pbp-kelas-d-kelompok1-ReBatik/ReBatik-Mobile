@@ -9,7 +9,7 @@ import '../services/marketplace_service.dart';
 import '../widgets/async_states.dart';
 
 class DropOffListPage extends StatefulWidget {
-  const DropOffListPage({super.key, this.showDrawer = false});
+  const DropOffListPage({super.key, this.showDrawer = true});
 
   final bool showDrawer;
 
@@ -52,7 +52,7 @@ class _DropOffListPageState extends State<DropOffListPage> {
     return Scaffold(
       bottomNavigationBar: const ReBatikBottomNav(selected: ReBatikTab.marketplace),
       drawer: widget.showDrawer ? const LeftDrawer(active: DrawerDestination.dropOff) : null,
-      appBar: marketplaceAppBar('Drop-Off Point'),
+      appBar: marketplaceAppBar('Drop-Off Point', showMenu: widget.showDrawer),
       body: ReBatikBackdrop(
         child: Column(
           children: [

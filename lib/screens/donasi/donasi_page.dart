@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_app_bar.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
@@ -13,6 +14,7 @@ class DonasiPage extends StatelessWidget {
     return Scaffold(
       bottomNavigationBar: const ReBatikBottomNav(),
       appBar: AppBar(
+        leading: const ReBatikDrawerButton(),
         title: const Text(
           'Donasi',
           style: TextStyle(fontWeight: FontWeight.bold),

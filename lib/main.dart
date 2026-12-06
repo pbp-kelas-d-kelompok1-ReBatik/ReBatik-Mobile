@@ -16,7 +16,9 @@ Future<void> main() async {
   // Sign In hanya tampil sekali di pembukaan pertama; setelah itu aplikasi
   // langsung ke beranda (sebagai tamu bila belum ada akun).
   if (!restored) await AuthSession.markLoginSeen();
-  runApp(MyApp(startAtLogin: !restored));
+  // Splash hanya untuk pembukaan tanpa sesi; yang sudah masuk langsung ke
+  // beranda tanpa menunggu splash.
+  runApp(MyApp(startAtLogin: !restored, showSplash: !restored));
 }
 
 class MyApp extends StatelessWidget {
@@ -25,7 +27,8 @@ class MyApp extends StatelessWidget {
   /// `true`: aplikasi dibuka di halaman Sign In. `false`: langsung ke beranda.
   final bool startAtLogin;
 
-  /// `true`: tampilkan splash screen 2 detik sebelum halaman awal.
+  /// `true`: tampilkan splash screen 2 detik sebelum halaman awal. Dilewati
+  /// saat sesi tersimpan berhasil dipulihkan.
   final bool showSplash;
 
   @override

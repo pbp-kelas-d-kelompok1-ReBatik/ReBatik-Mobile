@@ -6,24 +6,51 @@ import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_scaffold.dart';
 import 'models/custom_models.dart';
 import 'order_history_page.dart';
+import 'services/batik_custom_service.dart';
+import 'widgets/cancel_order.dart';
 import 'widgets/custom_widgets.dart';
 
 /// Ringkasan pesanan: dipakai setelah pesanan dibuat dan dari riwayat pesanan.
-class OrderConfirmationPage extends StatelessWidget {
+class OrderConfirmationPage extends StatefulWidget {
   const OrderConfirmationPage({
     required this.order,
     this.fromHistory = false,
+    this.service,
     super.key,
   });
 
   final BatikOrder order;
+  final BatikCustomService? service;
 
   /// `true` bila dibuka dari riwayat (judul "Detail Pesanan", tanpa tombol
   /// menuju riwayat karena pengguna sudah di sana).
   final bool fromHistory;
 
   @override
+  State<OrderConfirmationPage> createState() => _OrderConfirmationPageState();
+}
+
+class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
+  late BatikOrder _order = widget.order;
+  late final BatikCustomService _service =
+      widget.service ?? BatikCustomService();
+  bool _cancelling = false;
+
+  bool get fromHistory => widget.fromHistory;
+
+  Future<void> _cancel() async {
+    setState(() => _cancelling = true);
+    final done = await confirmCancelOrder(context, _service, _order);
+    if (!mounted) return;
+    setState(() {
+      _cancelling = false;
+      if (done) _order = _order.asCancelled();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final order = _order;
     final district = order.district.isEmpty ? '' : '${order.district}, ';
 
     return ReBatikScaffold(
@@ -129,6 +156,35 @@ class OrderConfirmationPage extends StatelessWidget {
               ],
             ),
           ),
+          if (order.canCancel) ...[
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.danger,
+                side: const BorderSide(color: AppColors.danger),
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              onPressed: _cancelling ? null : _cancel,
+              icon: _cancelling
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.cancel_outlined),
+              label: const Text('Batalkan Pesanan'),
+            ),
+            const SizedBox(height: 12),
+          ] else if (order.isCancelled) ...[
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: Text(
+                'Pesanan ini telah dibatalkan.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.danger),
+              ),
+            ),
+          ],
           if (!fromHistory) ...[
             PrimaryActionButton(
               label: 'Lihat Riwayat Pesanan',

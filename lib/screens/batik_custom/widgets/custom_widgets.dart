@@ -70,12 +70,14 @@ class OptionCard extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.child,
+    this.padding = const EdgeInsets.all(14),
     super.key,
   });
 
   final bool selected;
   final VoidCallback onTap;
   final Widget child;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +104,7 @@ class OptionCard extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              Padding(padding: const EdgeInsets.all(14), child: child),
+              Padding(padding: padding, child: child),
               if (selected)
                 const Positioned(
                   top: 8,
@@ -269,12 +271,23 @@ class SectionCard extends StatelessWidget {
   }
 }
 
-/// Satu baris "label: nilai" untuk ringkasan.
+/// Satu baris "label: nilai" untuk ringkasan. Dengan [colon] label dan nilai
+/// dipisah titik dua rata (gaya kartu detail), [trailing] tampil sebelum nilai.
 class InfoRow extends StatelessWidget {
-  const InfoRow(this.label, this.value, {super.key});
+  const InfoRow(
+    this.label,
+    this.value, {
+    this.colon = false,
+    this.trailing,
+    this.labelWidth = 110,
+    super.key,
+  });
 
   final String label;
   final String value;
+  final bool colon;
+  final double labelWidth;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -284,19 +297,33 @@ class InfoRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 110,
+            width: labelWidth,
             child: Text(
               label,
-              style: const TextStyle(color: AppColors.brownMuted),
+              style: TextStyle(
+                color: colon ? AppColors.brownDark : AppColors.brownMuted,
+              ),
             ),
           ),
+          if (colon)
+            const SizedBox(
+              width: 14,
+              child: Text(':', style: TextStyle(color: AppColors.brownDark)),
+            ),
           Expanded(
-            child: Text(
-              value.isEmpty ? '-' : value,
-              style: const TextStyle(
-                color: AppColors.brownDark,
-                fontWeight: FontWeight.w600,
-              ),
+            child: Row(
+              children: [
+                if (trailing != null) ...[trailing!, const SizedBox(width: 8)],
+                Flexible(
+                  child: Text(
+                    value.isEmpty ? '-' : value,
+                    style: TextStyle(
+                      color: AppColors.brownDark,
+                      fontWeight: colon ? FontWeight.w500 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

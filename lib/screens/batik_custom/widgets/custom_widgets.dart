@@ -10,7 +10,7 @@ void showCustomSnack(BuildContext context, String message) {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
-/// Kepala halaman: eyebrow, judul, subjudul.
+// Kepala halaman: eyebrow, judul, subjudul.
 class CustomHeader extends StatelessWidget {
   const CustomHeader({
     required this.eyebrow,
@@ -64,7 +64,7 @@ class CustomHeader extends StatelessWidget {
   }
 }
 
-/// Kartu pilihan dengan centang.
+// Kartu pilihan dengan centang.
 class OptionCard extends StatelessWidget {
   const OptionCard({
     required this.selected,
@@ -123,7 +123,7 @@ class OptionCard extends StatelessWidget {
   }
 }
 
-/// Gambar jaringan, ada placeholder kalau gagal.
+// Gambar jaringan, ada placeholder kalau gagal.
 class NetImage extends StatelessWidget {
   const NetImage({
     required this.url,
@@ -171,7 +171,7 @@ class NetImage extends StatelessWidget {
   }
 }
 
-/// Lingkaran warna dari hex palet.
+// Lingkaran warna dari hex palet.
 class SwatchStrip extends StatelessWidget {
   const SwatchStrip({required this.colors, this.size = 22, super.key});
 
@@ -199,7 +199,7 @@ class SwatchStrip extends StatelessWidget {
   }
 }
 
-/// Label pil kecil (status, preferensi).
+// Label pil kecil (status, preferensi).
 class Pill extends StatelessWidget {
   const Pill(this.text, {super.key});
 
@@ -225,7 +225,7 @@ class Pill extends StatelessWidget {
   }
 }
 
-/// Kartu putih gaya order-card.
+// Kartu putih gaya order-card.
 class SectionCard extends StatelessWidget {
   const SectionCard({required this.child, this.title, super.key});
 
@@ -271,7 +271,7 @@ class SectionCard extends StatelessWidget {
   }
 }
 
-/// Baris "label: nilai" buat ringkasan.
+// Baris "label: nilai" buat ringkasan.
 class InfoRow extends StatelessWidget {
   const InfoRow(
     this.label,
@@ -331,7 +331,7 @@ class InfoRow extends StatelessWidget {
   }
 }
 
-/// Dekorasi input buat semua form.
+// Dekorasi input buat semua form.
 InputDecoration customInputDecoration(String label, {String? hint}) {
   OutlineInputBorder border(Color color, [double width = 1]) =>
       OutlineInputBorder(
@@ -354,7 +354,7 @@ InputDecoration customInputDecoration(String label, {String? hint}) {
 
 // Komponen gaya baru (stepper, tile pilihan, tag emas).
 
-/// Garis emas pemisah di bawah stepper.
+// Garis emas pemisah di bawah stepper.
 class OrnamentDivider extends StatelessWidget {
   const OrnamentDivider({super.key});
 
@@ -381,14 +381,18 @@ class OrnamentDivider extends StatelessWidget {
   }
 }
 
-/// Stepper 3 langkah.
+// Stepper 3 langkah.
 class CustomStepper extends StatelessWidget {
   const CustomStepper({required this.current, super.key});
 
-  /// Langkah aktif (1-3).
+  // Langkah aktif (1-3).
   final int current;
 
-  static const _labels = ['Kategori\nFashion', 'Gaya\n(Vibe)', 'Warna\n(Color)'];
+  static const _labels = [
+    'Kategori\nFashion',
+    'Gaya\n(Vibe)',
+    'Warna\n(Color)',
+  ];
 
   Widget _circle(int step) {
     final done = step < current;
@@ -449,18 +453,12 @@ class CustomStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _step(1),
-        _connector(1),
-        _step(2),
-        _connector(2),
-        _step(3),
-      ],
+      children: [_step(1), _connector(1), _step(2), _connector(2), _step(3)],
     );
   }
 }
 
-/// Kepala langkah wizard.
+// Kepala langkah wizard.
 class WizardHeader extends StatelessWidget {
   const WizardHeader({
     required this.step,
@@ -505,7 +503,7 @@ class WizardHeader extends StatelessWidget {
   }
 }
 
-/// Tile pilihan: gambar kiri, teks, tombol panah.
+// Tile pilihan: gambar kiri, teks, tombol panah.
 class ChoiceTile extends StatelessWidget {
   const ChoiceTile({
     required this.image,
@@ -640,7 +638,7 @@ class ChoiceTile extends StatelessWidget {
   }
 }
 
-/// Tag kecil emas, mis. "Unisex".
+// Tag kecil emas, mis. "Unisex".
 class GoldTag extends StatelessWidget {
   const GoldTag(this.text, {super.key});
 
@@ -669,7 +667,7 @@ class GoldTag extends StatelessWidget {
   }
 }
 
-/// Halaman wizard: isi scroll, tombol di bawah.
+// Halaman wizard: isi scroll, tombol di bawah.
 class WizardLayout extends StatelessWidget {
   const WizardLayout({required this.children, this.bottom, super.key});
 

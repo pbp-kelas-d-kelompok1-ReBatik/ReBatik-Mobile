@@ -6,7 +6,7 @@ import '../models/story_motif.dart';
 import 'story_card.dart';
 import 'story_ornaments.dart';
 
-/// Kartu gambar yang dibagikan, ukuran tetap biar hasil sama di semua HP.
+// Kartu gambar yang dibagikan, ukuran tetap biar hasil sama di semua HP.
 class StoryShareCard extends StatelessWidget {
   const StoryShareCard({super.key, required this.motif, required this.quote});
 
@@ -15,7 +15,7 @@ class StoryShareCard extends StatelessWidget {
 
   final StoryMotif motif;
 
-  /// Kutipan singkat di bawah.
+  // Kutipan singkat di bawah.
   final String quote;
 
   @override
@@ -390,7 +390,7 @@ class _BrandButton extends StatelessWidget {
   }
 }
 
-/// Panel krem tepi bergelombang.
+// Panel krem tepi bergelombang.
 class _PanelClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {

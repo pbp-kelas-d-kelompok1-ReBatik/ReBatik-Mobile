@@ -16,7 +16,7 @@ const Color _redDot = Color(0xFFE8262E);
 
 enum _Tab { all, order, points, info }
 
-/// Daftar notifikasi per tab, dikelompokkan per hari.
+// Daftar notifikasi per tab, dikelompokkan per hari.
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
 
@@ -33,7 +33,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     _syncOrders();
   }
 
-  /// Ambil pesanan terbaru biar status ikut jadi notifikasi.
+  // Ambil pesanan terbaru biar status ikut jadi notifikasi.
   Future<void> _syncOrders() async {
     if (!AuthSession.isLoggedIn) return;
     try {
@@ -56,21 +56,21 @@ class _NotificationsPageState extends State<NotificationsPage> {
     _Tab.all => all.length,
     _Tab.order => all.where((n) => n.kind == NotificationKind.order).length,
     _Tab.points => all.where((n) => n.kind == NotificationKind.points).length,
-    _Tab.info => all
-        .where(
-          (n) =>
-              n.kind == NotificationKind.info ||
-              n.kind == NotificationKind.promo,
-        )
-        .length,
+    _Tab.info =>
+      all
+          .where(
+            (n) =>
+                n.kind == NotificationKind.info ||
+                n.kind == NotificationKind.promo,
+          )
+          .length,
   };
 
   void _open(AppNotification n) {
     NotificationStore.markRead(n.key);
     if (n.kind == NotificationKind.order) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const MyOrdersPage()),
-      );
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const MyOrdersPage()));
     }
   }
 

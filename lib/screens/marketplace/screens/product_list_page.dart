@@ -18,7 +18,7 @@ class ProductListPage extends StatefulWidget {
 
   final bool showDrawer;
 
-  /// Kata kunci awal, mis. dari kolom "Cari di ReBatik" pada drawer.
+  // Kata kunci awal, mis. dari kolom "Cari di ReBatik" pada drawer.
   final String initialQuery;
 
   @override
@@ -45,9 +45,12 @@ class _ProductListPageState extends State<ProductListPage> {
     super.initState();
     _searchController.text = widget.initialQuery;
     _future = _load();
-    _service.fetchCategories().then((value) {
-      if (mounted) setState(() => _categories = value);
-    }).catchError((_) {});
+    _service
+        .fetchCategories()
+        .then((value) {
+          if (mounted) setState(() => _categories = value);
+        })
+        .catchError((_) {});
   }
 
   @override
@@ -57,17 +60,19 @@ class _ProductListPageState extends State<ProductListPage> {
   }
 
   Future<List<Product>> _load() => _service.fetchProducts(
-        query: _searchController.text.trim(),
-        category: _category,
-        sort: _sort,
-      );
+    query: _searchController.text.trim(),
+    category: _category,
+    sort: _sort,
+  );
 
   void _reload() => setState(() => _future = _load());
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: widget.showDrawer ? const LeftDrawer(active: DrawerDestination.marketplace) : null,
+      drawer: widget.showDrawer
+          ? const LeftDrawer(active: DrawerDestination.marketplace)
+          : null,
       backgroundColor: AppColors.background,
       appBar: marketplaceAppBar(
         'Marketplace',
@@ -108,7 +113,9 @@ class _ProductListPageState extends State<ProductListPage> {
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.clear),
                   onPressed: () {
@@ -162,12 +169,13 @@ class _ProductListPageState extends State<ProductListPage> {
                   }
                   return GridView.builder(
                     padding: const EdgeInsets.all(12),
-                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 240,
-                      childAspectRatio: 0.62,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 240,
+                          childAspectRatio: 0.62,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                        ),
                     itemCount: products.length,
                     itemBuilder: (context, index) {
                       final product = products[index];
@@ -176,7 +184,8 @@ class _ProductListPageState extends State<ProductListPage> {
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => ProductDetailPage(productId: product.id),
+                            builder: (_) =>
+                                ProductDetailPage(productId: product.id),
                           ),
                         ),
                       );

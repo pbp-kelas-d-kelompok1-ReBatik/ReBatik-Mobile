@@ -9,7 +9,7 @@ import 'services/batik_story_service.dart';
 import 'widgets/story_card.dart';
 import 'widgets/story_dialogs.dart';
 
-/// Form tambah/edit motif, khusus staff. Foto masih dikelola dari website.
+// Form tambah/edit motif, khusus staff. Foto masih dikelola dari website.
 class BatikStoryFormPage extends StatefulWidget {
   const BatikStoryFormPage({
     super.key,
@@ -83,11 +83,7 @@ class _BatikStoryFormPageState extends State<BatikStoryFormPage> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  InputDecoration _decoration(
-    String label, {
-    String? hint,
-    String? errorText,
-  }) {
+  InputDecoration _decoration(String label, {String? hint, String? errorText}) {
     return InputDecoration(
       labelText: label,
       hintText: hint,
@@ -190,7 +186,9 @@ class _BatikStoryFormPageState extends State<BatikStoryFormPage> {
       },
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: rebatikAppBar(_isEdit ? 'Edit Cerita Batik' : 'Tambah Motif Batik'),
+        appBar: rebatikAppBar(
+          _isEdit ? 'Edit Cerita Batik' : 'Tambah Motif Batik',
+        ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Container(
@@ -250,8 +248,12 @@ class _BatikStoryFormPageState extends State<BatikStoryFormPage> {
                       'Nama Motif Batik',
                       hint: 'Contoh: Batik Kawung',
                     ),
-                    validator: (value) =>
-                        _validateText(value, 'nama', 'Nama motif', maxLength: 255),
+                    validator: (value) => _validateText(
+                      value,
+                      'nama',
+                      'Nama motif',
+                      maxLength: 255,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   FormField<String>(
@@ -273,7 +275,10 @@ class _BatikStoryFormPageState extends State<BatikStoryFormPage> {
                               child: Text(
                                 (_origin == null
                                         ? null
-                                        : StoryOrigin.labelOf(_origins, _origin!)) ??
+                                        : StoryOrigin.labelOf(
+                                            _origins,
+                                            _origin!,
+                                          )) ??
                                     _origin ??
                                     'Pilih asal daerah',
                                 overflow: TextOverflow.ellipsis,
@@ -356,8 +361,9 @@ class _BatikStoryFormPageState extends State<BatikStoryFormPage> {
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton(
-                      onPressed:
-                          _saving ? null : () => Navigator.of(context).maybePop(),
+                      onPressed: _saving
+                          ? null
+                          : () => Navigator.of(context).maybePop(),
                       child: const Text('Batal'),
                     ),
                   ),

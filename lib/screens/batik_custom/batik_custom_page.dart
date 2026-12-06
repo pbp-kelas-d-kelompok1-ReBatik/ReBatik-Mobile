@@ -11,7 +11,8 @@ import 'fashion_preference_page.dart';
 import '../orders/my_orders_page.dart';
 import 'saved_design_list_page.dart';
 
-// Halaman awal Batik Custom.
+/// Halaman awal Batik Custom ("Discover Your Style in Every Story"), setara
+/// dengan home_custom.html di web.
 class BatikCustomPage extends StatefulWidget {
   const BatikCustomPage({super.key});
 
@@ -28,10 +29,14 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
   };
 
   static const _lines = {
-    'klasik': 'Wah, kamu tipe yang suka yang abadi, ya? Aku kasih tahu satu rahasia: parang dan kawung itu nggak pernah ketinggalan zaman. Tampil rapi, tapi tetap ada ceritanya.',
-    'modern': 'Suka yang simpel tapi nggak membosankan? Aku juga! Coba potongan bersih dengan satu motif yang berani. Batik jadi terasa segar, dan enak dipakai tiap hari.',
-    'santai': 'Santai itu bukan berarti asal, lho. Pilih motif yang ceria dan bahan yang adem, jadi kamu tetap nyaman dan tetap punya karakter. Aku bantu cariin, yuk!',
-    'elegan': 'Kamu memperhatikan detail, ya. Warna sogan yang hangat dan mega mendung yang tenang itu pas banget buat kesan berkelas yang nggak berlebihan.',
+    'klasik':
+        'Wah, kamu tipe yang suka yang abadi, ya? Aku kasih tahu satu rahasia: parang dan kawung itu nggak pernah ketinggalan zaman. Tampil rapi, tapi tetap ada ceritanya.',
+    'modern':
+        'Suka yang simpel tapi nggak membosankan? Aku juga! Coba potongan bersih dengan satu motif yang berani. Batik jadi terasa segar, dan enak dipakai tiap hari.',
+    'santai':
+        'Santai itu bukan berarti asal, lho. Pilih motif yang ceria dan bahan yang adem, jadi kamu tetap nyaman dan tetap punya karakter. Aku bantu cariin, yuk!',
+    'elegan':
+        'Kamu memperhatikan detail, ya. Warna sogan yang hangat dan mega mendung yang tenang itu pas banget buat kesan berkelas yang nggak berlebihan.',
   };
 
   static const _intro =
@@ -56,7 +61,7 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
             onStart: () {
               if (!requireLogin(
                 context,
-                'Masuk dulu untuk memulai Batik Custom.',
+                'Masuk dulu untuk mulai membuat batik custom.',
               )) {
                 return;
               }
@@ -177,7 +182,7 @@ class _Hero extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              // Foto di kanan, memudar ke kiri.
+              // Foto di kanan, memudar ke warna latar di sisi kiri.
               Positioned(
                 right: 0,
                 top: 0,

@@ -5,7 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import 'story_ornaments.dart';
 
-/// App bar cokelat buat halaman daftar & detail.
+// App bar cokelat buat halaman daftar & detail.
 AppBar storyAppBar({
   required String title,
   bool showFlowerMark = false,
@@ -53,9 +53,13 @@ AppBar storyAppBar({
   );
 }
 
-/// Lonceng notifikasi + jumlahnya.
+// Lonceng notifikasi + jumlahnya.
 class StoryBellButton extends StatelessWidget {
-  const StoryBellButton({super.key, required this.count, required this.onPressed});
+  const StoryBellButton({
+    super.key,
+    required this.count,
+    required this.onPressed,
+  });
 
   final int count;
   final VoidCallback onPressed;

@@ -9,11 +9,11 @@ import 'package:rebatik_mobile/screens/settings/widgets/delete_account_dialog.da
 import 'package:rebatik_mobile/screens/settings/widgets/settings_widgets.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
-/// Halaman Atur Akun (email, sandi, 2FA, notifikasi, hapus akun).
+// Halaman Atur Akun (email, sandi, 2FA, notifikasi, hapus akun).
 class AccountSettingsPage extends StatefulWidget {
   const AccountSettingsPage({super.key, this.notificationCount = 8});
 
-  /// Angka di lonceng.
+  // Angka di lonceng.
   final int notificationCount;
 
   @override
@@ -85,10 +85,7 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
       ),
     );
     // Tunggu animasi dialog selesai.
-    Future<void>.delayed(
-      const Duration(milliseconds: 400),
-      controller.dispose,
-    );
+    Future<void>.delayed(const Duration(milliseconds: 400), controller.dispose);
     if (email != null && mounted) {
       _message('Permintaan ubah email ke $email dicatat.');
     }

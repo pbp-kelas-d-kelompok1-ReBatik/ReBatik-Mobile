@@ -25,6 +25,7 @@ import 'marketplace/screens/product_list_page.dart';
 import 'marketplace/services/marketplace_service.dart';
 import 'marketplace/widgets/async_states.dart';
 import 'marketplace/widgets/product_card.dart' show ProductImage;
+import 'notifications/notifications_page.dart';
 import 'rewards/rewards_page.dart';
 import 'upcycling/upcycling_page.dart';
 
@@ -114,19 +115,12 @@ class _ReBatikPageState extends State<ReBatikPage> {
           IconButton(
             tooltip: 'Notifikasi',
             padding: EdgeInsets.zero,
-            onPressed: _homeAction(
-              widget.onNotifications ?? (username == null ? signIn : null),
-              'Notifikasi',
-            ),
+            onPressed:
+                widget.onNotifications ??
+                (username == null
+                    ? signIn
+                    : () => _openPage(context, const NotificationsPage())),
             icon: _art('notifications', width: 44, height: 44),
-          ),
-          Builder(
-            builder: (context) => IconButton(
-              tooltip: 'Open navigation menu',
-              padding: EdgeInsets.zero,
-              onPressed: Scaffold.of(context).openDrawer,
-              icon: _art('hamburger', width: 44, height: 44),
-            ),
           ),
           const SizedBox(width: 12),
         ],

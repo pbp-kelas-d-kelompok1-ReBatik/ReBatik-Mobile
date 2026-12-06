@@ -20,6 +20,7 @@ import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/marketplace/marketplace_style.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/dropoff_point.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/product.dart';
+import 'package:rebatik_mobile/screens/notifications/notifications_page.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 Future<void> _pumpPreview(WidgetTester tester) async {
@@ -290,7 +291,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Detail Produk'), findsOneWidget);
     expect(tester.widget<ReBatikBottomNav>(bar).selected, ReBatikTab.marketplace);
-    Navigator.of(tester.element(bar)).pop();
+    expect(find.byTooltip('Open navigation menu'), findsNothing);
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await openTab(ReBatikTab.home);
     expect(Navigator.of(tester.element(bar)).canPop(), isFalse);
@@ -304,6 +306,18 @@ void main() {
       const MyApp(startAtLogin: false, showSplash: false),
     );
     expect(find.text('Selamat Datang di'), findsOneWidget);
+
+    final menu = find.byTooltip('Open navigation menu');
+    expect(
+      tester.getCenter(menu).dx,
+      lessThan(tester.getCenter(find.byTooltip('Notifikasi')).dx),
+    );
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(Drawer)).dx, 0);
+    await tester.tap(find.byTooltip('Tutup menu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Drawer), findsNothing);
 
     for (final title in ['Points & Rewards', 'Marketplace', 'Drop-Off Point']) {
       await tester.tap(find.byTooltip('Open navigation menu'));
@@ -394,6 +408,16 @@ void main() {
       find.descendant(of: drawer, matching: find.text('Sign In')),
       findsNothing,
     );
+    final settings = find.descendant(of: drawer, matching: find.text('Atur Akun'));
+    await tester.ensureVisible(settings);
+    await tester.pumpAndSettle();
+    await tester.tap(settings);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Open navigation menu'), findsNothing);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Open navigation menu'), findsOneWidget);
+    expect(find.byTooltip('Tutup menu'), findsNothing);
   });
 
   testWidgets(
@@ -408,7 +432,7 @@ void main() {
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Sign In'));
+      await tester.tap(find.byTooltip('Notifikasi'));
       await tester.pumpAndSettle();
       expect(find.byType(LoginPage), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).at(0), 'rani');
@@ -416,6 +440,13 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(AuthSession.current?.username, 'rani');
+      expect(find.text('Halo, rani!'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Notifikasi'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsPage), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
       expect(find.text('Halo, rani!'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Open navigation menu'));

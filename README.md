@@ -318,19 +318,24 @@ git clone <url-repository> rebatik-mobile
 cd rebatik-mobile
 
 flutter pub get
-flutter run                # perangkat atau emulator yang aktif
-flutter run -d chrome      # cara cepat melihat tampilan
+flutter run --dart-define-from-file=env.example.json
+flutter run -d chrome --dart-define-from-file=env.example.json
 ```
 
-Aplikasi membutuhkan backend yang hidup. Untuk pengembangan lokal arahkan alamat backend ke
-`http://127.0.0.1:8000` (Chrome) atau `http://10.0.2.2:8000` (emulator Android). Untuk demo di
-perangkat fisik, gunakan alamat PWS di atas.
+`env.example.json` berisi alamat PWS untuk menjalankan aplikasi. Untuk memakai konfigurasi
+sendiri, salin file itu ke `env.json`, ubah nilainya, lalu ganti argumen menjadi
+`--dart-define-from-file=env.json`. File `env.json` lokal diabaikan Git. Isi
+`GOOGLE_SERVER_CLIENT_ID` dengan OAuth Web Client ID dari tim hanya bila perlu mencoba Google
+Sign-In. Simpan Client Secret di sisi server.
+
+Untuk backend lokal, gunakan `http://127.0.0.1:8000` di Chrome atau
+`http://10.0.2.2:8000` dari emulator Android. Gunakan alamat HTTPS PWS untuk demo atau rilis.
 
 | Perintah | Kegunaan |
 |----------|----------|
 | `flutter analyze` | Memeriksa kualitas kode |
-| `flutter test` | Menjalankan widget test |
-| `flutter build apk --release` | Membangun APK rilis |
+| `flutter test --dart-define=API_BASE_URL=https://rebatik.test` | Menjalankan tes dengan respons API tiruan |
+| `flutter build apk --release --dart-define-from-file=env.json` | Membangun APK rilis dengan konfigurasi tim |
 
 ## Troubleshooting & Masalah Umum
 
@@ -341,7 +346,7 @@ perangkat fisik, gunakan alamat PWS di atas.
 | `Visual Studio not installed` | Deteksi toolchain Windows C++. | Boleh diabaikan dengan aman jika target eksekusi adalah Android atau Web (Google Chrome). |
 | `Error: The method '...' isn't defined for the class 'MyHomePage'` | Ada kurung kurawal `{}` yang salah tutup atau penempatan method di luar kelas. | Periksa kembali struktur kurung kurawal pada berkas `menu.dart`. Pastikan method `build` berada di dalam cakupan blok `class MyHomePage`. |
 | `Undefined name 'MyHomePage'` di `main.dart` | Berkas `menu.dart` belum diimpor ke `main.dart`. | Tambahkan baris `import 'package:myportofolio_mobile/menu.dart';` di bagian paling atas `main.dart`. |
-| Proses `flutter run` terhenti lama pada *Running Gradle task ‘assembleDebug’…* | Pertama kali mengunduh file wrapper Gradle dan dependensi Android. | Hal ini wajar pada kompilasi pertama karena Gradle mengunduh file inti. Pastikan koneksi internet stabil dan biarkan proses berjalan beberapa menit. Opsi alternatif yang lebih cepat adalah menjalankan aplikasi pada Google Chrome dengan `flutter run -d chrome`. |
+| Proses `flutter run` terhenti lama pada *Running Gradle task ‘assembleDebug’…* | Pertama kali mengunduh file wrapper Gradle dan dependensi Android. | Biarkan proses selesai atau pakai perintah Chrome di bagian Menjalankan untuk mengecek tampilan. |
 
 ## Tautan
 

@@ -196,7 +196,6 @@ class AuthService {
   static final _cookieRe = RegExp(r'(sessionid|csrftoken)=([^;,\s]+)');
   static const _googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
-    defaultValue: '1024942341455-1ht4u9e1fdv73d6i253qb4rpbupgh7ts.apps.googleusercontent.com',
   );
   final http.Client _client;
   final Future<String?> Function() _googleIdToken;
@@ -361,18 +360,17 @@ class AuthService {
       await Future<void>.delayed(const Duration(milliseconds: 900));
       return;
     }
-    final headers = <String, String>{
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-      'Origin': ApiConfig.baseUrl,
-      'Referer': '${ApiConfig.baseUrl}/',
-    };
-    final cookie = AuthSession.cookieHeader;
-    if (cookie != null) headers['Cookie'] = cookie;
-    final csrf = AuthSession.csrfToken;
-    if (csrf != null) headers['X-CSRFToken'] = csrf;
-
     try {
+      final headers = <String, String>{
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Origin': ApiConfig.baseUrl,
+        'Referer': '${ApiConfig.baseUrl}/',
+      };
+      final cookie = AuthSession.cookieHeader;
+      if (cookie != null) headers['Cookie'] = cookie;
+      final csrf = AuthSession.csrfToken;
+      if (csrf != null) headers['X-CSRFToken'] = csrf;
       final response = await _client
           .post(
             ApiConfig.uri('$_base/delete-account/'),
@@ -394,6 +392,8 @@ class AuthService {
       );
     } on AuthException {
       rethrow;
+    } on ApiConfigurationException {
+      throw AuthException(ApiConfigurationException.message);
     } on TimeoutException {
       throw AuthException('Server tidak merespons. Coba lagi sebentar lagi.');
     } catch (_) {
@@ -538,6 +538,8 @@ class AuthService {
       );
     } on AuthException {
       rethrow;
+    } on ApiConfigurationException {
+      throw AuthException(ApiConfigurationException.message);
     } on TimeoutException {
       throw AuthException('Server tidak merespons. Coba lagi sebentar lagi.');
     } catch (_) {

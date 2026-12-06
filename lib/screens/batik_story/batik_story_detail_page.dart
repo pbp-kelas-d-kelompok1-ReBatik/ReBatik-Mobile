@@ -12,7 +12,7 @@ import 'widgets/story_dialogs.dart';
 import 'widgets/story_ornaments.dart';
 import 'widgets/story_share_sheet.dart';
 
-/// Halaman detail cerita motif (Sejarah, Filosofi, Makna).
+// Halaman detail cerita motif (Sejarah, Filosofi, Makna).
 class BatikStoryDetailPage extends StatefulWidget {
   const BatikStoryDetailPage({
     super.key,
@@ -21,11 +21,11 @@ class BatikStoryDetailPage extends StatefulWidget {
     this.onChanged,
   });
 
-  /// Data awal dari daftar.
+  // Data awal dari daftar.
   final StoryMotif motif;
   final BatikStoryService? service;
 
-  /// Dipanggil saat data berubah biar daftar ikut update.
+  // Dipanggil saat data berubah biar daftar ikut update.
   final ValueChanged<StoryMotif>? onChanged;
 
   @override
@@ -44,7 +44,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
     _refresh();
   }
 
-  /// Muat data terbaru, kalau gagal pakai data awal.
+  // Muat data terbaru, kalau gagal pakai data awal.
   Future<void> _refresh() async {
     try {
       final fresh = await _service.fetchMotif(widget.motif.id);
@@ -186,7 +186,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
   }
 }
 
-/// Tepi bawah gelombang.
+// Tepi bawah gelombang.
 class _WaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -473,7 +473,9 @@ class _TabContent extends StatelessWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return AnimatedSwitcher(
-      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
       child: Row(
         key: ValueKey(tab),
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -545,10 +547,7 @@ class _BackButton extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AppColors.storyMahoganyLight,
-              AppColors.storyMahoganyDark,
-            ],
+            colors: [AppColors.storyMahoganyLight, AppColors.storyMahoganyDark],
           ),
           boxShadow: const [
             BoxShadow(
@@ -562,18 +561,11 @@ class _BackButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           onTap: onPressed,
           child: const Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.arrow_back,
-                  size: 20,
-                  color: Color(0xFFFFF4E2),
-                ),
+                Icon(Icons.arrow_back, size: 20, color: Color(0xFFFFF4E2)),
                 SizedBox(width: 12),
                 Flexible(
                   child: Text(

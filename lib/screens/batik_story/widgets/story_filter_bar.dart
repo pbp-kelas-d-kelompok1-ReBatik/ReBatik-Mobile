@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import 'story_ornaments.dart';
 
-/// Panel pencarian, filter daerah, dan urutan A–Z.
+// Panel pencarian, filter daerah, dan urutan A–Z.
 class StoryFilterBar extends StatelessWidget {
   const StoryFilterBar({
     super.key,
@@ -19,17 +19,17 @@ class StoryFilterBar extends StatelessWidget {
 
   final TextEditingController controller;
 
-  /// Label daerah terpilih.
+  // Label daerah terpilih.
   final String originLabel;
   final String sort;
 
-  /// Filter daerah disembunyiin kalau daftar gagal dimuat.
+  // Filter daerah disembunyiin kalau daftar gagal dimuat.
   final bool hasOrigins;
   final ValueChanged<String> onQueryChanged;
   final VoidCallback onPickOrigin;
   final ValueChanged<String> onSortChanged;
 
-  /// Tombol reset pencarian.
+  // Tombol reset pencarian.
   final VoidCallback onReset;
 
   @override
@@ -86,10 +86,12 @@ class StoryFilterBar extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: _SearchField(
-                        controller: controller,
-                        onChanged: onQueryChanged,
-                      )),
+                      Expanded(
+                        child: _SearchField(
+                          controller: controller,
+                          onChanged: onQueryChanged,
+                        ),
+                      ),
                       const SizedBox(width: 10),
                       _FilterButton(onPressed: onReset),
                     ],
@@ -397,9 +399,7 @@ class _Segment extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: selected
-                    ? AppColors.storyInk
-                    : const Color(0xFFFFE9CC),
+                color: selected ? AppColors.storyInk : const Color(0xFFFFE9CC),
               ),
             ),
           ),

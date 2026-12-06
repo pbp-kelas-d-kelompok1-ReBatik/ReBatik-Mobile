@@ -1,4 +1,4 @@
-/// Simpan pengaturan notifikasi sementara (di memori).
+// Simpan pengaturan notifikasi sementara (di memori).
 class NotificationPrefs {
   const NotificationPrefs({
     this.enabled = true,

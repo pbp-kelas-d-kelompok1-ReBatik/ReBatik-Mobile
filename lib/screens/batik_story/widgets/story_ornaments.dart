@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 
-/// Ornamen bunga emas di sudut.
+// Ornamen bunga emas di sudut.
 class StoryOrnament extends StatelessWidget {
   const StoryOrnament({
     super.key,
@@ -15,7 +15,7 @@ class StoryOrnament extends StatelessWidget {
     this.opacity = 0.9,
   });
 
-  /// Sudut tempat ornamen menempel.
+  // Sudut tempat ornamen menempel.
   final Alignment alignment;
   final double width;
   final double height;
@@ -52,7 +52,7 @@ class StoryOrnament extends StatelessWidget {
   }
 }
 
-/// Garis emas pemisah.
+// Garis emas pemisah.
 class StoryDivider extends StatelessWidget {
   const StoryDivider({
     super.key,
@@ -128,7 +128,7 @@ class _DiamondPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// Logo bunga emas di app bar.
+// Logo bunga emas di app bar.
 class StoryFlowerMark extends StatelessWidget {
   const StoryFlowerMark({super.key, this.size = 34});
 
@@ -177,11 +177,11 @@ class _FlowerPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Pola Kawung buat pengganti foto motif.
+// Pola Kawung buat pengganti foto motif.
 class KawungPattern extends StatelessWidget {
   const KawungPattern({super.key, this.cell = 46});
 
-  /// Ukuran satu sel pola.
+  // Ukuran satu sel pola.
   final double cell;
 
   @override
@@ -203,8 +203,14 @@ class _KawungPainter extends CustomPainter {
   static const _petal = Color(0xFFFFF1DE);
   static const _ground = AppColors.storyMahogany;
 
-  void _lens(Canvas canvas, Offset a, Offset b, double bulge, Paint fill,
-      Paint stroke) {
+  void _lens(
+    Canvas canvas,
+    Offset a,
+    Offset b,
+    double bulge,
+    Paint fill,
+    Paint stroke,
+  ) {
     final mid = Offset.lerp(a, b, 0.5)!;
     final d = b - a;
     final n = Offset(-d.dy, d.dx) / d.distance;
@@ -265,7 +271,7 @@ class _KawungPainter extends CustomPainter {
       oldDelegate.cell != cell;
 }
 
-/// Ilustrasi candi & awan.
+// Ilustrasi candi & awan.
 class TempleSilhouette extends StatelessWidget {
   const TempleSilhouette({super.key, this.width = 170});
 

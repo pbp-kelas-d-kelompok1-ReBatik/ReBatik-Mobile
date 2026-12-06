@@ -7,7 +7,7 @@ import '../../../core/api_config.dart';
 import '../../auth/services/auth_service.dart';
 import '../models/story_motif.dart';
 
-/// Error yang aman ditampilkan ke user.
+// Error yang aman ditampilkan ke user.
 class BatikStoryException implements Exception {
   const BatikStoryException(
     this.message, {
@@ -18,14 +18,14 @@ class BatikStoryException implements Exception {
   final String message;
   final int? statusCode;
 
-  /// Pesan error per field dari server.
+  // Pesan error per field dari server.
   final Map<String, String> fieldErrors;
 
   @override
   String toString() => message;
 }
 
-/// Klien REST buat Batik Story. Request tulis butuh cookie sesi & CSRF.
+// Klien REST buat Batik Story. Request tulis butuh cookie sesi & CSRF.
 class BatikStoryService {
   BatikStoryService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -33,7 +33,7 @@ class BatikStoryService {
   static const _base = '/api/v1/batik-story';
   static const _timeout = Duration(seconds: 15);
 
-  /// Daftar motif, sort: nama_asc / nama_desc.
+  // Daftar motif, sort: nama_asc / nama_desc.
   Future<List<StoryMotif>> fetchMotifs({
     String query = '',
     String origin = '',
@@ -45,10 +45,13 @@ class BatikStoryService {
       query: {'q': query.trim(), 'asal': origin, 'sort': sort},
     );
     if (data is! List) {
-      throw const BatikStoryException('Format data dari server tidak dikenali.');
+      throw const BatikStoryException(
+        'Format data dari server tidak dikenali.',
+      );
     }
     return [
-      for (final item in data) StoryMotif.fromJson(item as Map<String, dynamic>),
+      for (final item in data)
+        StoryMotif.fromJson(item as Map<String, dynamic>),
     ];
   }
 
@@ -60,14 +63,17 @@ class BatikStoryService {
   Future<List<StoryOrigin>> fetchOrigins() async {
     final data = await _send('GET', '$_base/origins/');
     if (data is! List) {
-      throw const BatikStoryException('Format data dari server tidak dikenali.');
+      throw const BatikStoryException(
+        'Format data dari server tidak dikenali.',
+      );
     }
     return [
-      for (final item in data) StoryOrigin.fromJson(item as Map<String, dynamic>),
+      for (final item in data)
+        StoryOrigin.fromJson(item as Map<String, dynamic>),
     ];
   }
 
-  /// Suka / batal suka, balikin motif terbaru.
+  // Suka / batal suka, balikin motif terbaru.
   Future<StoryMotif> toggleFavorite(String id) async {
     final data = await _send('POST', '$_base/motifs/$id/favorite/');
     return _parseMotif(data);
@@ -79,7 +85,11 @@ class BatikStoryService {
   }
 
   Future<StoryMotif> updateMotif(String id, StoryMotifDraft draft) async {
-    final data = await _send('PATCH', '$_base/motifs/$id/', body: draft.toJson());
+    final data = await _send(
+      'PATCH',
+      '$_base/motifs/$id/',
+      body: draft.toJson(),
+    );
     return _parseMotif(data);
   }
 
@@ -89,7 +99,9 @@ class BatikStoryService {
 
   StoryMotif _parseMotif(dynamic data) {
     if (data is! Map<String, dynamic>) {
-      throw const BatikStoryException('Format data dari server tidak dikenali.');
+      throw const BatikStoryException(
+        'Format data dari server tidak dikenali.',
+      );
     }
     return StoryMotif.fromJson(data);
   }
@@ -152,7 +164,7 @@ class BatikStoryService {
     }
   }
 
-  /// Error validasi DRF.
+  // Error validasi DRF.
   Map<String, String> _fieldErrors(dynamic json) {
     if (json is! Map<String, dynamic>) return const {};
     return {

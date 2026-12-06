@@ -11,7 +11,7 @@ import 'models/custom_models.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Daftar motif sesuai pilihan.
+// Daftar motif sesuai pilihan.
 class RecommendedMotifsPage extends StatefulWidget {
   const RecommendedMotifsPage({required this.flow, this.service, super.key});
 
@@ -41,7 +41,9 @@ class _RecommendedMotifsPageState extends State<RecommendedMotifsPage> {
       final prefs = await SharedPreferences.getInstance();
       final ids = prefs.getStringList(_favoritesKey) ?? const <String>[];
       if (!mounted) return;
-      setState(() => _favorites = ids.map(int.tryParse).whereType<int>().toSet());
+      setState(
+        () => _favorites = ids.map(int.tryParse).whereType<int>().toSet(),
+      );
     } catch (_) {
       // Favorit cuma tambahan, tanpa itu tetap jalan.
     }
@@ -224,7 +226,7 @@ class _RecommendedMotifsPageState extends State<RecommendedMotifsPage> {
   }
 }
 
-/// Kartu motif.
+// Kartu motif.
 class _MotifCard extends StatelessWidget {
   const _MotifCard({
     required this.motif,

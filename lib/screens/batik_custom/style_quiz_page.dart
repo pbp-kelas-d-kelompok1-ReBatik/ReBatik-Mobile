@@ -9,7 +9,7 @@ import 'models/custom_models.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Langkah 2: pilih gaya.
+// Langkah 2: pilih gaya.
 class StyleQuizPage extends StatefulWidget {
   const StyleQuizPage({required this.flow, this.service, super.key});
 

@@ -5,7 +5,7 @@ import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/screens/settings/services/notification_prefs.dart';
 import 'package:rebatik_mobile/screens/settings/widgets/settings_widgets.dart';
 
-/// Halaman setting buat mengatur notifikasi sesuai keinginan.
+// Halaman setting buat mengatur notifikasi sesuai keinginan.
 class NotificationSettingsPage extends StatefulWidget {
   const NotificationSettingsPage({super.key});
 
@@ -115,7 +115,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
             const SettingsHeading(
               icon: Icons.notifications_none,
               title: 'Pengaturan Notifikasi',
-              subtitle: 'Atur jenis notifikasi yang ingin kamu terima dari '
+              subtitle:
+                  'Atur jenis notifikasi yang ingin kamu terima dari '
                   'ReBatik.',
             ),
             SettingsTile(
@@ -145,7 +146,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
             _typeTile(
               icon: Icons.shopping_cart_outlined,
               title: 'Pesanan dan Pembayaran',
-              subtitle: 'Update status pesanan, konfirmasi pembayaran, dan '
+              subtitle:
+                  'Update status pesanan, konfirmasi pembayaran, dan '
                   'pengiriman.',
               value: _prefs.orders,
               onChanged: (v) =>
@@ -154,7 +156,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
             _typeTile(
               icon: Icons.recycling,
               title: 'Donasi & Upcycling',
-              subtitle: 'Informasi penerimaan donasi, progres upcycling, dan '
+              subtitle:
+                  'Informasi penerimaan donasi, progres upcycling, dan '
                   'dampaknya.',
               value: _prefs.donationUpcycling,
               onChanged: (v) => setState(
@@ -164,7 +167,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
             _typeTile(
               icon: Icons.sell_outlined,
               title: 'Promo dan Informasi ReBatik',
-              subtitle: 'Promo spesial, event, koleksi baru, dan program '
+              subtitle:
+                  'Promo spesial, event, koleksi baru, dan program '
                   'menarik lainnya.',
               value: _prefs.promo,
               onChanged: (v) =>
@@ -175,9 +179,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
               title: 'Rekomendasi Batik',
               subtitle: 'Saran motif dan koleksi yang sesuai dengan minatmu.',
               value: _prefs.recommendation,
-              onChanged: (v) => setState(
-                () => _prefs = _prefs.copyWith(recommendation: v),
-              ),
+              onChanged: (v) =>
+                  setState(() => _prefs = _prefs.copyWith(recommendation: v)),
             ),
             _typeTile(
               icon: Icons.mail_outline,

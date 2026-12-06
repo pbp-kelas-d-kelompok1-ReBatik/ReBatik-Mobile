@@ -23,15 +23,15 @@ const Color _card = Color(0xFFFFF9F0);
 
 enum _Filter { all, processing, shipped, completed, cancelled }
 
-/// "Pesanan Saya": semua pesanan Batik Custom milik pengguna, dengan filter
-/// status dan penanda tahap (dibuat, diproses, dikirim, selesai).
+// "Pesanan Saya": semua pesanan Batik Custom milik pengguna, dengan filter
+// status dan penanda tahap (dibuat, diproses, dikirim, selesai).
 class MyOrdersPage extends StatefulWidget {
   const MyOrdersPage({this.service, this.showDrawer = false, super.key});
 
   final BatikCustomService? service;
 
-  /// `true` bila dibuka dari drawer (hamburger), `false` bila dari halaman lain
-  /// (panah kembali).
+  // `true` bila dibuka dari drawer (hamburger), `false` bila dari halaman lain
+  // (panah kembali).
   final bool showDrawer;
 
   @override
@@ -51,7 +51,10 @@ class _MyOrdersPageState extends State<MyOrdersPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // cek status terbaru tiap 30 detik (mis. diubah admin)
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _silentRefresh());
+    _timer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _silentRefresh(),
+    );
   }
 
   @override
@@ -79,9 +82,8 @@ class _MyOrdersPageState extends State<MyOrdersPage>
     final orders = await _service.fetchOrders();
     // Pesanan terbaru di atas, dan status terbaru ikut jadi notifikasi.
     orders.sort(
-      (a, b) => (b.createdAt ?? DateTime(0)).compareTo(
-        a.createdAt ?? DateTime(0),
-      ),
+      (a, b) =>
+          (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
     );
     NotificationStore.syncOrders(orders);
     return orders;
@@ -317,8 +319,18 @@ class _OrderCard extends StatelessWidget {
     final d = order.createdAt;
     if (d == null) return '';
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
     return 'Dipesan ${d.day} ${months[d.month - 1]} ${d.year}';
   }
@@ -536,7 +548,7 @@ class _StatusPill extends StatelessWidget {
   }
 }
 
-/// Empat langkah mengikuti status server: Dibuat → Dikonfirmasi → Diproses → Selesai.
+// Empat langkah mengikuti status server: Dibuat → Dikonfirmasi → Diproses → Selesai.
 class _Stepper extends StatelessWidget {
   const _Stepper({required this.order});
 
@@ -573,9 +585,7 @@ class _Stepper extends StatelessWidget {
               padding: const EdgeInsets.only(top: 15),
               child: Container(
                 height: 2,
-                color: i < current
-                    ? AppColors.storyMahogany
-                    : AppColors.border,
+                color: i < current ? AppColors.storyMahogany : AppColors.border,
               ),
             ),
           ),
@@ -617,8 +627,8 @@ class _Step extends StatelessWidget {
               color: done
                   ? AppColors.storyMahogany
                   : active
-                      ? const Color(0xFFFBE5C0)
-                      : Colors.transparent,
+                  ? const Color(0xFFFBE5C0)
+                  : Colors.transparent,
               border: Border.all(
                 color: reached ? AppColors.storyGoldDeep : AppColors.border,
                 width: active ? 2.5 : 1.5,
@@ -630,8 +640,8 @@ class _Step extends StatelessWidget {
               color: done
                   ? const Color(0xFFFFF4E2)
                   : active
-                      ? AppColors.storyMahogany
-                      : AppColors.border,
+                  ? AppColors.storyMahogany
+                  : AppColors.border,
             ),
           ),
           const SizedBox(height: 4),

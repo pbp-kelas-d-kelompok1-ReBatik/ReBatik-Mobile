@@ -6,7 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../models/custom_models.dart';
 import '../utils/pattern_painter.dart';
 
-/// Pratinjau pola: muat motif, beri warna, gambar pakai PatternPainter.
+// Pratinjau pola: muat motif, beri warna, gambar pakai PatternPainter.
 class PatternPreview extends StatefulWidget {
   const PatternPreview({
     required this.imageUrl,
@@ -156,8 +156,7 @@ class _PatternPreviewState extends State<PatternPreview> {
   }
 }
 
-
-/// PatternPreview + tombol perbesar (layar penuh, bisa zoom).
+// PatternPreview + tombol perbesar (layar penuh, bisa zoom).
 class PatternPreviewFrame extends StatelessWidget {
   const PatternPreviewFrame({
     required this.imageUrl,

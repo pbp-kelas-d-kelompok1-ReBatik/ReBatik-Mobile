@@ -7,7 +7,7 @@ import 'models/custom_models.dart';
 import 'style_quiz_page.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Langkah 1: pilih kategori fashion.
+// Langkah 1: pilih kategori fashion.
 class FashionPreferencePage extends StatefulWidget {
   const FashionPreferencePage({super.key});
 

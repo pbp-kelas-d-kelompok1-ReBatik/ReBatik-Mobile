@@ -60,17 +60,18 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final height = MediaQuery.sizeOf(context).height;
     final sidePad = (width * 0.08).clamp(20.0, 40.0);
     final textPad = (width * 0.15).clamp(40.0, 80.0);
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return AuthScaffold(
       background: AppAssets.bgForgot,
       showBack: true,
-      child: Form(
+      child: AuthFitContent(
+        maxFraction: 0.60,
+        child: Form(
         key: _formKey,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 22),
@@ -129,10 +130,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 ],
               ),
             ),
-            const Spacer(),
-            // Maskot sudah menyatu dengan gambar latar, sisakan ruang di bawah.
-            SizedBox(height: keyboardOpen ? 16 : height * 0.22),
           ],
+        ),
         ),
       ),
     );

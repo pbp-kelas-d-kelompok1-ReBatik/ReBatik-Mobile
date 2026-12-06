@@ -5,7 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import '../models/story_motif.dart';
 
-/// Dialog konfirmasi hapus motif.
+// Dialog konfirmasi hapus motif.
 Future<bool> confirmDeleteMotif(BuildContext context, String name) async {
   final result = await showDialog<bool>(
     context: context,
@@ -47,7 +47,7 @@ Future<bool> confirmDeleteMotif(BuildContext context, String name) async {
   return result ?? false;
 }
 
-/// Dialog konfirmasi batal, true kalau isian dibuang.
+// Dialog konfirmasi batal, true kalau isian dibuang.
 Future<bool> confirmDiscardForm(BuildContext context) async {
   final result = await showDialog<bool>(
     context: context,
@@ -107,7 +107,7 @@ Future<bool> confirmDiscardForm(BuildContext context) async {
   return result ?? false;
 }
 
-/// Pengganti redirect login buat tamu.
+// Pengganti redirect login buat tamu.
 void showLoginRequired(BuildContext context, String message) {
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context);
@@ -124,7 +124,7 @@ void showLoginRequired(BuildContext context, String message) {
     );
 }
 
-/// Bottom sheet pilih daerah (kosong = semua, null = ditutup).
+// Bottom sheet pilih daerah (kosong = semua, null = ditutup).
 Future<String?> showOriginPicker(
   BuildContext context, {
   required List<StoryOrigin> origins,

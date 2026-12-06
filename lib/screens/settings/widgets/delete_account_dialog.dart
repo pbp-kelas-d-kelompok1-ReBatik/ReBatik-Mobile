@@ -4,7 +4,7 @@ import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/screens/batik_story/widgets/story_ornaments.dart';
 
-/// Dialog hapus akun, true kalau user tekan Hapus Akun.
+// Dialog hapus akun, true kalau user tekan Hapus Akun.
 Future<bool> showDeleteAccountDialog(BuildContext context) async {
   final result = await showDialog<bool>(
     context: context,

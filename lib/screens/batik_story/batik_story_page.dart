@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
+import 'package:rebatik_mobile/core/widgets/login_guard.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/batik_custom/batik_custom_page.dart';
@@ -21,7 +22,9 @@ import 'package:rebatik_mobile/screens/marketplace/screens/product_list_page.dar
 import 'package:rebatik_mobile/screens/marketplace/widgets/async_states.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
-/// Halaman Batik Story: hero, pencarian, filter, daftar cerita.
+/// Halaman Batik Story, mengikuti mockup desain: hero, pintasan,
+/// pencarian + filter daerah + urutan (semuanya lewat API), kartu cerita,
+/// favorit, dan pengelolaan motif untuk staff.
 class BatikStoryPage extends StatefulWidget {
   const BatikStoryPage({
     super.key,
@@ -29,10 +32,11 @@ class BatikStoryPage extends StatefulWidget {
     this.notificationCount = 8,
   });
 
-  /// Bisa diganti pas testing.
+  /// Bisa diganti saat testing.
   final BatikStoryService? service;
 
-  /// Jumlah notifikasi di lonceng.
+  /// Jumlah notifikasi pada lonceng di app bar. Nilai awal mengikuti mockup;
+  /// ganti dengan data notifikasi sungguhan saat fiturnya tersedia.
   final int notificationCount;
 
   @override
@@ -83,7 +87,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
         origin: _origin,
         sort: _sort,
       );
-      // Abaikan hasil lama kalau user ngetik lagi.
+      // Abaikan jawaban lama bila pengguna sudah mengetik lagi.
       if (!mounted || requestId != _requestId) return;
       setState(() {
         _motifs = motifs;
@@ -104,7 +108,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       final origins = await _service.fetchOrigins();
       if (mounted) setState(() => _origins = origins);
     } on BatikStoryException {
-      // Filter daerah disembunyiin sampai daftar daerah termuat.
+      // Filter daerah disembunyikan sampai daftar daerah berhasil dimuat.
     }
   }
 
@@ -191,6 +195,9 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
   }
 
   void _openDetail(StoryMotif motif) {
+    if (!requireLogin(context, 'Masuk dulu untuk membaca cerita batik.')) {
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BatikStoryDetailPage(
@@ -360,7 +367,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       return [ErrorRetry(message: _error!, onRetry: _load)];
     }
     if (_error != null) {
-      // Daftar lama tetap tampil, kasih tahu kalau gagal update.
+      // Daftar lama tetap tampil; beri tahu pembaruan gagal.
       return [
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -455,7 +462,7 @@ class _SectionHeading extends StatelessWidget {
   }
 }
 
-/// Judul Koleksi Cerita + jumlah cerita.
+/// Judul "Koleksi Cerita" dengan lencana jumlah cerita di kanan.
 class _CollectionHeader extends StatelessWidget {
   const _CollectionHeader({super.key, required this.count});
 
@@ -531,7 +538,7 @@ class _CollectionHeader extends StatelessWidget {
   }
 }
 
-/// Pita ornamen emas.
+/// Pita ornamen emas di ujung halaman.
 class _BottomOrnament extends StatelessWidget {
   const _BottomOrnament();
 
@@ -608,7 +615,7 @@ class _EmptyStories extends StatelessWidget {
   }
 }
 
-/// Kartu tambah motif (staff).
+/// Kartu "Tambahkan Motif Batik" yang hanya muncul untuk staff.
 class _AddMotifCard extends StatelessWidget {
   const _AddMotifCard({required this.onAdd});
 

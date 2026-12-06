@@ -9,7 +9,7 @@ import 'widgets/custom_decor.dart';
 import 'widgets/custom_widgets.dart';
 import 'widgets/pattern_preview.dart';
 
-/// Edit pengaturan desain tersimpan, motif gak bisa diganti.
+// Edit pengaturan desain tersimpan, motif gak bisa diganti.
 class SavedDesignFormPage extends StatefulWidget {
   const SavedDesignFormPage({required this.design, this.service, super.key});
 
@@ -168,8 +168,10 @@ class _SavedDesignFormPageState extends State<SavedDesignFormPage> {
                   children: [
                     ValueListenableBuilder<TextEditingValue>(
                       valueListenable: _title,
-                      builder: (context, value, _) =>
-                          _label('Judul Desain', trailing: '${value.text.length}/150'),
+                      builder: (context, value, _) => _label(
+                        'Judul Desain',
+                        trailing: '${value.text.length}/150',
+                      ),
                     ),
                     TextFormField(
                       controller: _title,

@@ -15,4 +15,16 @@ extension BatikOrderStage on BatikOrder {
     if (sent.any(s.contains)) return OrderStage.shipped;
     return OrderStage.processing;
   }
+
+  /// Label status sesuai status di server (biar ubahan dari admin kelihatan).
+  String get stageLabel => switch (stage) {
+    OrderStage.processing => switch (status.toLowerCase()) {
+      'pending' => 'Menunggu',
+      'confirmed' => 'Dikonfirmasi',
+      _ => 'Diproses',
+    },
+    OrderStage.shipped => 'Dikirim',
+    OrderStage.completed => 'Selesai',
+    OrderStage.cancelled => 'Dibatalkan',
+  };
 }

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_assets.dart';
@@ -35,11 +38,42 @@ class MyOrdersPage extends StatefulWidget {
   State<MyOrdersPage> createState() => _MyOrdersPageState();
 }
 
-class _MyOrdersPageState extends State<MyOrdersPage> {
+class _MyOrdersPageState extends State<MyOrdersPage>
+    with WidgetsBindingObserver {
   late final BatikCustomService _service =
       widget.service ?? BatikCustomService();
   late Future<List<BatikOrder>> _future = _load();
   _Filter _filter = _Filter.all;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // cek status terbaru tiap 30 detik (mis. diubah admin)
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _silentRefresh());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _silentRefresh();
+  }
+
+  // refresh tanpa loading, kalau gagal data lama tetap tampil
+  Future<void> _silentRefresh() async {
+    try {
+      final orders = await _load();
+      if (!mounted) return;
+      setState(() => _future = SynchronousFuture(orders));
+    } catch (_) {}
+  }
 
   Future<List<BatikOrder>> _load() async {
     final orders = await _service.fetchOrders();
@@ -346,7 +380,7 @@ class _OrderCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            _StatusPill(stage: stage),
+                            _StatusPill(stage: stage, label: order.stageLabel),
                           ],
                         ),
                         Text(
@@ -392,7 +426,7 @@ class _OrderCard extends StatelessWidget {
               const SizedBox(height: 12),
               if (stage == OrderStage.processing ||
                   stage == OrderStage.shipped) ...[
-                _Stepper(stage: stage),
+                _Stepper(order: order),
                 if (order.canCancel)
                   Align(
                     alignment: Alignment.centerRight,
@@ -443,13 +477,14 @@ class _OrderCard extends StatelessWidget {
 }
 
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.stage});
+  const _StatusPill({required this.stage, required this.label});
 
   final OrderStage stage;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, icon, label) = switch (stage) {
+    final (bg, fg, icon, _) = switch (stage) {
       OrderStage.processing => (
         AppColors.statusProcessing,
         AppColors.statusProcessingText,
@@ -501,20 +536,24 @@ class _StatusPill extends StatelessWidget {
   }
 }
 
-/// Empat langkah: Pesanan Dibuat → Diproses → Dikirim → Selesai.
+/// Empat langkah mengikuti status server: Dibuat → Dikonfirmasi → Diproses → Selesai.
 class _Stepper extends StatelessWidget {
-  const _Stepper({required this.stage});
+  const _Stepper({required this.order});
 
-  final OrderStage stage;
+  final BatikOrder order;
 
   @override
   Widget build(BuildContext context) {
-    final current = stage == OrderStage.shipped ? 2 : 1;
-    const labels = ['Pesanan\nDibuat', 'Diproses', 'Dikirim', 'Selesai'];
+    final current = switch (order.status.toLowerCase()) {
+      'pending' => 0,
+      'confirmed' => 1,
+      _ => 2,
+    };
+    const labels = ['Pesanan\nDibuat', 'Dikonfirmasi', 'Diproses', 'Selesai'];
     const icons = [
-      Icons.check_rounded,
+      Icons.receipt_long_outlined,
+      Icons.thumb_up_alt_outlined,
       Icons.inventory_2_outlined,
-      Icons.local_shipping_outlined,
       Icons.check_rounded,
     ];
     final children = <Widget>[];

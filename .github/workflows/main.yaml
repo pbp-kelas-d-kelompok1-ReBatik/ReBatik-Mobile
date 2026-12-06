@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -19,7 +20,8 @@ jobs:
     timeout-minutes: 20
 
     env:
-      API_BASE_URL: ${{ vars.API_BASE_URL }}
+      API_BASE_URL: ${{ secrets.API_BASE_URL }}
+      GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
 
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +41,6 @@ jobs:
 
       - name: Verify dependencies
         run: |
-          pwd
           test -f pubspec.yaml
           test -f .dart_tool/package_config.json
           dart pub deps --style=compact | grep build_runner
@@ -53,15 +54,43 @@ jobs:
       - name: Test
         run: flutter test
 
-      - name: Build release APK
+      - name: Decode release keystore
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/rebatik-release.jks
+
+          cat > android/key.properties <<EOF
+          storePassword=$KEYSTORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=rebatik-release.jks
+          EOF
+
+      - name: Build release APK
+        if: github.event_name != 'pull_request'
+        run: |
+          test -n "$API_BASE_URL"
+          test -n "$GOOGLE_SERVER_CLIENT_ID"
+
           flutter build apk --release \
-            --dart-define=API_BASE_URL="${API_BASE_URL:-http://10.0.2.2:8000}"
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
 
       - name: Upload APK artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: app-release-apk
+          name: rebatik-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: Publish release

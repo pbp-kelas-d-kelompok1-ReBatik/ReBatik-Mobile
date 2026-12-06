@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
 /// Design token warna yang bersumber dari stylesheet situs web ReBatik.
-///
-/// Nama token mengikuti fungsi warna pada `style.css`, `navbar.css`, dan
-/// `upcycling.css` agar identitas visual web dan mobile tetap selaras.
 class AppColors {
   AppColors._();
 
@@ -85,4 +82,19 @@ class AppColors {
 
   /// Bayangan tombol aksi utama pada opasitas 30 persen.
   static const Color primaryActionShadow = Color(0x4D4A2E23);
+
+  // Token khusus modul Batik Story (mengikuti mockup desain terbaru).
+  static const Color storyMahogany = Color(0xFF5A2512);
+  static const Color storyMahoganyDark = Color(0xFF3F1A0D);
+  static const Color storyMahoganyLight = Color(0xFF7A3A1E);
+  static const Color storyGold = Color(0xFFF5B84D);
+  static const Color storyGoldLight = Color(0xFFFFD58A);
+  static const Color storyGoldDeep = Color(0xFFC77A12);
+  static const Color storySheetTop = Color(0xFFFCEBD4);
+  static const Color storySheetBottom = Color(0xFFFEF4E6);
+  static const Color storyCard = Color(0xFFFFF8EE);
+  static const Color storyCardBorder = Color(0xFFF1DCC0);
+  static const Color storyInk = Color(0xFF3A1A0C);
+  static const Color storyBody = Color(0xFF55372A);
+  static const Color storyBadge = Color(0xFFEB7A1B);
 }

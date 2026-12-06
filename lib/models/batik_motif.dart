@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Model satu motif batik untuk fitur Batik Story dan Batik Custom.
+/// Model satu motif batik lokal untuk rekomendasi pada fitur Batik Custom.
 ///
-/// Data awal masih lokal. Nanti bisa diganti dari API
-/// `/api/v1/batik-story/motifs/` setelah format JSON-nya dipastikan.
+/// Batik Story tidak lagi memakai model ini: datanya dibaca dari API
+/// `/api/v1/batik-story/motifs/` lewat `StoryMotif`
+/// (lib/screens/batik_story/models/story_motif.dart).
 class BatikMotif {
   final String id;
   final String name;

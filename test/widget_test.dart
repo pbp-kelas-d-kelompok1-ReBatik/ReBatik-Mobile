@@ -6,12 +6,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rebatik_mobile/main.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/theme/app_gradients.dart';
 import 'package:rebatik_mobile/core/theme/app_theme.dart';
 import 'package:rebatik_mobile/screens/menu.dart';
+import 'package:rebatik_mobile/screens/auth/login_page.dart';
+import 'package:rebatik_mobile/screens/auth/register_page.dart';
+import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/marketplace/marketplace_style.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/dropoff_point.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/product.dart';
@@ -49,6 +53,15 @@ http.Client _marketplaceClient() => MockClient((request) async {
   };
 
   switch (request.url.path) {
+    case '/api/v1/auth/login/':
+      expect(jsonDecode(request.body), {
+        'username': 'rani',
+        'password': 'contoh123',
+      });
+      return http.Response(
+        '{"user":{"username":"rani","role":"eco_member"}}',
+        200,
+      );
     case '/api/v1/marketplace/products/':
       expect(request.url.queryParameters['sort'], 'newest');
       return http.Response(
@@ -64,6 +77,10 @@ http.Client _marketplaceClient() => MockClient((request) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    AuthSession.clear();
+  });
   setUpAll(() async {
     await (FontLoader(
       AppFonts.garamond,
@@ -241,11 +258,10 @@ void main() {
   testWidgets('Drawer membuka Rewards, Marketplace, dan Drop-Off Point', (
     tester,
   ) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(
+      const MyApp(startAtLogin: false, showSplash: false),
+    );
     expect(find.text('Selamat Datang di'), findsOneWidget);
-    await tester.tap(find.text('Sign In'));
-    await tester.pumpAndSettle();
-    expect(find.text('Sign In sedang dikembangkan.'), findsOneWidget);
 
     for (final title in ['Points & Rewards', 'Marketplace', 'Drop-Off Point']) {
       await tester.tap(find.byTooltip('Open navigation menu'));
@@ -268,6 +284,112 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Selamat Datang di'), findsOneWidget);
   });
+
+  testWidgets('Sign In punya tombol Lanjut sebagai Tamu menuju beranda', (
+    tester,
+  ) async {
+    AuthSession.clear();
+    await tester.pumpWidget(const MyApp(showSplash: false));
+    final guest = find.text('Lanjut sebagai Tamu');
+    expect(guest, findsOneWidget);
+    await tester.ensureVisible(guest);
+    await tester.tap(guest);
+    await tester.pumpAndSettle();
+    expect(find.text('Selamat Datang di'), findsOneWidget);
+    expect(AuthSession.isLoggedIn, isFalse);
+  });
+
+  testWidgets('Drawer tamu menampilkan Sign In dan Sign Up', (tester) async {
+    AuthSession.clear();
+    await tester.pumpWidget(
+      const MyApp(startAtLogin: false, showSplash: false),
+    );
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    final drawer = find.byType(Drawer);
+    for (final label in ['Sign In', 'Sign Up', 'Cari di ReBatik...']) {
+      final item = find.descendant(
+        of: drawer,
+        matching: label.startsWith('Cari')
+            ? find.byType(TextField)
+            : find.text(label),
+      );
+      await tester.ensureVisible(item);
+      expect(item, findsOneWidget);
+    }
+    expect(
+      find.descendant(of: drawer, matching: find.text('Keluar')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('Drawer pengguna masuk menampilkan menu akun', (tester) async {
+    AuthSession.current = const AuthUser(username: 'budi santoso');
+    addTearDown(AuthSession.clear);
+    await tester.pumpWidget(
+      const MyApp(startAtLogin: false, showSplash: false),
+    );
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    final drawer = find.byType(Drawer);
+    for (final label in [
+      'budi santoso',
+      'Keranjang',
+      'Pesanan Saya',
+      'Riwayat Poin',
+      'Donasi Saya',
+      'Upcycling Request',
+      'Atur Akun',
+      'Keluar',
+    ]) {
+      final item = find.descendant(of: drawer, matching: find.text(label));
+      await tester.ensureVisible(item);
+      expect(item, findsOneWidget, reason: label);
+    }
+    expect(
+      find.descendant(of: drawer, matching: find.text('Sign In')),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'Home memakai rute auth resmi dan sesi Eco-Member',
+    (tester) => http.runWithClient(() async {
+      await tester.pumpWidget(
+        const MyApp(startAtLogin: false, showSplash: false),
+      );
+      await tester.tap(find.text('Sign Up'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RegisterPage), findsOneWidget);
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Sign In'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginPage), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField).at(0), 'rani');
+      await tester.enterText(find.byType(TextFormField).at(1), 'contoh123');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(AuthSession.current?.username, 'rani');
+      expect(find.text('Halo, rani!'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      final logout = find.text('Keluar');
+      await tester.ensureVisible(logout);
+      await tester.pumpAndSettle();
+      await tester.tap(logout.hitTestable());
+      await tester.pumpAndSettle();
+      expect(AuthSession.isLoggedIn, isFalse);
+      expect(find.byType(LoginPage), findsOneWidget);
+      final guest = find.text('Lanjut sebagai Tamu');
+      await tester.ensureVisible(guest);
+      await tester.tap(guest);
+      await tester.pumpAndSettle();
+      expect(find.text('Selamat Datang di'), findsOneWidget);
+    }, _marketplaceClient),
+  );
 
   test('formatRupiah memakai pemisah ribuan titik', () {
     expect(formatRupiah(0), 'Rp0');

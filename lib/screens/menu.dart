@@ -11,6 +11,7 @@ import '../core/theme/app_fonts.dart';
 import '../core/theme/app_gradients.dart';
 import '../core/widgets/rebatik_app_bar.dart';
 import '../widgets/left_drawer.dart';
+import 'auth/services/auth_service.dart';
 import 'batik_custom/batik_custom_page.dart';
 import 'batik_story/batik_story_page.dart';
 import 'donasi/donasi_page.dart';
@@ -70,9 +71,13 @@ class _ReBatikPageState extends State<ReBatikPage> {
 
   @override
   Widget build(BuildContext context) {
-    final username = widget.memberName;
+    final username = widget.memberName ?? AuthSession.current?.username;
+    final signIn =
+        widget.onSignIn ?? () => Navigator.of(context).pushNamed('/login');
+    final signUp =
+        widget.onSignUp ?? () => Navigator.of(context).pushNamed('/register');
     return Scaffold(
-      endDrawer: const LeftDrawer(),
+      drawer: const LeftDrawer(active: DrawerDestination.beranda),
       backgroundColor: Colors.transparent,
       appBar: rebatikAppBar(
         'ReBatik',
@@ -108,8 +113,7 @@ class _ReBatikPageState extends State<ReBatikPage> {
             tooltip: 'Notifikasi',
             padding: EdgeInsets.zero,
             onPressed: _homeAction(
-              widget.onNotifications ??
-                  (username == null ? widget.onSignIn : null),
+              widget.onNotifications ?? (username == null ? signIn : null),
               'Notifikasi',
             ),
             icon: _art('notifications', width: 44, height: 44),
@@ -118,7 +122,7 @@ class _ReBatikPageState extends State<ReBatikPage> {
             builder: (context) => IconButton(
               tooltip: 'Open navigation menu',
               padding: EdgeInsets.zero,
-              onPressed: Scaffold.of(context).openEndDrawer,
+              onPressed: Scaffold.of(context).openDrawer,
               icon: _art('hamburger', width: 44, height: 44),
             ),
           ),
@@ -147,10 +151,7 @@ class _ReBatikPageState extends State<ReBatikPage> {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 540),
                       child: username == null
-                          ? _GuestHome(
-                              onSignIn: _homeAction(widget.onSignIn, 'Sign In'),
-                              onSignUp: _homeAction(widget.onSignUp, 'Sign Up'),
-                            )
+                          ? _GuestHome(onSignIn: signIn, onSignUp: signUp)
                           : _MemberHome(
                               username: username,
                               points: widget.points,
@@ -174,7 +175,7 @@ class _ReBatikPageState extends State<ReBatikPage> {
           }
         },
         onProfile: _homeAction(
-          username == null ? widget.onSignIn : widget.onProfile,
+          username == null ? signIn : widget.onProfile,
           'Profil',
         ),
       ),

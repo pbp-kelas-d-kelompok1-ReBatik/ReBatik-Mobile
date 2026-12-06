@@ -2,14 +2,31 @@ import 'package:flutter/material.dart';
 
 import 'package:rebatik_mobile/core/theme/app_theme.dart';
 import 'package:rebatik_mobile/core/theme/app_gradients.dart';
+import 'package:rebatik_mobile/screens/auth/forgot_password_page.dart';
+import 'package:rebatik_mobile/screens/auth/login_page.dart';
+import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
+import 'package:rebatik_mobile/screens/auth/register_page.dart';
 import 'package:rebatik_mobile/screens/menu.dart';
+import 'package:rebatik_mobile/screens/splash/splash_page.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Pulihkan sesi tersimpan: pengguna yang sudah masuk langsung ke beranda.
+  final restored = await AuthSession.restore();
+  // Sign In hanya tampil sekali di pembukaan pertama; setelah itu aplikasi
+  // langsung ke beranda (sebagai tamu bila belum ada akun).
+  if (!restored) await AuthSession.markLoginSeen();
+  runApp(MyApp(startAtLogin: !restored));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({this.startAtLogin = true, this.showSplash = true, super.key});
+
+  /// `true`: aplikasi dibuka di halaman Sign In. `false`: langsung ke beranda.
+  final bool startAtLogin;
+
+  /// `true`: tampilkan splash screen 2 detik sebelum halaman awal.
+  final bool showSplash;
 
   @override
   Widget build(BuildContext context) {
@@ -26,11 +43,20 @@ class MyApp extends StatelessWidget {
         child: child ?? const SizedBox.shrink(),
       ),
 
-      // Halaman utama aplikasi
-      home: const ReBatikPage(),
+      // Pengguna disambut halaman Sign In terlebih dahulu.
+      home: showSplash
+          ? SplashPage(
+              next: startAtLogin ? const LoginPage() : const ReBatikPage(),
+            )
+          : (startAtLogin ? const LoginPage() : const ReBatikPage()),
 
       // Daftar navigasi halaman
-      routes: {'/rebatik': (context) => const ReBatikPage()},
+      routes: {
+        '/login': (context) => const LoginPage(),
+        '/register': (context) => const RegisterPage(),
+        '/forgot-password': (context) => const ForgotPasswordPage(),
+        '/rebatik': (context) => const ReBatikPage(),
+      },
     );
   }
 }

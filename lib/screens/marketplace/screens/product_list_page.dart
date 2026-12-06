@@ -10,9 +10,16 @@ import 'dropoff_list_page.dart';
 import 'product_detail_page.dart';
 
 class ProductListPage extends StatefulWidget {
-  const ProductListPage({super.key, this.showDrawer = false});
+  const ProductListPage({
+    super.key,
+    this.showDrawer = false,
+    this.initialQuery = '',
+  });
 
   final bool showDrawer;
+
+  /// Kata kunci awal, mis. dari kolom "Cari di ReBatik" pada drawer.
+  final String initialQuery;
 
   @override
   State<ProductListPage> createState() => _ProductListPageState();
@@ -36,6 +43,7 @@ class _ProductListPageState extends State<ProductListPage> {
   @override
   void initState() {
     super.initState();
+    _searchController.text = widget.initialQuery;
     _future = _load();
     _service.fetchCategories().then((value) {
       if (mounted) setState(() => _categories = value);
@@ -59,7 +67,7 @@ class _ProductListPageState extends State<ProductListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: widget.showDrawer ? const LeftDrawer() : null,
+      drawer: widget.showDrawer ? const LeftDrawer(active: DrawerDestination.marketplace) : null,
       backgroundColor: AppColors.background,
       appBar: marketplaceAppBar(
         'Marketplace',

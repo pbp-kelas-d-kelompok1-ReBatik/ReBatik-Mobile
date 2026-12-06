@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:rebatik_mobile/data/batik_data.dart';
-import 'package:rebatik_mobile/models/batik_motif.dart';
-import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
-const Color primaryBrown = Color(0xFF795548);
-const Color darkBrown = Color(0xFF5D4037);
-const Color creamBackground = Color(0xFFFAF7F0);
-const Color lightBrown = Color(0xFFE8DCD2);
+import '../../core/constants/app_assets.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_fonts.dart';
+import '../../core/widgets/primary_action_button.dart';
+import '../../core/widgets/rebatik_app_bar.dart';
+import '../../widgets/left_drawer.dart';
+import 'fashion_preference_page.dart';
+import 'order_history_page.dart';
+import 'saved_design_list_page.dart';
 
+/// Halaman awal Batik Custom ("Discover Your Style in Every Story"), setara
+/// dengan home_custom.html di web.
 class BatikCustomPage extends StatefulWidget {
   const BatikCustomPage({super.key});
 
@@ -16,377 +20,293 @@ class BatikCustomPage extends StatefulWidget {
 }
 
 class _BatikCustomPageState extends State<BatikCustomPage> {
-  final _formKey = GlobalKey<FormState>();
+  static const _moods = <String, (String, IconData)>{
+    'klasik': ('Klasik', Icons.local_florist_outlined),
+    'modern': ('Modern', Icons.auto_awesome_outlined),
+    'santai': ('Santai', Icons.eco_outlined),
+    'elegan': ('Elegan', Icons.workspace_premium_outlined),
+  };
 
-  String _designName = '';
-  String _gender = batikGenders.first;
-  String _style = batikStyles.first;
-  String _garment = batikGarments.first;
-  String _notes = '';
+  static const _lines = {
+    'klasik':
+        'Wah, kamu tipe yang suka yang abadi, ya? Aku kasih tahu satu rahasia: parang dan kawung itu nggak pernah ketinggalan zaman. Tampil rapi, tapi tetap ada ceritanya.',
+    'modern':
+        'Suka yang simpel tapi nggak membosankan? Aku juga! Coba potongan bersih dengan satu motif yang berani. Batik jadi terasa segar, dan enak dipakai tiap hari.',
+    'santai':
+        'Santai itu bukan berarti asal, lho. Pilih motif yang ceria dan bahan yang adem, jadi kamu tetap nyaman dan tetap punya karakter. Aku bantu cariin, yuk!',
+    'elegan':
+        'Kamu memperhatikan detail, ya. Warna sogan yang hangat dan mega mendung yang tenang itu pas banget buat kesan berkelas yang nggak berlebihan.',
+  };
 
-  BatikPalette? _palette;
-  BatikMotif? _motif;
+  static const _intro =
+      'Temanmu untuk menemukan gaya batik yang paling cocok dengan kamu!';
 
-  bool _showPaletteError = false;
+  String? _mood;
 
-  List<BatikMotif> get _recommendations {
-    final palette = _palette;
-
-    if (palette == null) return [];
-
-    return batikMotifs.where((motif) => motif.tone == palette.tone).toList();
-  }
-
-  InputDecoration _decoration(String label, {String? hint}) {
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      filled: true,
-      fillColor: Colors.white,
-      labelStyle: const TextStyle(color: darkBrown),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFFD7C2B8)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFFD7C2B8)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: primaryBrown, width: 1.8),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Colors.red),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Colors.red, width: 1.8),
-      ),
-    );
-  }
-
-  void _submit() {
-    final bool formValid = _formKey.currentState!.validate();
-    final bool paletteValid = _palette != null;
-
-    setState(() {
-      _showPaletteError = !paletteValid;
-    });
-
-    if (!formValid || !paletteValid) return;
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: creamBackground,
-          title: const Text(
-            'Desain berhasil dibuat!',
-            style: TextStyle(color: darkBrown, fontWeight: FontWeight.bold),
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Nama Desain: $_designName'),
-                Text('Gender: $_gender'),
-                Text('Style: $_style'),
-                Text('Color Palette: ${_palette!.name}'),
-                Text('Motif: ${_motif?.name ?? 'Belum dipilih'}'),
-                Text('Model Pakaian: $_garment'),
-                Text('Catatan: ${_notes.isEmpty ? '-' : _notes}'),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              child: const Text(
-                'OK',
-                style: TextStyle(
-                  color: primaryBrown,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-                _formKey.currentState!.reset();
-
-                setState(() {
-                  _designName = '';
-                  _gender = batikGenders.first;
-                  _style = batikStyles.first;
-                  _garment = batikGarments.first;
-                  _notes = '';
-                  _palette = null;
-                  _motif = null;
-                  _showPaletteError = false;
-                });
-              },
-            ),
-          ],
-        );
-      },
-    );
+  void _push(Widget page) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: creamBackground,
-
-      appBar: AppBar(
-        title: const Text(
-          'Batik Custom',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-        ),
-        backgroundColor: primaryBrown,
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-
+      backgroundColor: AppColors.homeCreamLight,
+      appBar: rebatikAppBar('Batik Custom'),
       drawer: const LeftDrawer(),
-
-      body: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Nama Desain
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: TextFormField(
-                  decoration: _decoration(
-                    'Nama Desain',
-                    hint: 'Contoh: Kemeja Parang Indigo',
-                  ),
-                  onChanged: (value) {
-                    _designName = value;
-                  },
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Nama desain tidak boleh kosong!';
-                    }
-                    return null;
-                  },
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          _Hero(onStart: () => _push(const FashionPreferencePage())),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ShortcutCard(
+                        icon: Icons.folder_open_outlined,
+                        label: 'Desain\nTersimpan',
+                        onTap: () => _push(const SavedDesignListPage()),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _ShortcutCard(
+                        icon: Icons.inventory_2_outlined,
+                        label: 'Riwayat\nPesanan',
+                        onTap: () => _push(const OrderHistoryPage()),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-
-              // Gender
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: DropdownButtonFormField<String>(
-                  decoration: _decoration('Gender'),
-                  initialValue: _gender,
-                  items: batikGenders.map((gender) {
-                    return DropdownMenuItem(value: gender, child: Text(gender));
-                  }).toList(),
-                  onChanged: (newValue) {
-                    if (newValue == null) return;
-
-                    setState(() {
-                      _gender = newValue;
-                    });
-                  },
+                const SizedBox(height: 14),
+                _KapyCard(
+                  text: _mood == null ? _intro : _lines[_mood]!,
+                  greeting: _mood == null,
                 ),
-              ),
-
-              // Style
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: DropdownButtonFormField<String>(
-                  decoration: _decoration('Style'),
-                  initialValue: _style,
-                  items: batikStyles.map((style) {
-                    return DropdownMenuItem(value: style, child: Text(style));
-                  }).toList(),
-                  onChanged: (newValue) {
-                    if (newValue == null) return;
-
-                    setState(() {
-                      _style = newValue;
-                    });
-                  },
-                ),
-              ),
-
-              // Color Palette
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
-                child: Text(
-                  'Color Palette',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: _showPaletteError
-                        ? Theme.of(context).colorScheme.error
-                        : darkBrown,
-                  ),
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Wrap(
+                const SizedBox(height: 12),
+                Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: batikPalettes.map((palette) {
-                    final selected = _palette == palette;
-
-                    return ChoiceChip(
-                      backgroundColor: Colors.white,
-                      selectedColor: lightBrown,
-                      side: BorderSide(
-                        color: selected
-                            ? primaryBrown
-                            : const Color(0xFFD7C2B8),
-                      ),
-                      checkmarkColor: darkBrown,
-                      label: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final color in palette.colors)
-                            Container(
-                              width: 14,
-                              height: 14,
-                              margin: const EdgeInsets.only(right: 3),
-                              decoration: BoxDecoration(
-                                color: color,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          const SizedBox(width: 4),
-                          Text(palette.name),
-                        ],
-                      ),
-                      selected: selected,
-                      onSelected: (_) {
-                        setState(() {
-                          _palette = palette;
-                          _motif = null;
-                          _showPaletteError = false;
-                        });
-                      },
-                    );
-                  }).toList(),
-                ),
-              ),
-
-              if (_showPaletteError)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    'Pilih salah satu color palette!',
-                    style: TextStyle(fontSize: 12, color: Colors.red),
-                  ),
-                ),
-
-              // Rekomendasi Motif
-              if (_palette != null) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
-                  child: Text(
-                    'Rekomendasi motif untuk tone ${_palette!.tone}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: darkBrown,
-                    ),
-                  ),
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: _recommendations.map((motif) {
-                      return ChoiceChip(
-                        label: Text(motif.name),
-                        selected: _motif == motif,
-                        backgroundColor: Colors.white,
-                        selectedColor: lightBrown,
-                        side: BorderSide(
-                          color: _motif == motif
-                              ? primaryBrown
-                              : const Color(0xFFD7C2B8),
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final entry in _moods.entries)
+                      ChoiceChip(
+                        avatar: Icon(
+                          entry.value.$2,
+                          size: 18,
+                          color: AppColors.homeBrownDark,
                         ),
-                        checkmarkColor: darkBrown,
-                        onSelected: (_) {
-                          setState(() {
-                            _motif = motif;
-                          });
-                        },
-                      );
-                    }).toList(),
+                        label: Text(entry.value.$1),
+                        selected: _mood == entry.key,
+                        showCheckmark: false,
+                        selectedColor: AppColors.cream,
+                        backgroundColor: AppColors.card,
+                        side: BorderSide(
+                          color: _mood == entry.key
+                              ? AppColors.gold
+                              : AppColors.upcyclingCardBorder,
+                        ),
+                        onSelected: (_) => setState(() => _mood = entry.key),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                const IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _Feature(
+                          icon: Icons.checkroom_outlined,
+                          title: 'Personalisasi\nGaya',
+                        ),
+                      ),
+                      VerticalDivider(color: AppColors.border, width: 1),
+                      Expanded(
+                        child: _Feature(
+                          icon: Icons.grid_view_outlined,
+                          title: 'Koleksi\nBatik',
+                        ),
+                      ),
+                      VerticalDivider(color: AppColors.border, width: 1),
+                      Expanded(
+                        child: _Feature(
+                          icon: Icons.spa_outlined,
+                          title: 'Inspirasi\nBudaya',
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-              // Model Pakaian
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: DropdownButtonFormField<String>(
-                  decoration: _decoration('Model Pakaian'),
-                  initialValue: _garment,
-                  items: batikGarments.map((garment) {
-                    return DropdownMenuItem(
-                      value: garment,
-                      child: Text(garment),
-                    );
-                  }).toList(),
-                  onChanged: (newValue) {
-                    if (newValue == null) return;
+class _Hero extends StatelessWidget {
+  const _Hero({required this.onStart});
 
-                    setState(() {
-                      _garment = newValue;
-                    });
-                  },
-                ),
-              ),
+  final VoidCallback onStart;
 
-              // Catatan Tambahan
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: TextFormField(
-                  maxLines: 4,
-                  decoration: _decoration(
-                    'Catatan Tambahan',
-                    hint: 'Ukuran, preferensi bahan, dan lainnya (opsional)',
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          height: 400,
+          width: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.homeBrownDark, AppColors.homeBrown],
+            ),
+          ),
+          child: Stack(
+            children: [
+              // Foto di kanan, memudar ke warna latar di sisi kiri.
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: MediaQuery.of(context).size.width * 0.62,
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (rect) => const LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [Colors.transparent, Colors.black],
+                    stops: [0, 0.55],
+                  ).createShader(rect),
+                  child: Image.asset(
+                    'assets/images/custom/fashion-women.jpg',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const SizedBox.shrink(),
                   ),
-                  onChanged: (value) {
-                    _notes = value;
-                  },
                 ),
               ),
-
-              // Tombol Simpan
-              Align(
-                alignment: Alignment.center,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryBrown,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 32,
-                        vertical: 14,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      elevation: 2,
-                    ),
-                    onPressed: _submit,
-                    child: const Text(
-                      'Simpan Desain',
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 26, 22, 56),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'ReBatik · Style Discovery',
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        color: AppColors.navbarText,
+                        fontSize: 13,
                       ),
                     ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Discover\nYour Style',
+                      style: TextStyle(
+                        color: AppColors.navbarCream,
+                        fontFamily: AppFonts.garamond,
+                        fontStyle: FontStyle.italic,
+                        fontSize: 44,
+                        fontWeight: FontWeight.bold,
+                        height: 1.0,
+                      ),
+                    ),
+                    const Text(
+                      'in Every Story',
+                      style: TextStyle(
+                        color: AppColors.homeGoldLight,
+                        fontFamily: AppFonts.garamond,
+                        fontStyle: FontStyle.italic,
+                        fontSize: 40,
+                        fontWeight: FontWeight.bold,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.58,
+                      child: const Text(
+                        'Temukan gaya yang merefleksikan kepribadianmu melalui keindahan batik Nusantara.',
+                        style: TextStyle(
+                          color: AppColors.navbarText,
+                          fontSize: 14,
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          left: 40,
+          right: 40,
+          bottom: 4,
+          child: PrimaryActionButton(
+            label: 'Mulai Custom',
+            trailingIcon: Icons.arrow_forward,
+            expand: true,
+            onPressed: onStart,
+          ),
+        ),
+        const SizedBox(height: 422),
+      ],
+    );
+  }
+}
+
+class _ShortcutCard extends StatelessWidget {
+  const _ShortcutCard({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.upcyclingCardBorder),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.cardShadow,
+                blurRadius: 8,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 34, color: AppColors.homeBrownDark),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    color: AppColors.homeBrownDark,
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
                   ),
                 ),
               ),
@@ -394,6 +314,90 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _KapyCard extends StatelessWidget {
+  const _KapyCard({required this.text, required this.greeting});
+
+  final String text;
+  final bool greeting;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.upcyclingCardBorder),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Image.asset(AppAssets.shirtMascot, width: 88, height: 88),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (greeting)
+                  const Text(
+                    'Hai! Aku Kapy. ✦',
+                    style: TextStyle(
+                      color: AppColors.homeBrownDark,
+                      fontFamily: AppFonts.garamond,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                Text(
+                  text,
+                  style: const TextStyle(
+                    color: AppColors.brownDark,
+                    fontSize: 13.5,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Feature extends StatelessWidget {
+  const _Feature({required this.icon, required this.title});
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, size: 34, color: AppColors.button),
+        const SizedBox(height: 6),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: AppColors.homeBrownDark,
+            fontWeight: FontWeight.w600,
+            height: 1.25,
+          ),
+        ),
+      ],
     );
   }
 }

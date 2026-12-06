@@ -2,6 +2,25 @@
 class AppAssets {
   AppAssets._();
 
+  /// Latar bermotif batik untuk halaman Sign In, Sign Up, dan sukses daftar.
+  static const String authBackground =
+      'assets/images/auth/auth-background.webp';
+
+  /// Latar Sign In (maskot dengan balon hati).
+  static const String bgSignIn = 'assets/images/auth/bg-signin.webp';
+
+  /// Latar Sign Up (maskot gembira).
+  static const String bgSignUp = 'assets/images/auth/bg-signup.webp';
+
+  /// Latar Lupa Password (maskot dengan ikon refresh).
+  static const String bgForgot = 'assets/images/auth/bg-forgot.webp';
+
+  /// Gambar penuh layar untuk splash screen.
+  static const String splash = 'assets/images/splash/splash.webp';
+
+  /// Tekstur batik untuk isi progress bar splash.
+  static const String progressFill = 'assets/images/splash/progress-fill.png';
+
   /// Logo utama ReBatik.
   static const String logo = 'assets/images/branding/logo-rebatik.png';
 
@@ -58,4 +77,13 @@ class AppAssets {
   /// Ilustrasi tombol submit pada akhir form Upcycling.
   static const String submitButton =
       'assets/images/upcycling/submit-button.svg';
+
+  /// Foto kain batik untuk latar hero Batik Story.
+  static const String storyHeroBg = 'assets/images/story/bg-batik.webp';
+
+  /// Ornamen flora emas transparan (sudut kiri bawah) untuk dekorasi Batik Story.
+  static const String storyOrnament = 'assets/images/story/ornament-corner.png';
+
+  /// Ilustrasi candi dan awan untuk header detail Batik Story.
+  static const String storyTemple = 'assets/images/story/temple.png';
 }

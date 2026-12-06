@@ -25,7 +25,7 @@ class RewardsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: rebatikAppBar('Points & Rewards'),
-      drawer: const LeftDrawer(),
+      drawer: const LeftDrawer(active: DrawerDestination.rewards),
       body: DecoratedBox(
         decoration: const BoxDecoration(gradient: AppGradients.hero),
         child: SizedBox.expand(

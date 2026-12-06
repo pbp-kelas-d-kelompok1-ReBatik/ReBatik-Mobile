@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/left_drawer.dart' show DrawerCounters;
+import '../auth/services/auth_service.dart';
+import '../batik_custom/services/batik_custom_service.dart';
 import '../batik_custom/models/custom_models.dart';
 import '../orders/order_stage.dart';
 
-/// Jenis notifikasi; menentukan tab dan ikonnya.
+/// Jenis notifikasi (nentuin tab & ikon).
 enum NotificationKind { order, points, promo, info }
 
 class AppNotification {
@@ -19,7 +23,7 @@ class AppNotification {
     this.orderId,
   });
 
-  /// Kunci unik supaya notifikasi yang sama tidak tercatat dua kali.
+  /// Kunci unik biar gak dobel.
   final String key;
   final NotificationKind kind;
   final IconData icon;
@@ -41,9 +45,7 @@ class AppNotification {
   );
 }
 
-/// Penyimpanan notifikasi di memori. Angka pada lonceng ([DrawerCounters.
-/// notifications]) selalu mengikuti jumlah notifikasi yang belum dibaca.
-/// Saat endpoint notifikasi tersedia, ganti isi store ini dengan data server.
+/// Penyimpanan notifikasi di memori, angka lonceng = jumlah belum dibaca.
 class NotificationStore {
   NotificationStore._();
 
@@ -64,6 +66,10 @@ class NotificationStore {
     _publish([...items.value, notification]);
   }
 
+  // kunci per status server, jadi tiap perubahan status = notifikasi baru
+  static String _keyFor(BatikOrder order) =>
+      'order-${order.id}-${order.status.toLowerCase()}';
+
   static AppNotification _forOrder(
     BatikOrder order, {
     required DateTime at,
@@ -71,11 +77,23 @@ class NotificationStore {
   }) {
     final stage = order.stage;
     final (icon, title, message) = switch (stage) {
-      OrderStage.processing => (
-        Icons.inventory_2_outlined,
-        'Pesanan Diproses',
-        'Pesanan ${order.code} sedang diproses dan akan segera dikirim.',
-      ),
+      OrderStage.processing => switch (order.status.toLowerCase()) {
+        'pending' => (
+          Icons.hourglass_empty_rounded,
+          'Pesanan Menunggu Konfirmasi',
+          'Pesanan ${order.code} menunggu konfirmasi dari admin.',
+        ),
+        'confirmed' => (
+          Icons.thumb_up_alt_outlined,
+          'Pesanan Dikonfirmasi',
+          'Pesanan ${order.code} sudah dikonfirmasi dan segera diproses.',
+        ),
+        _ => (
+          Icons.inventory_2_outlined,
+          'Pesanan Diproses',
+          'Pesanan ${order.code} sedang diproses.',
+        ),
+      },
       OrderStage.shipped => (
         Icons.local_shipping_outlined,
         'Pesanan Dalam Pengiriman',
@@ -93,7 +111,7 @@ class NotificationStore {
       ),
     };
     return AppNotification(
-      key: 'order-${order.id}-${stage.name}',
+      key: _keyFor(order),
       kind: NotificationKind.order,
       icon: icon,
       title: title,
@@ -104,13 +122,11 @@ class NotificationStore {
     );
   }
 
-  /// Mencatat notifikasi untuk tahap pesanan saat ini. [fresh] = true berarti
-  /// kejadian baru (pesanan baru dibuat atau dibatalkan) sehingga belum dibaca.
+  /// Catat notifikasi sesuai tahap pesanan, fresh = kejadian baru.
   static void recordOrder(BatikOrder order, {bool fresh = false}) {
     final n = _forOrder(order, at: DateTime.now(), read: !fresh);
     if (_has(n.key)) return;
-    // Satu pesanan = satu notifikasi: tahap lama diganti tahap terbaru,
-    // supaya pesanan yang sudah dibatalkan tidak lagi tertulis "Diproses".
+    // Satu pesanan satu notifikasi, tahap lama diganti.
     _publish([
       for (final x in items.value)
         if (x.orderId != order.id) x,
@@ -118,13 +134,12 @@ class NotificationStore {
     ]);
   }
 
-  /// Menyelaraskan notifikasi dengan daftar pesanan dari server: perubahan
-  /// tahap dianggap baru, pesanan lama (lebih dari sehari) langsung dibaca.
+  /// Samakan notifikasi dengan daftar pesanan dari server.
   static void syncOrders(List<BatikOrder> orders) {
     final list = [...items.value];
     var changed = false;
     for (final order in orders) {
-      final key = 'order-${order.id}-${order.stage.name}';
+      final key = _keyFor(order);
       if (list.any((n) => n.key == key)) continue;
       final hadBefore = list.any((n) => n.orderId == order.id);
       list.removeWhere((n) => n.orderId == order.id);
@@ -154,10 +169,33 @@ class NotificationStore {
     _publish([for (final n in items.value) n.copyWith(read: true)]);
   }
 
-  /// Dipanggil saat keluar akun.
+  static Timer? _watch;
+  static bool _watching = false;
+
+  /// Cek status pesanan tiap 30 detik, biar perubahan dari admin jadi
+  /// notifikasi walau user lagi di halaman lain. Aman dipanggil berkali-kali.
+  static void startOrderWatch() {
+    if (_watch != null) return;
+    _watch = Timer.periodic(const Duration(seconds: 30), (_) => _poll());
+    _poll();
+  }
+
+  static Future<void> _poll() async {
+    if (_watching || !AuthSession.isLoggedIn) return;
+    _watching = true;
+    try {
+      syncOrders(await BatikCustomService().fetchOrders());
+    } catch (_) {
+      // gagal sinkron, coba lagi 30 detik berikutnya
+    } finally {
+      _watching = false;
+    }
+  }
+
+  /// Dipanggil saat logout.
   static void clear() => _publish(const []);
 
-  /// "5 menit yang lalu", "Kemarin, 16.42", atau "12 Des, 11.20".
+  /// Format waktu, mis. "5 menit yang lalu".
   static String timeLabel(DateTime t, {DateTime? now}) {
     now ??= DateTime.now();
     String two(int n) => n.toString().padLeft(2, '0');

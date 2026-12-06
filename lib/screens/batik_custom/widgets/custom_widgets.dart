@@ -10,7 +10,7 @@ void showCustomSnack(BuildContext context, String message) {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
-/// Kepala halaman bergaya web: eyebrow kecil, judul Garamond, subjudul.
+/// Kepala halaman: eyebrow, judul, subjudul.
 class CustomHeader extends StatelessWidget {
   const CustomHeader({
     required this.eyebrow,
@@ -64,7 +64,7 @@ class CustomHeader extends StatelessWidget {
   }
 }
 
-/// Kartu pilihan (radio visual) dengan tanda centang saat dipilih.
+/// Kartu pilihan dengan centang.
 class OptionCard extends StatelessWidget {
   const OptionCard({
     required this.selected,
@@ -123,7 +123,7 @@ class OptionCard extends StatelessWidget {
   }
 }
 
-/// Gambar jaringan dengan placeholder bila URL kosong atau gagal dimuat.
+/// Gambar jaringan, ada placeholder kalau gagal.
 class NetImage extends StatelessWidget {
   const NetImage({
     required this.url,
@@ -171,7 +171,7 @@ class NetImage extends StatelessWidget {
   }
 }
 
-/// Deretan lingkaran warna dari kode hex palet.
+/// Lingkaran warna dari hex palet.
 class SwatchStrip extends StatelessWidget {
   const SwatchStrip({required this.colors, this.size = 22, super.key});
 
@@ -199,7 +199,7 @@ class SwatchStrip extends StatelessWidget {
   }
 }
 
-/// Label kecil berbentuk pil (status pesanan, preferensi, dsb).
+/// Label pil kecil (status, preferensi).
 class Pill extends StatelessWidget {
   const Pill(this.text, {super.key});
 
@@ -225,7 +225,7 @@ class Pill extends StatelessWidget {
   }
 }
 
-/// Kartu putih bergaya `order-card` di web.
+/// Kartu putih gaya order-card.
 class SectionCard extends StatelessWidget {
   const SectionCard({required this.child, this.title, super.key});
 
@@ -271,8 +271,7 @@ class SectionCard extends StatelessWidget {
   }
 }
 
-/// Satu baris "label: nilai" untuk ringkasan. Dengan [colon] label dan nilai
-/// dipisah titik dua rata (gaya kartu detail), [trailing] tampil sebelum nilai.
+/// Baris "label: nilai" buat ringkasan.
 class InfoRow extends StatelessWidget {
   const InfoRow(
     this.label,
@@ -332,7 +331,7 @@ class InfoRow extends StatelessWidget {
   }
 }
 
-/// Dekorasi input yang seragam untuk seluruh form Batik Custom.
+/// Dekorasi input buat semua form.
 InputDecoration customInputDecoration(String label, {String? hint}) {
   OutlineInputBorder border(Color color, [double width = 1]) =>
       OutlineInputBorder(
@@ -353,11 +352,9 @@ InputDecoration customInputDecoration(String label, {String? hint}) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Komponen gaya baru (mengikuti desain: stepper, tile pilihan, tag emas).
-// ---------------------------------------------------------------------------
+// Komponen gaya baru (stepper, tile pilihan, tag emas).
 
-/// Garis emas dengan belah ketupat di tengah, pemisah di bawah stepper.
+/// Garis emas pemisah di bawah stepper.
 class OrnamentDivider extends StatelessWidget {
   const OrnamentDivider({super.key});
 
@@ -384,11 +381,11 @@ class OrnamentDivider extends StatelessWidget {
   }
 }
 
-/// Stepper 3 langkah: Kategori Fashion, Gaya (Vibe), Warna (Color).
+/// Stepper 3 langkah.
 class CustomStepper extends StatelessWidget {
   const CustomStepper({required this.current, super.key});
 
-  /// 1, 2, atau 3.
+  /// Langkah aktif (1-3).
   final int current;
 
   static const _labels = ['Kategori\nFashion', 'Gaya\n(Vibe)', 'Warna\n(Color)'];
@@ -463,7 +460,7 @@ class CustomStepper extends StatelessWidget {
   }
 }
 
-/// Kepala langkah wizard: stepper, pemisah emas, judul tengah, subjudul.
+/// Kepala langkah wizard.
 class WizardHeader extends StatelessWidget {
   const WizardHeader({
     required this.step,
@@ -508,7 +505,7 @@ class WizardHeader extends StatelessWidget {
   }
 }
 
-/// Tile pilihan dengan gambar di kiri penuh tinggi, teks, dan tombol panah.
+/// Tile pilihan: gambar kiri, teks, tombol panah.
 class ChoiceTile extends StatelessWidget {
   const ChoiceTile({
     required this.image,
@@ -643,7 +640,7 @@ class ChoiceTile extends StatelessWidget {
   }
 }
 
-/// Tag kecil berlatar emas, contoh "Unisex" pada kartu motif.
+/// Tag kecil emas, mis. "Unisex".
 class GoldTag extends StatelessWidget {
   const GoldTag(this.text, {super.key});
 
@@ -672,7 +669,7 @@ class GoldTag extends StatelessWidget {
   }
 }
 
-/// Susunan halaman wizard: isi bisa di-scroll, tombol aksi tetap di bawah.
+/// Halaman wizard: isi scroll, tombol di bawah.
 class WizardLayout extends StatelessWidget {
   const WizardLayout({required this.children, this.bottom, super.key});
 

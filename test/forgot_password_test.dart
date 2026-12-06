@@ -8,11 +8,10 @@ import 'package:rebatik_mobile/screens/auth/login_page.dart';
 import 'package:rebatik_mobile/screens/auth/reset_password_page.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 
-AuthService _service(int status) => AuthService(
-  client: MockClient((_) async => http.Response('{}', status)),
-);
+AuthService _service(int status) =>
+    AuthService(client: MockClient((_) async => http.Response('{}', status)));
 
-/// Layar tinggi supaya semua kolom halaman reset terlihat dan bisa diketuk.
+// Layar tinggi supaya semua kolom halaman reset terlihat dan bisa diketuk.
 void _tallScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;

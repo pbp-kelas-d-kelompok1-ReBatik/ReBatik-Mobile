@@ -12,8 +12,7 @@ import 'widgets/story_dialogs.dart';
 import 'widgets/story_ornaments.dart';
 import 'widgets/story_share_sheet.dart';
 
-/// Detail cerita satu motif, setara modal "Baca Cerita" di web: foto, daerah,
-/// nama, tag, kutipan filosofi, lalu tab Sejarah, Filosofi, dan Makna.
+/// Halaman detail cerita motif (Sejarah, Filosofi, Makna).
 class BatikStoryDetailPage extends StatefulWidget {
   const BatikStoryDetailPage({
     super.key,
@@ -22,12 +21,11 @@ class BatikStoryDetailPage extends StatefulWidget {
     this.onChanged,
   });
 
-  /// Data awal dari daftar, ditampilkan langsung sebelum data terbaru dimuat.
+  /// Data awal dari daftar.
   final StoryMotif motif;
   final BatikStoryService? service;
 
-  /// Dipanggil saat data motif berubah (favorit atau hasil muat ulang) agar
-  /// daftar di belakang ikut diperbarui.
+  /// Dipanggil saat data berubah biar daftar ikut update.
   final ValueChanged<StoryMotif>? onChanged;
 
   @override
@@ -46,7 +44,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
     _refresh();
   }
 
-  /// Memuat data terbaru secara diam-diam; bila gagal, data awal tetap tampil.
+  /// Muat data terbaru, kalau gagal pakai data awal.
   Future<void> _refresh() async {
     try {
       final fresh = await _service.fetchMotif(widget.motif.id);
@@ -54,7 +52,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
       setState(() => _motif = fresh);
       widget.onChanged?.call(fresh);
     } on BatikStoryException {
-      // Data dari daftar sudah cukup untuk ditampilkan.
+      // Data awal sudah cukup.
     }
   }
 
@@ -93,8 +91,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
         .split(RegExp(r'\s+'))
         .where((word) => word.isNotEmpty)
         .length;
-    // Ringkasan hanya tampil bila ada bagian yang dipotong, supaya teks yang
-    // sama tidak muncul dua kali berturut-turut.
+    // Ringkasan cuma tampil kalau teks dipotong.
     final intro = wordCount > 30 ? truncateWords(motif.description, 30) : '';
 
     return Scaffold(
@@ -189,7 +186,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
   }
 }
 
-/// Tepi bawah bergelombang pada foto header.
+/// Tepi bawah gelombang.
 class _WaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -220,7 +217,7 @@ class _TitleBlock extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // Siluet candi digambar lebih dulu agar teks tetap di atasnya.
+          // Candi digambar duluan biar teks di atasnya.
           const Positioned(
             right: -12,
             top: -4,
@@ -471,8 +468,7 @@ class _TabContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = _tabs[tab].$2;
-    // API hanya punya dua field: deskripsi untuk Sejarah, filosofi untuk
-    // Filosofi dan Makna (sama seperti di web).
+    // API cuma punya deskripsi & filosofi, sama kayak web.
     final body = tab == 0 ? motif.description : motif.philosophy;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 

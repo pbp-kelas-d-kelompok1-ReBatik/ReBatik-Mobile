@@ -5,12 +5,12 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_scaffold.dart';
 import 'models/custom_models.dart';
-import 'order_history_page.dart';
+import '../orders/my_orders_page.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/cancel_order.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Ringkasan pesanan: dipakai setelah pesanan dibuat dan dari riwayat pesanan.
+/// Ringkasan pesanan.
 class OrderConfirmationPage extends StatefulWidget {
   const OrderConfirmationPage({
     required this.order,
@@ -22,8 +22,7 @@ class OrderConfirmationPage extends StatefulWidget {
   final BatikOrder order;
   final BatikCustomService? service;
 
-  /// `true` bila dibuka dari riwayat (judul "Detail Pesanan", tanpa tombol
-  /// menuju riwayat karena pengguna sudah di sana).
+  /// True kalau dibuka dari riwayat.
   final bool fromHistory;
 
   @override
@@ -187,10 +186,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
           ],
           if (!fromHistory) ...[
             PrimaryActionButton(
-              label: 'Lihat Riwayat Pesanan',
+              label: 'Lihat di Pesanan Saya',
               expand: true,
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const OrderHistoryPage()),
+                MaterialPageRoute(builder: (_) => const MyOrdersPage()),
               ),
             ),
             const SizedBox(height: 8),

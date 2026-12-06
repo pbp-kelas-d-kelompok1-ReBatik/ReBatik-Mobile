@@ -1,6 +1,4 @@
-/// Satu motif dari endpoint `/api/v1/batik-story/motifs/`.
-///
-/// Nama field mengikuti `BatikMotifSerializer` di backend Django.
+/// Satu motif dari API batik-story.
 class StoryMotif {
   const StoryMotif({
     required this.id,
@@ -14,14 +12,14 @@ class StoryMotif {
     this.isFavorited = false,
   });
 
-  /// UUID publik motif (`id_story` di web).
+  /// UUID motif.
   final String id;
   final String name;
 
-  /// Kode daerah, contoh `YOGYAKARTA`.
+  /// Kode daerah, mis. YOGYAKARTA.
   final String origin;
 
-  /// Nama daerah untuk ditampilkan, contoh `Yogyakarta`.
+  /// Nama daerah buat ditampilkan.
   final String originDisplay;
   final String description;
   final String philosophy;
@@ -56,11 +54,11 @@ class StoryMotif {
         isFavorited: isFavorited ?? this.isFavorited,
       );
 
-  /// Label lokasi di kartu. Web memakai "Nusantara" bila daerah kosong.
+  /// Label lokasi, "Nusantara" kalau kosong.
   String get locationLabel => originDisplay.isEmpty ? 'Nusantara' : originDisplay;
 }
 
-/// Pilihan asal daerah dari `/api/v1/batik-story/origins/`.
+/// Pilihan asal daerah dari API.
 class StoryOrigin {
   const StoryOrigin(this.value, this.label);
 
@@ -70,7 +68,7 @@ class StoryOrigin {
   factory StoryOrigin.fromJson(Map<String, dynamic> json) =>
       StoryOrigin(json['value'].toString(), json['label'].toString());
 
-  /// Label untuk [value], atau null bila tidak ada di [origins].
+  /// Label dari [value], null kalau tidak ada.
   static String? labelOf(List<StoryOrigin> origins, String value) {
     for (final origin in origins) {
       if (origin.value == value) return origin.label;
@@ -79,7 +77,7 @@ class StoryOrigin {
   }
 }
 
-/// Isian form tambah/edit motif (hanya staff).
+/// Isian form tambah/edit motif.
 class StoryMotifDraft {
   const StoryMotifDraft({
     required this.name,

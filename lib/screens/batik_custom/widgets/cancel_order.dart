@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../notifications/notification_store.dart';
 import '../models/custom_models.dart';
 import '../services/batik_custom_service.dart';
 import 'custom_widgets.dart';
 
-/// Meminta konfirmasi lalu membatalkan [order]. Mengembalikan `true` bila
-/// server menerima pembatalan; kegagalan ditampilkan sebagai snackbar.
+/// Konfirmasi lalu batalkan pesanan, true kalau berhasil.
 Future<bool> confirmCancelOrder(
   BuildContext context,
   BatikCustomService service,
@@ -38,6 +38,7 @@ Future<bool> confirmCancelOrder(
 
   try {
     await service.cancelOrder(order.id);
+    NotificationStore.recordOrder(order.asCancelled(), fresh: true);
     if (context.mounted) {
       showCustomSnack(context, 'Pesanan ${order.code} dibatalkan.');
     }

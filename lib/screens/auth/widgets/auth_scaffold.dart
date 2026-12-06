@@ -5,7 +5,7 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_fonts.dart';
 import 'auth_style.dart';
 
-/// Kerangka halaman auth: latar batik, status bar terang, dan konten scroll.
+// Kerangka halaman auth: latar batik, status bar terang, dan konten scroll.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     required this.child,
@@ -19,7 +19,7 @@ class AuthScaffold extends StatelessWidget {
   final bool showBack;
   final bool scrollable;
 
-  /// Gambar latar halaman (default: latar auth lama).
+  // Gambar latar halaman (default: latar auth lama).
   final String background;
 
   @override
@@ -69,7 +69,7 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
-/// Logo + tulisan "ReBatik" dengan garis hias di bawahnya.
+// Logo + tulisan "ReBatik" dengan garis hias di bawahnya.
 class AuthLogo extends StatelessWidget {
   const AuthLogo({this.iconSize = 56, this.fontSize = 32, super.key});
 

@@ -9,12 +9,11 @@ import 'package:rebatik_mobile/screens/settings/widgets/delete_account_dialog.da
 import 'package:rebatik_mobile/screens/settings/widgets/settings_widgets.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
-/// Halaman "Atur Akun": ubah email, ubah kata sandi, 2FA, pengaturan
-/// notifikasi, dan hapus akun.
+/// Halaman Atur Akun (email, sandi, 2FA, notifikasi, hapus akun).
 class AccountSettingsPage extends StatefulWidget {
   const AccountSettingsPage({super.key, this.notificationCount = 8});
 
-  /// Angka pada lencana lonceng (mengikuti mockup).
+  /// Angka di lonceng.
   final int notificationCount;
 
   @override
@@ -85,7 +84,7 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
         ],
       ),
     );
-    // Tunggu animasi tutup dialog selesai sebelum controller dibuang.
+    // Tunggu animasi dialog selesai.
     Future<void>.delayed(
       const Duration(milliseconds: 400),
       controller.dispose,
@@ -101,7 +100,7 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
     if (_deleting) return;
     final confirmed = await showDeleteAccountDialog(context);
     if (!confirmed || !mounted) return;
-    // Beri waktu animasi tutup dialog selesai sebelum lanjut.
+    // Kasih waktu animasi tutup dialog.
     await Future<void>.delayed(const Duration(milliseconds: 400));
     if (!mounted) return;
 

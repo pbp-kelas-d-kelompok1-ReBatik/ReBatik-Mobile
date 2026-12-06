@@ -7,6 +7,7 @@ import 'package:rebatik_mobile/screens/auth/login_page.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/auth/register_page.dart';
 import 'package:rebatik_mobile/screens/menu.dart';
+import 'package:rebatik_mobile/screens/notifications/notification_store.dart';
 import 'package:rebatik_mobile/screens/splash/splash_page.dart';
 
 Future<void> main() async {
@@ -16,20 +17,33 @@ Future<void> main() async {
   // Sign In hanya tampil sekali di pembukaan pertama; setelah itu aplikasi
   // langsung ke beranda (sebagai tamu bila belum ada akun).
   if (!restored) await AuthSession.markLoginSeen();
-  // Splash hanya untuk pembukaan tanpa sesi; yang sudah masuk langsung ke
-  // beranda tanpa menunggu splash.
-  runApp(MyApp(startAtLogin: !restored, showSplash: !restored));
+  // Splash tampil di setiap pembukaan. Kalau sesi tersimpan, splash cuma
+  // 2 detik lalu langsung ke beranda.
+  NotificationStore.startOrderWatch();
+  runApp(
+    MyApp(
+      startAtLogin: !restored,
+      splashSeconds: restored ? 2 : 5,
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({this.startAtLogin = true, this.showSplash = true, super.key});
+  const MyApp({
+    this.startAtLogin = true,
+    this.showSplash = true,
+    this.splashSeconds = 5,
+    super.key,
+  });
 
   /// `true`: aplikasi dibuka di halaman Sign In. `false`: langsung ke beranda.
   final bool startAtLogin;
 
-  /// `true`: tampilkan splash screen 2 detik sebelum halaman awal. Dilewati
-  /// saat sesi tersimpan berhasil dipulihkan.
+  /// `true`: tampilkan splash screen sebelum halaman awal.
   final bool showSplash;
+
+  /// Lama splash (detik).
+  final int splashSeconds;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +63,7 @@ class MyApp extends StatelessWidget {
       // Pengguna disambut halaman Sign In terlebih dahulu.
       home: showSplash
           ? SplashPage(
+              duration: Duration(seconds: splashSeconds),
               next: startAtLogin ? const LoginPage() : const ReBatikPage(),
             )
           : (startAtLogin ? const LoginPage() : const ReBatikPage()),

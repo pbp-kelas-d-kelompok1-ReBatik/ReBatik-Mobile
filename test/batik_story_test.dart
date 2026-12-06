@@ -47,7 +47,7 @@ http.Response _json(Object body, [int status = 200]) => http.Response(
   headers: {'content-type': 'application/json; charset=utf-8'},
 );
 
-/// Server palsu: daftar motif (dengan filter q), origins, dan favorit.
+// Server palsu: daftar motif (dengan filter q), origins, dan favorit.
 MockClient _fakeServer(List<http.Request> log) {
   return MockClient((request) async {
     log.add(request);
@@ -78,7 +78,10 @@ void _tallScreen(WidgetTester tester) {
 }
 
 void _loginAs({bool staff = false}) {
-  AuthSession.current = AuthUser(username: staff ? 'staff' : 'budi', isStaff: staff);
+  AuthSession.current = AuthUser(
+    username: staff ? 'staff' : 'budi',
+    isStaff: staff,
+  );
   AuthSession.sessionId = 'sess456';
   AuthSession.csrfToken = 'tok123';
 }
@@ -115,15 +118,21 @@ void main() {
       expect(StoryOrigin.labelOf(origins, 'ATLANTIS'), isNull);
     });
 
-    test('firstSentence mengambil kalimat pertama dan memotong yang panjang', () {
-      expect(firstSentence('Simbol kesucian. Juga keseimbangan.'), 'Simbol kesucian.');
-      expect(firstSentence('  tanpa titik  '), 'tanpa titik');
-      expect(firstSentence(''), '');
-      final long = '${'kata ' * 40}selesai.';
-      final cut = firstSentence(long, maxChars: 20);
-      expect(cut.endsWith('…'), isTrue);
-      expect(cut.length, lessThanOrEqualTo(21));
-    });
+    test(
+      'firstSentence mengambil kalimat pertama dan memotong yang panjang',
+      () {
+        expect(
+          firstSentence('Simbol kesucian. Juga keseimbangan.'),
+          'Simbol kesucian.',
+        );
+        expect(firstSentence('  tanpa titik  '), 'tanpa titik');
+        expect(firstSentence(''), '');
+        final long = '${'kata ' * 40}selesai.';
+        final cut = firstSentence(long, maxChars: 20);
+        expect(cut.endsWith('…'), isTrue);
+        expect(cut.length, lessThanOrEqualTo(21));
+      },
+    );
 
     test('truncateWords memotong seperti truncatewords Django', () {
       expect(truncateWords('satu dua tiga', 5), 'satu dua tiga');
@@ -173,7 +182,10 @@ void main() {
       expect(motif.favoriteCount, 4);
       final sent = log.single;
       expect(sent.method, 'POST');
-      expect(sent.url.path, '/api/v1/batik-story/motifs/${_parang['id']}/favorite/');
+      expect(
+        sent.url.path,
+        '/api/v1/batik-story/motifs/${_parang['id']}/favorite/',
+      );
       expect(sent.headers['X-CSRFToken'], 'tok123');
       expect(sent.headers['Origin'], startsWith('https://'));
       expect(sent.headers['Referer'], endsWith('/'));
@@ -225,7 +237,9 @@ void main() {
     test('403 menjadi pesan yang bisa ditampilkan', () async {
       final service = BatikStoryService(
         client: MockClient(
-          (_) async => _json({'detail': 'Hanya staff yang dapat mengelola cerita batik.'}, 403),
+          (_) async => _json({
+            'detail': 'Hanya staff yang dapat mengelola cerita batik.',
+          }, 403),
         ),
       );
 
@@ -250,7 +264,12 @@ void main() {
 
       try {
         await service.createMotif(
-          const StoryMotifDraft(name: ' ', origin: 'SOLO', description: 'a', philosophy: 'b'),
+          const StoryMotifDraft(
+            name: ' ',
+            origin: 'SOLO',
+            description: 'a',
+            philosophy: 'b',
+          ),
         );
         fail('seharusnya melempar BatikStoryException');
       } on BatikStoryException catch (e) {
@@ -307,7 +326,9 @@ void main() {
       expect(find.text('Tambahkan Motif Batik'), findsNothing);
     });
 
-    testWidgets('pencarian memanggil API dengan q setelah debounce', (tester) async {
+    testWidgets('pencarian memanggil API dengan q setelah debounce', (
+      tester,
+    ) async {
       final log = await pumpPage(tester);
 
       await tester.enterText(find.byType(TextField), 'mega');
@@ -320,7 +341,9 @@ void main() {
       expect(find.textContaining('kata kunci “mega”'), findsOneWidget);
     });
 
-    testWidgets('pencarian tanpa hasil menampilkan empty state', (tester) async {
+    testWidgets('pencarian tanpa hasil menampilkan empty state', (
+      tester,
+    ) async {
       await pumpPage(tester);
 
       await tester.enterText(find.byType(TextField), 'zzz');
@@ -337,7 +360,10 @@ void main() {
       await tester.tap(find.byIcon(Icons.favorite_border).first);
       await tester.pump();
 
-      expect(find.text('Masuk dulu untuk menyukai motif batik.'), findsOneWidget);
+      expect(
+        find.text('Masuk dulu untuk menyukai motif batik.'),
+        findsOneWidget,
+      );
       expect(log.where((r) => r.method == 'POST'), isEmpty);
     });
 
@@ -353,7 +379,9 @@ void main() {
       expect(find.text('4'), findsOneWidget);
     });
 
-    testWidgets('staff melihat Edit, Hapus, dan kartu tambah motif', (tester) async {
+    testWidgets('staff melihat Edit, Hapus, dan kartu tambah motif', (
+      tester,
+    ) async {
       _loginAs(staff: true);
       await pumpPage(tester);
 
@@ -437,7 +465,10 @@ void main() {
                   onPressed: () async {
                     result = await Navigator.of(context).push<bool>(
                       MaterialPageRoute<bool>(
-                        builder: (_) => BatikStoryFormPage(origins: origins, service: service),
+                        builder: (_) => BatikStoryFormPage(
+                          origins: origins,
+                          service: service,
+                        ),
                       ),
                     );
                   },

@@ -1,7 +1,4 @@
-/// Penyimpanan sementara (in-memory) pengaturan notifikasi.
-///
-/// Nilai awal mengikuti mockup. Saat endpoint backend tersedia, ganti isi
-/// [save] dengan request ke server tanpa mengubah halamannya.
+/// Simpan pengaturan notifikasi sementara (di memori).
 class NotificationPrefs {
   const NotificationPrefs({
     this.enabled = true,

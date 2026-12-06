@@ -11,7 +11,7 @@ import 'widgets/custom_widgets.dart';
 import 'widgets/design_share_card.dart';
 import 'widgets/pattern_preview.dart';
 
-/// Detail desain tersimpan: pratinjau pola, pengaturan, edit, dan hapus.
+/// Detail desain tersimpan (pratinjau, edit, hapus).
 class SavedDesignDetailPage extends StatefulWidget {
   const SavedDesignDetailPage({required this.design, this.service, super.key});
 

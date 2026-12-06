@@ -9,7 +9,7 @@ import 'models/custom_models.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Langkah 2 dari 3: "What's Your Vibe?" memilih gaya sesuai kategori fashion.
+/// Langkah 2: pilih gaya.
 class StyleQuizPage extends StatefulWidget {
   const StyleQuizPage({required this.flow, this.service, super.key});
 
@@ -35,7 +35,7 @@ class _StyleQuizPageState extends State<StyleQuizPage> {
   Future<List<StyleOption>> _load() async {
     final styles = await _service.fetchStyles(gender: widget.flow.preference);
     if (widget.flow.preference != 'unisex') return styles;
-    // Seperti web: gaya unisex dengan nama sama hanya ditampilkan sekali.
+    // Gaya unisex kembar ditampilkan sekali.
     final seen = <String>{};
     return [
       for (final style in styles)

@@ -11,7 +11,7 @@ import 'widgets/google_sign_in_flow.dart';
 class RegisterPage extends StatefulWidget {
   const RegisterPage({this.auth, super.key});
 
-  /// Layanan auth (bisa diganti saat pengujian).
+  // Layanan auth (bisa diganti saat pengujian).
   final AuthService? auth;
 
   @override
@@ -69,8 +69,8 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
-  /// Maskot di gambar latar mulai sekitar 66 persen tinggi layar; konten harus
-  /// selesai sebelum itu.
+  // Maskot di gambar latar mulai sekitar 66 persen tinggi layar; konten harus
+  // selesai sebelum itu.
   static const double _contentMaxFraction = 0.645;
 
   @override
@@ -84,117 +84,119 @@ class _RegisterPageState extends State<RegisterPage> {
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     final form = Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 8),
-            const Center(child: AuthLogo(iconSize: 44, fontSize: 26)),
-            const SizedBox(height: 8),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: textPad),
-              child: Text(
-                'Sign Up',
-                style: AuthStyle.title.copyWith(fontSize: 36),
-              ),
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 8),
+          const Center(child: AuthLogo(iconSize: 44, fontSize: 26)),
+          const SizedBox(height: 8),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: textPad),
+            child: Text(
+              'Sign Up',
+              style: AuthStyle.title.copyWith(fontSize: 36),
             ),
-            const SizedBox(height: 4),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: textPad),
-              child: const Text(
-                'Ayo bergabung dengan ReBatik\ndan mulai kreasimu!',
-                style: AuthStyle.subtitle,
-              ),
+          ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: textPad),
+            child: const Text(
+              'Ayo bergabung dengan ReBatik\ndan mulai kreasimu!',
+              style: AuthStyle.subtitle,
             ),
-            const SizedBox(height: 10),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: sidePad),
-              child: Column(
-                children: [
-                  AuthTextField(
-                    controller: _username,
-                    hint: 'Username',
-                    icon: Icons.person,
-                    keyboardType: TextInputType.text,
-                    autofillHints: const [AutofillHints.newUsername],
-                    validator: AuthValidators.username,
-                    enabled: !_loading,
-                    dense: true,
-                  ),
-                  const SizedBox(height: 8),
-                  AuthTextField(
-                    controller: _email,
-                    hint: 'Email',
-                    icon: Icons.mail,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    validator: AuthValidators.email,
-                    enabled: !_loading,
-                    dense: true,
-                  ),
-                  const SizedBox(height: 8),
-                  AuthTextField(
-                    controller: _password,
-                    hint: 'Password',
-                    icon: Icons.lock,
-                    obscure: true,
-                    autofillHints: const [AutofillHints.newPassword],
-                    validator: AuthValidators.password,
-                    enabled: !_loading,
-                    dense: true,
-                  ),
-                  const SizedBox(height: 8),
-                  AuthTextField(
-                    controller: _confirm,
-                    hint: 'Konfirmasi Password',
-                    icon: Icons.lock,
-                    obscure: true,
-                    textInputAction: TextInputAction.done,
-                    validator: (v) {
-                      if ((v ?? '').isEmpty) return 'Konfirmasi password wajib diisi';
-                      if (v != _password.text) return 'Password tidak sama';
-                      return null;
-                    },
-                    onSubmitted: (_) => _submit(),
-                    enabled: !_loading,
-                    dense: true,
-                  ),
-                  const SizedBox(height: 12),
-                  AuthButton(
-                    label: 'Sign Up',
-                    gradient: AuthStyle.orangeButton,
-                    loading: _loading,
-                    onPressed: _submit,
-                  ),
-                  const SizedBox(height: 10),
-                  const AuthDivider('atau daftar dengan'),
-                  const SizedBox(height: 10),
-                  GoogleButton(
-                    onPressed: _loading ? null : _google,
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 14,
-                    children: [
-                      Text(
-                        'Sudah punya akun?',
-                        style: AuthStyle.body.copyWith(fontSize: 15.5),
-                      ),
-                      GestureDetector(
-                        onTap: _loading ? null : () => Navigator.maybePop(context),
-                        child: const Text('Sign In', style: AuthStyle.link),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+          ),
+          const SizedBox(height: 10),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: sidePad),
+            child: Column(
+              children: [
+                AuthTextField(
+                  controller: _username,
+                  hint: 'Username',
+                  icon: Icons.person,
+                  keyboardType: TextInputType.text,
+                  autofillHints: const [AutofillHints.newUsername],
+                  validator: AuthValidators.username,
+                  enabled: !_loading,
+                  dense: true,
+                ),
+                const SizedBox(height: 8),
+                AuthTextField(
+                  controller: _email,
+                  hint: 'Email',
+                  icon: Icons.mail,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  validator: AuthValidators.email,
+                  enabled: !_loading,
+                  dense: true,
+                ),
+                const SizedBox(height: 8),
+                AuthTextField(
+                  controller: _password,
+                  hint: 'Password',
+                  icon: Icons.lock,
+                  obscure: true,
+                  autofillHints: const [AutofillHints.newPassword],
+                  validator: AuthValidators.password,
+                  enabled: !_loading,
+                  dense: true,
+                ),
+                const SizedBox(height: 8),
+                AuthTextField(
+                  controller: _confirm,
+                  hint: 'Konfirmasi Password',
+                  icon: Icons.lock,
+                  obscure: true,
+                  textInputAction: TextInputAction.done,
+                  validator: (v) {
+                    if ((v ?? '').isEmpty) {
+                      return 'Konfirmasi password wajib diisi';
+                    }
+                    if (v != _password.text) return 'Password tidak sama';
+                    return null;
+                  },
+                  onSubmitted: (_) => _submit(),
+                  enabled: !_loading,
+                  dense: true,
+                ),
+                const SizedBox(height: 12),
+                AuthButton(
+                  label: 'Sign Up',
+                  gradient: AuthStyle.orangeButton,
+                  loading: _loading,
+                  onPressed: _submit,
+                ),
+                const SizedBox(height: 10),
+                const AuthDivider('atau daftar dengan'),
+                const SizedBox(height: 10),
+                GoogleButton(onPressed: _loading ? null : _google),
+                const SizedBox(height: 10),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 14,
+                  children: [
+                    Text(
+                      'Sudah punya akun?',
+                      style: AuthStyle.body.copyWith(fontSize: 15.5),
+                    ),
+                    GestureDetector(
+                      onTap: _loading
+                          ? null
+                          : () => Navigator.maybePop(context),
+                      child: const Text('Sign In', style: AuthStyle.link),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
 
     // Keyboard terbuka: maskot tertutup keyboard, biarkan konten scroll biasa.
     if (keyboardOpen) {

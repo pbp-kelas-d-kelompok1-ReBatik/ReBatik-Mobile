@@ -9,13 +9,7 @@ import 'services/batik_story_service.dart';
 import 'widgets/story_card.dart';
 import 'widgets/story_dialogs.dart';
 
-/// Form tambah (bila [motif] null) atau edit motif batik. Hanya untuk staff,
-/// sama seperti halaman `add_story` dan `story_edit` di web.
-///
-/// Foto motif belum bisa diunggah dari aplikasi karena serializer API belum
-/// menerima field `gambar`; foto tetap dikelola dari website.
-///
-/// Menutup halaman dengan `true` setelah berhasil menyimpan.
+/// Form tambah/edit motif, khusus staff. Foto masih dikelola dari website.
 class BatikStoryFormPage extends StatefulWidget {
   const BatikStoryFormPage({
     super.key,
@@ -145,7 +139,7 @@ class _BatikStoryFormPageState extends State<BatikStoryFormPage> {
         _saving = false;
         _allowPop = true;
       });
-      // Pop setelah PopScope dibangun ulang dengan canPop = true.
+      // Pop setelah canPop = true.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) Navigator.of(context).pop(true);
       });

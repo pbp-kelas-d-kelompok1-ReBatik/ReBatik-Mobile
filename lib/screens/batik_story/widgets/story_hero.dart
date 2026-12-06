@@ -5,8 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import 'story_ornaments.dart';
 
-/// Hero halaman Batik Story: foto kain batik di kanan, teks di kiri, dan
-/// tombol "Jelajahi Cerita Batik".
+/// Hero halaman: foto kain, teks, tombol jelajah.
 class StoryHero extends StatelessWidget {
   const StoryHero({super.key, required this.onExplore});
 
@@ -30,7 +29,7 @@ class StoryHero extends StatelessWidget {
         borderRadius: BorderRadius.circular(26),
         child: Stack(
           children: [
-            // Foto kain: bagian kanan gambar yang berisi lipatan kain.
+            // Foto kain di kanan.
             Positioned.fill(
               child: Image.asset(
                 AppAssets.storyHeroBg,
@@ -40,7 +39,7 @@ class StoryHero extends StatelessWidget {
                     const ColoredBox(color: AppColors.storyMahoganyDark),
               ),
             ),
-            // Gelap di kiri agar teks terbaca, memudar ke kanan.
+            // Gelap di kiri biar teks kebaca.
             const Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(

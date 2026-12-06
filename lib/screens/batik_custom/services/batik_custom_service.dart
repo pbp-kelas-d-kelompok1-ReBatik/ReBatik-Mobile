@@ -7,7 +7,7 @@ import '../../../core/api_config.dart';
 import '../../auth/services/auth_service.dart';
 import '../models/custom_models.dart';
 
-/// Error yang pesannya aman ditampilkan langsung ke pengguna.
+/// Error yang aman ditampilkan ke user.
 class BatikCustomException implements Exception {
   const BatikCustomException(
     this.message, {
@@ -18,20 +18,14 @@ class BatikCustomException implements Exception {
   final String message;
   final int? statusCode;
 
-  /// Pesan error per field dari validasi server (status 400), contoh
-  /// `{'phone': 'Nomor telepon tidak valid.'}`.
+  /// Pesan error per field dari server.
   final Map<String, String> fieldErrors;
 
   @override
   String toString() => message;
 }
 
-/// Klien REST untuk fitur Batik Custom (`/api/v1/batik-custom/`).
-///
-/// Katalog (gaya, palet, motif, model produk) bersifat publik. Desain
-/// tersimpan dan pesanan butuh login: autentikasinya memakai session Django
-/// yang sama dengan web, jadi request tulis membawa cookie sesi, header
-/// `X-CSRFToken`, serta `Origin`/`Referer`.
+/// Klien REST buat Batik Custom. Desain & pesanan butuh login (cookie sesi + CSRF).
 class BatikCustomService {
   BatikCustomService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -119,7 +113,7 @@ class BatikCustomService {
     return _object(data, BatikOrder.fromJson);
   }
 
-  /// Membatalkan pesanan milik pengguna (`POST /orders/<id>/cancel/`).
+  /// Batalkan pesanan (`POST /orders/<id>/cancel/`).
   Future<void> cancelOrder(int id) async {
     await _send('POST', '$_base/orders/$id/cancel/');
   }
@@ -202,7 +196,7 @@ class BatikCustomService {
     }
   }
 
-  /// Error validasi DRF berbentuk `{"phone": ["pesan"]}`.
+  /// Error validasi DRF.
   Map<String, String> _fieldErrors(dynamic json) {
     if (json is! Map<String, dynamic>) return const {};
     return {

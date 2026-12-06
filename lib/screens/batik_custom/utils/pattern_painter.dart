@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../models/custom_models.dart';
 
-/// Muat gambar jadi ui.Image buat kanvas.
+// Muat gambar jadi ui.Image buat kanvas.
 Future<ui.Image> loadUiImage(String url) {
   final completer = Completer<ui.Image>();
   // Diperkecil (maks 1024 px) biar cepat & hemat memori.
@@ -29,7 +29,7 @@ Future<ui.Image> loadUiImage(String url) {
   return completer.future;
 }
 
-/// Warnai piksel gelap motif dengan [hex], piksel transparan/putih dibiarkan.
+// Warnai piksel gelap motif dengan [hex], piksel transparan/putih dibiarkan.
 Future<ui.Image> tintMotif(ui.Image source, String hex) async {
   final color = parseHexColor(hex);
   final red = (color.r * 255).round();
@@ -68,11 +68,11 @@ Future<ui.Image> tintMotif(ui.Image source, String hex) async {
   return completer.future;
 }
 
-/// Ukuran kanvas, sama kayak di web.
+// Ukuran kanvas, sama kayak di web.
 const double kPatternWidth = 1200;
 const double kPatternHeight = 780;
 
-/// Gambar pola (single, grid, brick, half drop, mirror).
+// Gambar pola (single, grid, brick, half drop, mirror).
 class PatternPainter extends CustomPainter {
   PatternPainter({required this.image, required this.settings});
 

@@ -11,7 +11,7 @@ import 'services/batik_custom_service.dart';
 import 'widgets/custom_decor.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Galeri desain user + cari & filter.
+// Galeri desain user + cari & filter.
 class SavedDesignListPage extends StatefulWidget {
   const SavedDesignListPage({this.service, super.key});
 
@@ -60,10 +60,8 @@ class _SavedDesignListPageState extends State<SavedDesignListPage> {
   Future<void> _open(SavedDesign design) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => SavedDesignDetailPage(
-          design: design,
-          service: widget.service,
-        ),
+        builder: (_) =>
+            SavedDesignDetailPage(design: design, service: widget.service),
       ),
     );
     if (mounted) _reload();
@@ -77,151 +75,153 @@ class _SavedDesignListPageState extends State<SavedDesignListPage> {
       backgroundColor: AppColors.homeCreamLight,
       body: OrnamentBackdrop(
         child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Column(
-              children: [
-                _PillBox(
-                  child: TextField(
-                    controller: _search,
-                    onChanged: (_) => setState(() {}),
-                    textInputAction: TextInputAction.search,
-                    style: const TextStyle(color: AppColors.brownDark),
-                    decoration: const InputDecoration(
-                      hintText: 'Cari desain...',
-                      hintStyle: TextStyle(color: AppColors.brownMuted),
-                      prefixIcon: Icon(
-                        Icons.search,
-                        color: AppColors.homeBrownDark,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Column(
+                children: [
+                  _PillBox(
+                    child: TextField(
+                      controller: _search,
+                      onChanged: (_) => setState(() {}),
+                      textInputAction: TextInputAction.search,
+                      style: const TextStyle(color: AppColors.brownDark),
+                      decoration: const InputDecoration(
+                        hintText: 'Cari desain...',
+                        hintStyle: TextStyle(color: AppColors.brownMuted),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: AppColors.homeBrownDark,
+                        ),
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(vertical: 14),
                       ),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 14),
                     ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                _PillBox(
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: _layout,
-                      isExpanded: true,
-                      borderRadius: BorderRadius.circular(16),
-                      dropdownColor: AppColors.creamLight,
-                      icon: const Icon(
-                        Icons.keyboard_arrow_down,
-                        color: AppColors.homeBrownDark,
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      selectedItemBuilder: (context) => [
-                        for (final label in [
-                          'Semua',
-                          ...kLayouts.values,
-                        ])
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.filter_alt_outlined,
-                                color: AppColors.homeBrownDark,
-                              ),
-                              const SizedBox(width: 12),
-                              Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Susunan',
-                                    style: TextStyle(
-                                      color: AppColors.brownMuted,
-                                      fontSize: 11,
+                  const SizedBox(height: 10),
+                  _PillBox(
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _layout,
+                        isExpanded: true,
+                        borderRadius: BorderRadius.circular(16),
+                        dropdownColor: AppColors.creamLight,
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down,
+                          color: AppColors.homeBrownDark,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        selectedItemBuilder: (context) => [
+                          for (final label in ['Semua', ...kLayouts.values])
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.filter_alt_outlined,
+                                  color: AppColors.homeBrownDark,
+                                ),
+                                const SizedBox(width: 12),
+                                Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Susunan',
+                                      style: TextStyle(
+                                        color: AppColors.brownMuted,
+                                        fontSize: 11,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    label,
-                                    style: const TextStyle(
-                                      color: AppColors.homeBrownDark,
-                                      fontWeight: FontWeight.bold,
+                                    Text(
+                                      label,
+                                      style: const TextStyle(
+                                        color: AppColors.homeBrownDark,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                                  ],
+                                ),
+                              ],
+                            ),
+                        ],
+                        items: [
+                          const DropdownMenuItem(
+                            value: '',
+                            child: Text('Semua'),
                           ),
-                      ],
-                      items: [
-                        const DropdownMenuItem(value: '', child: Text('Semua')),
-                        for (final e in kLayouts.entries)
-                          DropdownMenuItem(value: e.key, child: Text(e.value)),
-                      ],
-                      onChanged: (v) => setState(() => _layout = v ?? ''),
+                          for (final e in kLayouts.entries)
+                            DropdownMenuItem(
+                              value: e.key,
+                              child: Text(e.value),
+                            ),
+                        ],
+                        onChanged: (v) => setState(() => _layout = v ?? ''),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: FutureBuilder<List<SavedDesign>>(
-              future: _future,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.button),
-                  );
-                }
-                if (snapshot.hasError) {
-                  return ErrorRetry(
-                    message: snapshot.error.toString(),
-                    onRetry: _reload,
-                  );
-                }
-                final all = snapshot.data ?? const <SavedDesign>[];
-                final designs = _filter(all);
-                if (designs.isEmpty && all.isNotEmpty && _filtering) {
-                  return const _NoResults();
-                }
-                if (designs.isEmpty) {
-                  return const EmptyState(
-                    icon: Icons.collections_bookmark_outlined,
-                    message:
-                        'Belum ada desain tersimpan.\nBuka Custom Studio lalu pilih Save to Gallery.',
-                  );
-                }
-                return RefreshIndicator(
-                  onRefresh: () async {
-                    _reload();
-                    await _future;
-                  },
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(
-                      16,
-                      8,
-                      16,
-                      OrnamentBackdrop.bottomPadding,
-                    ),
-                    itemCount: designs.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final design = designs[index];
-                      return _DesignTile(
-                        design: design,
-                        onTap: () => _open(design),
-                      );
+            Expanded(
+              child: FutureBuilder<List<SavedDesign>>(
+                future: _future,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: AppColors.button),
+                    );
+                  }
+                  if (snapshot.hasError) {
+                    return ErrorRetry(
+                      message: snapshot.error.toString(),
+                      onRetry: _reload,
+                    );
+                  }
+                  final all = snapshot.data ?? const <SavedDesign>[];
+                  final designs = _filter(all);
+                  if (designs.isEmpty && all.isNotEmpty && _filtering) {
+                    return const _NoResults();
+                  }
+                  if (designs.isEmpty) {
+                    return const EmptyState(
+                      icon: Icons.collections_bookmark_outlined,
+                      message: 'Belum ada desain tersimpan.\nBuka Custom Studio lalu pilih Save to Gallery.',
+                    );
+                  }
+                  return RefreshIndicator(
+                    onRefresh: () async {
+                      _reload();
+                      await _future;
                     },
-                  ),
-                );
-              },
+                    child: ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        16,
+                        8,
+                        16,
+                        OrnamentBackdrop.bottomPadding,
+                      ),
+                      itemCount: designs.length,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final design = designs[index];
+                        return _DesignTile(
+                          design: design,
+                          onTap: () => _open(design),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );
   }
 }
 
-/// Tampilan kalau hasil cari kosong.
+// Tampilan kalau hasil cari kosong.
 class _NoResults extends StatelessWidget {
   const _NoResults();
 

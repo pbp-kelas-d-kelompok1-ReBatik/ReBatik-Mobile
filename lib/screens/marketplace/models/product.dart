@@ -1,4 +1,4 @@
-/// Produk upcycling dari endpoint `/api/v1/marketplace/products/`.
+// Produk upcycling dari endpoint `/api/v1/marketplace/products/`.
 class Product {
   final int id;
   final String name;
@@ -31,20 +31,20 @@ class Product {
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
-        id: json['id'] as int,
-        name: json['name'] as String,
-        motif: json['motif'] as String? ?? '',
-        category: json['category'] as String? ?? '',
-        categoryDisplay: json['category_display'] as String? ?? '',
-        description: json['description'] as String? ?? '',
-        badgeStatus: json['badge_status'] as String?,
-        materialSource: json['material_source'] as String? ?? '',
-        artisanOrigin: json['artisan_origin'] as String? ?? '',
-        price: json['price'] as int,
-        stock: json['stock'] as int? ?? 0,
-        isInStock: json['is_in_stock'] as bool? ?? false,
-        imageUrl: _nonEmpty(json['image_url'] as String?),
-      );
+    id: json['id'] as int,
+    name: json['name'] as String,
+    motif: json['motif'] as String? ?? '',
+    category: json['category'] as String? ?? '',
+    categoryDisplay: json['category_display'] as String? ?? '',
+    description: json['description'] as String? ?? '',
+    badgeStatus: json['badge_status'] as String?,
+    materialSource: json['material_source'] as String? ?? '',
+    artisanOrigin: json['artisan_origin'] as String? ?? '',
+    price: json['price'] as int,
+    stock: json['stock'] as int? ?? 0,
+    isInStock: json['is_in_stock'] as bool? ?? false,
+    imageUrl: _nonEmpty(json['image_url'] as String?),
+  );
 
   static String? _nonEmpty(String? value) =>
       (value == null || value.trim().isEmpty) ? null : value.trim();

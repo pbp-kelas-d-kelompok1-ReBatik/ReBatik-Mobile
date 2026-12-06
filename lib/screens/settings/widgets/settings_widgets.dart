@@ -10,11 +10,8 @@ const Color _switchOff = Color(0xFFE2D3CA);
 const Color _tileBorder = Color(0xFFF0DCC4);
 const Color _tileIconBg = Color(0xFFFCE6C9);
 
-/// App bar mahoni + logo.
-AppBar settingsAppBar({
-  required Widget leading,
-  Widget? action,
-}) {
+// App bar mahoni + logo.
+AppBar settingsAppBar({required Widget leading, Widget? action}) {
   return AppBar(
     automaticallyImplyLeading: false,
     backgroundColor: AppColors.storyMahogany,
@@ -70,13 +67,13 @@ AppBar settingsAppBar({
   );
 }
 
-/// Lembar krem melengkung dengan ornamen.
+// Lembar krem melengkung dengan ornamen.
 class SettingsSheet extends StatelessWidget {
   const SettingsSheet({super.key, required this.child, this.bottom});
 
   final Widget child;
 
-  /// Widget di bawah (mis. tombol Simpan).
+  // Widget di bawah (mis. tombol Simpan).
   final Widget? bottom;
 
   @override
@@ -145,7 +142,7 @@ class SettingsSheet extends StatelessWidget {
   }
 }
 
-/// Judul halaman + pemisah + subjudul.
+// Judul halaman + pemisah + subjudul.
 class SettingsHeading extends StatelessWidget {
   const SettingsHeading({
     super.key,
@@ -205,7 +202,7 @@ class SettingsHeading extends StatelessWidget {
   }
 }
 
-/// Switch gaya mockup.
+// Switch gaya mockup.
 class SettingsSwitch extends StatelessWidget {
   const SettingsSwitch({
     super.key,
@@ -235,7 +232,7 @@ class SettingsSwitch extends StatelessWidget {
   }
 }
 
-/// Kartu menu: ikon, judul, keterangan, aksi.
+// Kartu menu: ikon, judul, keterangan, aksi.
 class SettingsTile extends StatelessWidget {
   const SettingsTile({
     super.key,
@@ -252,7 +249,7 @@ class SettingsTile extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  /// Kalau null dan ada [onTap], tampil panah.
+  // Kalau null dan ada [onTap], tampil panah.
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool danger;

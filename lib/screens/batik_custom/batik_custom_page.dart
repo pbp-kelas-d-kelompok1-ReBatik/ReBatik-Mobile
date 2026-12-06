@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
+import '../../core/widgets/login_guard.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
 import '../../widgets/left_drawer.dart';
@@ -10,7 +11,8 @@ import 'fashion_preference_page.dart';
 import '../orders/my_orders_page.dart';
 import 'saved_design_list_page.dart';
 
-/// Halaman awal Batik Custom.
+/// Halaman awal Batik Custom ("Discover Your Style in Every Story"), setara
+/// dengan home_custom.html di web.
 class BatikCustomPage extends StatefulWidget {
   const BatikCustomPage({super.key});
 
@@ -55,7 +57,17 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          _Hero(onStart: () => _push(const FashionPreferencePage())),
+          _Hero(
+            onStart: () {
+              if (!requireLogin(
+                context,
+                'Masuk dulu untuk mulai membuat batik custom.',
+              )) {
+                return;
+              }
+              _push(const FashionPreferencePage());
+            },
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             child: Column(
@@ -170,7 +182,7 @@ class _Hero extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              // Foto di kanan, memudar ke kiri.
+              // Foto di kanan, memudar ke warna latar di sisi kiri.
               Positioned(
                 right: 0,
                 top: 0,

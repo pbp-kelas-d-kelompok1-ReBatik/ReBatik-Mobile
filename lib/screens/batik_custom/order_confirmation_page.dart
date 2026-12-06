@@ -10,7 +10,7 @@ import 'services/batik_custom_service.dart';
 import 'widgets/cancel_order.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Ringkasan pesanan.
+// Ringkasan pesanan.
 class OrderConfirmationPage extends StatefulWidget {
   const OrderConfirmationPage({
     required this.order,
@@ -22,7 +22,7 @@ class OrderConfirmationPage extends StatefulWidget {
   final BatikOrder order;
   final BatikCustomService? service;
 
-  /// True kalau dibuka dari riwayat.
+  // True kalau dibuka dari riwayat.
   final bool fromHistory;
 
   @override
@@ -60,9 +60,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
           CustomHeader(
             eyebrow: fromHistory ? 'REBatik · PESANAN' : 'REBatik · RINGKASAN',
             title: fromHistory ? 'Detail Pesanan' : 'Pesananmu Tercatat!',
-            subtitle: fromHistory
-                ? null
-                : 'Pesanan tersimpan dan menunggu konfirmasi. Pembayaran belum diproses otomatis.',
+            subtitle: fromHistory ? null : 'Pesanan tersimpan dan menunggu konfirmasi. Pembayaran belum diproses otomatis.',
           ),
           const SizedBox(height: 16),
           SectionCard(
@@ -109,7 +107,9 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 InfoRow('Motif', order.motifName),
                 InfoRow(
                   'Palet',
-                  order.paletteName.isEmpty ? 'Palet pilihan' : order.paletteName,
+                  order.paletteName.isEmpty
+                      ? 'Palet pilihan'
+                      : order.paletteName,
                 ),
                 InfoRow('Produk', order.productTypeDisplay),
                 if (order.designOptionName.isNotEmpty)
@@ -188,9 +188,9 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
             PrimaryActionButton(
               label: 'Lihat di Pesanan Saya',
               expand: true,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const MyOrdersPage()),
-              ),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const MyOrdersPage())),
             ),
             const SizedBox(height: 8),
             TextButton(

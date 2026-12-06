@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Tampilan error dengan tombol "Coba lagi" untuk halaman yang memuat data API.
+// Tampilan error dengan tombol "Coba lagi" untuk halaman yang memuat data API.
 class ErrorRetry extends StatelessWidget {
   const ErrorRetry({super.key, required this.message, required this.onRetry});
 

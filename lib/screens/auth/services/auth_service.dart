@@ -119,10 +119,9 @@ class AuthSession {
       final prefs = await SharedPreferences.getInstance();
       final username = prefs.getString(_kUsername);
       if (username == null || username.isEmpty) {
-        // Tanpa akun: lewati Sign In bila pengguna pernah memilih tamu atau
-        // halaman Sign In sudah pernah ditampilkan sekali.
-        return (prefs.getBool(_kGuest) ?? false) ||
-            (prefs.getBool(_kSeenLogin) ?? false);
+        // Tidak ada sesi tersimpan (belum login atau sudah logout): aplikasi
+        // harus menampilkan splash lalu halaman Sign In.
+        return false;
       }
       current = AuthUser(
         id: prefs.getInt(_kUserId),

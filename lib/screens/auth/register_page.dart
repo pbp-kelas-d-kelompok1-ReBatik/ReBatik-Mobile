@@ -71,7 +71,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   // Maskot di gambar latar mulai sekitar 66 persen tinggi layar; konten harus
   // selesai sebelum itu.
-  static const double _contentMaxFraction = 0.645;
+  static const double _contentMaxFraction = 0.64;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +81,6 @@ class _RegisterPageState extends State<RegisterPage> {
     final topInset = MediaQuery.paddingOf(context).top;
     final sidePad = (width * 0.08).clamp(20.0, 40.0);
     final textPad = (width * 0.15).clamp(40.0, 80.0);
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     final form = Form(
       key: _formKey,
@@ -152,9 +151,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   obscure: true,
                   textInputAction: TextInputAction.done,
                   validator: (v) {
-                    if ((v ?? '').isEmpty)
+                    if ((v ?? '').isEmpty){
                       return 'Konfirmasi password wajib diisi';
-                    if (v != _password.text) return 'Password tidak sama';
+                    }if (v != _password.text) return 'Password tidak sama';
                     return null;
                   },
                   onSubmitted: (_) => _submit(),
@@ -197,20 +196,9 @@ class _RegisterPageState extends State<RegisterPage> {
       ),
     );
 
-    // Keyboard terbuka: maskot tertutup keyboard, biarkan konten scroll biasa.
-    if (keyboardOpen) {
-      return AuthScaffold(
-        background: AppAssets.bgSignUp,
-        showBack: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [form, const SizedBox(height: 16)],
-        ),
-      );
-    }
-
-    // Keyboard tertutup: konten dibatasi di atas maskot. Kalau tidak muat,
-    // otomatis diperkecil sedikit supaya tidak menabrak maskot.
+    // Ukuran form hanya bergantung pada tinggi layar penuh (tidak terpengaruh
+    // keyboard), jadi tidak ada efek zoom saat field difokuskan. Form diperkecil
+    // hanya jika memang tidak muat di atas maskot, dan tetap bisa di-scroll.
     final maxContentHeight = height * _contentMaxFraction - topInset;
     return AuthScaffold(
       background: AppAssets.bgSignUp,

@@ -82,7 +82,7 @@ class _LoginPageState extends State<LoginPage> {
 
   // Batas bawah area konten (fraksi tinggi layar). Maskot di gambar latar
   // mulai sekitar 64% tinggi layar, jadi konten harus selesai sebelum itu.
-  static const double _contentMaxFraction = 0.62;
+  static const double _contentMaxFraction = 0.60;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +92,6 @@ class _LoginPageState extends State<LoginPage> {
     final topInset = MediaQuery.paddingOf(context).top;
     final sidePad = (width * 0.08).clamp(20.0, 40.0);
     final textPad = (width * 0.15).clamp(40.0, 80.0);
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     final form = Form(
       key: _formKey,
@@ -239,19 +238,9 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
 
-    // Keyboard terbuka: maskot tertutup keyboard, biarkan konten scroll biasa.
-    if (keyboardOpen) {
-      return AuthScaffold(
-        background: AppAssets.bgSignIn,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [form, const SizedBox(height: 16)],
-        ),
-      );
-    }
-
-    // Keyboard tertutup: konten dibatasi di atas maskot. Kalau layar terlalu
-    // pendek, konten otomatis diperkecil sedikit supaya tidak menabrak maskot.
+    // Ukuran form hanya bergantung pada tinggi layar penuh (tidak terpengaruh
+    // keyboard), jadi tidak ada efek zoom saat field difokuskan. Form diperkecil
+    // hanya jika memang tidak muat di atas maskot, dan tetap bisa di-scroll.
     final maxContentHeight = height * _contentMaxFraction - topInset;
     return AuthScaffold(
       background: AppAssets.bgSignIn,

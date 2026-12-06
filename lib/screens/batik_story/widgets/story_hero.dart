@@ -5,7 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import 'story_ornaments.dart';
 
-/// Hero halaman: foto kain, teks, tombol jelajah.
+// Hero halaman: foto kain, teks, tombol jelajah.
 class StoryHero extends StatelessWidget {
   const StoryHero({super.key, required this.onExplore});
 

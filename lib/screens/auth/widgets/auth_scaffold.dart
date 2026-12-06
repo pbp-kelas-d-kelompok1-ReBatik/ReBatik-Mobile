@@ -40,6 +40,8 @@ class AuthScaffold extends StatelessWidget {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: const Color(0xFFFDF1E3),
+        // Latar tidak ikut mengecil saat keyboard muncul (mencegah efek zoom).
+        resizeToAvoidBottomInset: false,
         body: Stack(
           children: [
             Positioned.fill(
@@ -49,7 +51,13 @@ class AuthScaffold extends StatelessWidget {
                 alignment: Alignment.topCenter,
               ),
             ),
-            SafeArea(bottom: false, child: content),
+            // Isi tetap naik di atas keyboard lewat padding manual.
+            Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: SafeArea(bottom: false, child: content),
+            ),
             if (showBack)
               SafeArea(
                 child: Padding(
@@ -63,6 +71,40 @@ class AuthScaffold extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// Membatasi konten agar selalu selesai di atas maskot pada gambar latar.
+// Skala hanya bergantung pada tinggi layar penuh (bukan keyboard), sehingga
+// konten tidak "zoom" saat keyboard muncul. Konten diperkecil hanya jika
+// tidak muat, dan tetap bisa di-scroll.
+class AuthFitContent extends StatelessWidget {
+  const AuthFitContent({
+    required this.child,
+    required this.maxFraction,
+    super.key,
+  });
+
+  final Widget child;
+
+  // Batas bawah konten sebagai fraksi tinggi layar (sebelum kepala maskot).
+  final double maxFraction;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final topInset = MediaQuery.paddingOf(context).top;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        height: size.height * maxFraction - topInset,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topCenter,
+          child: SizedBox(width: size.width, child: child),
         ),
       ),
     );

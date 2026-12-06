@@ -406,9 +406,9 @@ class _HomeCarouselState extends State<_HomeCarousel> {
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            Color(0xED21140F),
-                            Color(0xB321140F),
-                            Color(0x2921140F),
+                            AppColors.homeBannerShade,
+                            AppColors.homeBannerShadeMiddle,
+                            AppColors.homeBannerShadeSoft,
                           ],
                           stops: [0, 0.58, 1],
                         ),
@@ -573,8 +573,6 @@ class _ImpactCard extends StatelessWidget {
             children: [
               _HomeHeading('Impact Tracker'),
               SizedBox(height: 8),
-              Text('128 barang didonasikan (contoh dari desain).'),
-              SizedBox(height: 4),
               Text('Integrasi data dampak sedang dikembangkan.'),
             ],
           ),
@@ -616,7 +614,7 @@ class _ImpactCard extends StatelessWidget {
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  '128 barang didonasikan (contoh)',
+                  'Data dampak sedang dikembangkan',
                   style: TextStyle(fontSize: 15, color: AppColors.homeText),
                 ),
               ],

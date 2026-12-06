@@ -10,7 +10,9 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_fonts.dart';
 import '../core/theme/app_gradients.dart';
 import '../core/widgets/rebatik_app_bar.dart';
+import '../core/widgets/rebatik_backdrop.dart';
 import '../widgets/left_drawer.dart';
+import '../widgets/rebatik_bottom_nav.dart';
 import 'auth/services/auth_service.dart';
 import 'batik_custom/batik_custom_page.dart';
 import 'batik_story/batik_story_page.dart';
@@ -29,7 +31,7 @@ import 'upcycling/upcycling_page.dart';
 part 'home/guest_home.dart';
 part 'home/member_home.dart';
 
-const _asset = 'assets/images/home';
+const _asset = AppAssets.homeDirectory;
 
 class ReBatikPage extends StatefulWidget {
   const ReBatikPage({
@@ -145,7 +147,8 @@ class _ReBatikPageState extends State<ReBatikPage> {
               controller: _scroll,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: viewport.maxHeight),
-                child: _HomeBackdrop(
+                child: ReBatikBackdrop(
+                  expand: false,
                   child: Align(
                     alignment: Alignment.topCenter,
                     child: ConstrainedBox(
@@ -164,8 +167,10 @@ class _ReBatikPageState extends State<ReBatikPage> {
           ),
         ),
       ),
-      bottomNavigationBar: _HomeNavigation(
-        onHome: () {
+      bottomNavigationBar: ReBatikBottomNav(
+        selected: ReBatikTab.home,
+        isTabRoot: true,
+        onReselect: () {
           if (_scroll.hasClients) {
             _scroll.animateTo(
               0,
@@ -198,177 +203,3 @@ Widget _art(
   height: height,
   colorFilter: color == null ? null : ColorFilter.mode(color, BlendMode.srcIn),
 );
-
-class _HomeBackdrop extends StatelessWidget {
-  const _HomeBackdrop({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(gradient: AppGradients.hero),
-          ),
-        ),
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(-0.58, -0.42),
-                radius: 0.66,
-                colors: [AppColors.creamLight, Color(0x00FFF3DF)],
-              ),
-            ),
-          ),
-        ),
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0.73, 0.13),
-                radius: 0.50,
-                colors: [Color(0xCCFFF5DC), Color(0x00FFF3DF)],
-              ),
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: FittedBox(
-            fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
-            child: _art('dots', width: 390, height: 1030),
-          ),
-        ),
-        const Positioned(
-          top: -100,
-          left: -92,
-          child: _CornerFlower(angle: -0.35),
-        ),
-        const Positioned(
-          bottom: -112,
-          right: -90,
-          child: _CornerFlower(angle: 0.44),
-        ),
-        child,
-      ],
-    );
-  }
-}
-
-class _CornerFlower extends StatelessWidget {
-  const _CornerFlower({required this.angle});
-
-  final double angle;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Transform.rotate(
-      angle: angle,
-      child: Opacity(
-        opacity: 0.16,
-        child: _art('corner-flower', width: 190.26, height: 210),
-      ),
-    ),
-  );
-}
-
-class _HomeNavigation extends StatelessWidget {
-  const _HomeNavigation({required this.onHome, required this.onProfile});
-
-  final VoidCallback onHome;
-  final VoidCallback onProfile;
-
-  @override
-  Widget build(BuildContext context) {
-    final entries = [
-      ('Home', 'nav-home', onHome),
-      (
-        'Batik Story',
-        'nav-story',
-        () => _openPage(context, const BatikStoryPage()),
-      ),
-      (
-        'Marketplace',
-        'nav-market',
-        () => _openPage(context, const ProductListPage()),
-      ),
-      ('Reward', 'nav-reward', () => _openPage(context, const RewardsPage())),
-      ('Profil', 'nav-profile', onProfile),
-    ];
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: AppGradients.navbar,
-        border: Border(top: BorderSide(color: AppColors.navbarGold)),
-      ),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-        child: LayoutBuilder(
-          builder: (context, constraints) => Row(
-            children: [
-              for (final (label, icon, onTap) in entries)
-                Expanded(
-                  child: Semantics(
-                    selected: label == 'Home',
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: onTap,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 7),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 54,
-                                height: 30,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  color: label == 'Home'
-                                      ? AppColors.navbarCopper
-                                      : Colors.transparent,
-                                ),
-                                child: _art(icon, width: 24, height: 24),
-                              ),
-                              const SizedBox(height: 3),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 2,
-                                ),
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    label,
-                                    style: TextStyle(
-                                      fontFamily: AppFonts.plusJakartaSans,
-                                      fontSize: constraints.maxWidth < 360
-                                          ? 10
-                                          : 12,
-                                      color: label == 'Home'
-                                          ? AppColors.creamLight
-                                          : AppColors.navbarText,
-                                      fontWeight: label == 'Home'
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

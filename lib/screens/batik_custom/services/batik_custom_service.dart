@@ -119,6 +119,11 @@ class BatikCustomService {
     return _object(data, BatikOrder.fromJson);
   }
 
+  /// Membatalkan pesanan milik pengguna (`POST /orders/<id>/cancel/`).
+  Future<void> cancelOrder(int id) async {
+    await _send('POST', '$_base/orders/$id/cancel/');
+  }
+
   // ---- Internal ------------------------------------------------------------
 
   List<T> _list<T>(dynamic data, T Function(Map<String, dynamic>) parse) {

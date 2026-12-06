@@ -39,8 +39,6 @@ class _FashionPreferencePageState extends State<FashionPreferencePage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Batik Custom',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: WizardLayout(
         bottom: PrimaryActionButton(
           label: 'Lanjutkan',

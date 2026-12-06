@@ -139,8 +139,6 @@ class _SavedDesignFormPageState extends State<SavedDesignFormPage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Edit Design',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: OrnamentBackdrop(
         child: Form(
           key: _formKey,
@@ -228,7 +226,7 @@ class _SavedDesignFormPageState extends State<SavedDesignFormPage> {
                     TextFormField(
                       controller: _color,
                       decoration: _decoration(
-                        hint: '#874a29',
+                        hint: AppColors.customTintHex,
                         prefix: Padding(
                           padding: const EdgeInsets.all(11),
                           child: DecoratedBox(

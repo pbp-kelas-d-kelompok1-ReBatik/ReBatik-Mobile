@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/rebatik_bottom_nav.dart';
 import '../constants/app_assets.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_gradients.dart';
+import 'rebatik_backdrop.dart';
 
 // Template halaman bersama yang berperan seperti `base.html` pada web ReBatik.
 class ReBatikScaffold extends StatelessWidget {
@@ -15,8 +17,6 @@ class ReBatikScaffold extends StatelessWidget {
     this.bottomNavigationBar,
     this.showBackButton = true,
     this.showLogo = true,
-    this.useGradientBackground = true,
-    this.backgroundColor,
     this.resizeToAvoidBottomInset = true,
     this.brandLabel,
     this.topRightOrnament = false,
@@ -43,12 +43,6 @@ class ReBatikScaffold extends StatelessWidget {
 
   // Menampilkan logo ReBatik sebelum judul halaman.
   final bool showLogo;
-
-  // Menggunakan gradient hero web sebagai latar halaman.
-  final bool useGradientBackground;
-
-  // Warna latar khusus ketika halaman tidak memakai gradient.
-  final Color? backgroundColor;
 
   // Mengikuti perilaku Scaffold ketika keyboard muncul.
   final bool resizeToAvoidBottomInset;
@@ -140,17 +134,11 @@ class ReBatikScaffold extends StatelessWidget {
         ),
         actions: actions,
       ),
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          color: useGradientBackground
-              ? null
-              : backgroundColor ?? AppColors.homeCream,
-          gradient: useGradientBackground ? AppGradients.hero : null,
-        ),
+      body: ReBatikBackdrop(
         child: SafeArea(top: false, child: body),
       ),
       floatingActionButton: floatingActionButton,
-      bottomNavigationBar: bottomNavigationBar,
+      bottomNavigationBar: bottomNavigationBar ?? const ReBatikBottomNav(),
     );
     if (!topRightOrnament) return scaffold;
 

@@ -13,8 +13,7 @@ import 'widgets/custom_widgets.dart';
 import 'widgets/design_share_card.dart';
 import 'widgets/pattern_preview.dart';
 
-/// Custom Studio: mengatur pola dari motif pilihan dengan pratinjau langsung,
-/// lalu menyimpan ke galeri atau memesan batiknya.
+/// Studio buat atur pola motif, lalu simpan atau pesan.
 class CustomStudioPage extends StatefulWidget {
   const CustomStudioPage({
     required this.flow,

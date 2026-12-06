@@ -11,7 +11,7 @@ import 'models/custom_models.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Daftar motif yang cocok dengan kategori, gaya, dan palet pilihan.
+/// Daftar motif sesuai pilihan.
 class RecommendedMotifsPage extends StatefulWidget {
   const RecommendedMotifsPage({required this.flow, this.service, super.key});
 
@@ -43,7 +43,7 @@ class _RecommendedMotifsPageState extends State<RecommendedMotifsPage> {
       if (!mounted) return;
       setState(() => _favorites = ids.map(int.tryParse).whereType<int>().toSet());
     } catch (_) {
-      // Favorit hanya kenyamanan; tanpa penyimpanan halaman tetap berfungsi.
+      // Favorit cuma tambahan, tanpa itu tetap jalan.
     }
   }
 
@@ -224,7 +224,7 @@ class _RecommendedMotifsPageState extends State<RecommendedMotifsPage> {
   }
 }
 
-/// Kartu motif: gambar lebar, lalu panel krem yang menimpa tepi bawah gambar.
+/// Kartu motif.
 class _MotifCard extends StatelessWidget {
   const _MotifCard({
     required this.motif,

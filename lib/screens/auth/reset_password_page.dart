@@ -6,12 +6,12 @@ import 'widgets/auth_scaffold.dart';
 import 'widgets/auth_style.dart';
 import 'widgets/auth_widgets.dart';
 
-/// Layar "Atur Ulang Password": pengguna menempel kode dari email lalu
-/// membuat password baru.
+// Layar "Atur Ulang Password": pengguna menempel kode dari email lalu
+// membuat password baru.
 class ResetPasswordPage extends StatefulWidget {
   const ResetPasswordPage({this.auth, super.key});
 
-  /// Layanan auth (bisa diganti saat pengujian).
+  // Layanan auth (bisa diganti saat pengujian).
   final AuthService? auth;
 
   @override

@@ -4,7 +4,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_gradients.dart';
 
-/// Tombol aksi utama yang mengikuti `.primary-action-button` pada situs web.
+// Tombol aksi utama yang mengikuti `.primary-action-button` pada situs web.
 class PrimaryActionButton extends StatelessWidget {
   const PrimaryActionButton({
     required this.label,
@@ -14,16 +14,16 @@ class PrimaryActionButton extends StatelessWidget {
     super.key,
   });
 
-  /// Teks tindakan yang ditampilkan pada tombol.
+  // Teks tindakan yang ditampilkan pada tombol.
   final String label;
 
-  /// Callback ketika tombol ditekan. Nilai `null` menonaktifkan tombol.
+  // Callback ketika tombol ditekan. Nilai `null` menonaktifkan tombol.
   final VoidCallback? onPressed;
 
-  /// Ikon opsional yang ditampilkan setelah teks.
+  // Ikon opsional yang ditampilkan setelah teks.
   final IconData? trailingIcon;
 
-  /// Membuat tombol memenuhi lebar parent ketika bernilai `true`.
+  // Membuat tombol memenuhi lebar parent ketika bernilai `true`.
   final bool expand;
 
   @override

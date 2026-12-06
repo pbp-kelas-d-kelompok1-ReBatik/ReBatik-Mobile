@@ -16,8 +16,7 @@ const Color _redDot = Color(0xFFE8262E);
 
 enum _Tab { all, order, points, info }
 
-/// Daftar notifikasi: tab Semua / Pesanan / Poin / Info, dikelompokkan per hari.
-/// Dibuka dari ikon lonceng; angka di lonceng = jumlah yang belum dibaca.
+/// Daftar notifikasi per tab, dikelompokkan per hari.
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
 
@@ -34,14 +33,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
     _syncOrders();
   }
 
-  /// Menarik pesanan terbaru supaya perubahan status ikut jadi notifikasi.
+  /// Ambil pesanan terbaru biar status ikut jadi notifikasi.
   Future<void> _syncOrders() async {
     if (!AuthSession.isLoggedIn) return;
     try {
       final orders = await BatikCustomService().fetchOrders();
       NotificationStore.syncOrders(orders);
     } catch (_) {
-      // Gagal sinkron tidak menghalangi notifikasi yang sudah ada.
+      // Gagal sinkron gak ngaruh ke notifikasi yang ada.
     }
   }
 
@@ -88,7 +87,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.homeCream,
-      // Sudah di halaman notifikasi: menekan lonceng tidak berpindah.
+      // Sudah di halaman ini, lonceng gak pindah.
       appBar: RebatikHomeAppBar(subtitle: 'Notifikasi', onBellTap: () {}),
       body: ValueListenableBuilder<List<AppNotification>>(
         valueListenable: NotificationStore.items,

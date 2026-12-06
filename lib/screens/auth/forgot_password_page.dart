@@ -7,11 +7,11 @@ import 'widgets/auth_scaffold.dart';
 import 'widgets/auth_style.dart';
 import 'widgets/auth_widgets.dart';
 
-/// Layar "Lupa Password?": pengguna memasukkan email untuk menerima kode reset.
+// Layar "Lupa Password?": pengguna memasukkan email untuk menerima kode reset.
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({this.auth, super.key});
 
-  /// Layanan auth (bisa diganti saat pengujian).
+  // Layanan auth (bisa diganti saat pengujian).
   final AuthService? auth;
 
   @override
@@ -49,8 +49,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     }
   }
 
-  /// Halaman diganti (bukan ditumpuk) supaya tombol kembali di halaman reset
-  /// langsung menuju Sign In.
+  // Halaman diganti (bukan ditumpuk) supaya tombol kembali di halaman reset
+  // langsung menuju Sign In.
   void _openReset() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => ResetPasswordPage(auth: widget.auth)),
@@ -78,10 +78,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             const SizedBox(height: 26),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: textPad),
-              child: const Text(
-                'Lupa Password?',
-                style: AuthStyle.title,
-              ),
+              child: const Text('Lupa Password?', style: AuthStyle.title),
             ),
             const SizedBox(height: 10),
             Padding(

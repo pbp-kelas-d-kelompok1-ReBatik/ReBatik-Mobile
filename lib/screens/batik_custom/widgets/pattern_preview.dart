@@ -6,8 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../models/custom_models.dart';
 import '../utils/pattern_painter.dart';
 
-/// Pratinjau pola batik: memuat gambar motif, menerapkan warna pilihan, lalu
-/// menggambarnya dengan [PatternPainter]. Dipakai di studio dan detail desain.
+/// Pratinjau pola: muat motif, beri warna, gambar pakai PatternPainter.
 class PatternPreview extends StatefulWidget {
   const PatternPreview({
     required this.imageUrl,
@@ -115,7 +114,7 @@ class _PatternPreviewState extends State<PatternPreview> {
         _tintedHex = hex;
       });
     } catch (_) {
-      // Warna gagal diterapkan: tetap tampilkan warna asli motif.
+      // Gagal beri warna, pakai warna asli.
     }
   }
 
@@ -158,8 +157,7 @@ class _PatternPreviewState extends State<PatternPreview> {
 }
 
 
-/// [PatternPreview] dengan tombol perbesar di pojok kanan bawah yang membuka
-/// pratinjau layar penuh (bisa di-zoom).
+/// PatternPreview + tombol perbesar (layar penuh, bisa zoom).
 class PatternPreviewFrame extends StatelessWidget {
   const PatternPreviewFrame({
     required this.imageUrl,

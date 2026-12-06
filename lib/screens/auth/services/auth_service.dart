@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api_config.dart';
 
-/// Error yang pesannya aman ditampilkan langsung ke pengguna.
+// Error yang pesannya aman ditampilkan langsung ke pengguna.
 class AuthException implements Exception {
   AuthException(this.message, {this.statusCode});
   final String message;
@@ -19,7 +19,7 @@ class AuthException implements Exception {
   String toString() => message;
 }
 
-/// Data pengguna yang sedang masuk (sama dengan akun di website ReBatik).
+// Data pengguna yang sedang masuk (sama dengan akun di website ReBatik).
 class AuthUser {
   const AuthUser({
     required this.username,
@@ -34,7 +34,7 @@ class AuthUser {
   final bool isStaff;
 }
 
-/// Hasil masuk dengan Google. [isNew] true bila akun baru dibuat server.
+// Hasil masuk dengan Google. [isNew] true bila akun baru dibuat server.
 class GoogleAuthResult {
   const GoogleAuthResult(this.user, {this.isNew = false});
 
@@ -42,8 +42,8 @@ class GoogleAuthResult {
   final bool isNew;
 }
 
-/// Penyimpan sesi. Disimpan di memori dan dicadangkan ke penyimpanan
-/// perangkat supaya pengguna tetap masuk setelah aplikasi ditutup.
+// Penyimpan sesi. Disimpan di memori dan dicadangkan ke penyimpanan
+// perangkat supaya pengguna tetap masuk setelah aplikasi ditutup.
 class AuthSession {
   AuthSession._();
   static AuthUser? current;
@@ -61,16 +61,16 @@ class AuthSession {
 
   static bool get isLoggedIn => current != null;
 
-  /// Pesan error terakhir saat menyimpan sesi ke perangkat (null bila sukses).
+  // Pesan error terakhir saat menyimpan sesi ke perangkat (null bila sukses).
   static String? saveError;
 
-  /// Teks peringatan untuk pengguna bila sesi gagal disimpan.
+  // Teks peringatan untuk pengguna bila sesi gagal disimpan.
   static const saveFailedMessage =
       'Sesi login tidak bisa disimpan di perangkat, jadi kamu akan diminta '
       'masuk lagi nanti. Hentikan aplikasi lalu jalankan ulang sepenuhnya '
       '(bukan hot reload / hot restart).';
 
-  /// Nilai header `Cookie` untuk request yang butuh login (null bila belum masuk).
+  // Nilai header `Cookie` untuk request yang butuh login (null bila belum masuk).
   static String? get cookieHeader {
     final parts = <String>[
       if (sessionId != null) 'sessionid=$sessionId',
@@ -79,7 +79,7 @@ class AuthSession {
     return parts.isEmpty ? null : parts.join('; ');
   }
 
-  /// Menghapus sesi dari memori dan dari penyimpanan perangkat (keluar akun).
+  // Menghapus sesi dari memori dan dari penyimpanan perangkat (keluar akun).
   static void clear() {
     current = null;
     sessionId = null;
@@ -87,7 +87,7 @@ class AuthSession {
     _wipe();
   }
 
-  /// Menyimpan sesi yang sedang aktif ke penyimpanan perangkat.
+  // Menyimpan sesi yang sedang aktif ke penyimpanan perangkat.
   static Future<void> save() async {
     final user = current;
     if (user == null) return;
@@ -112,8 +112,8 @@ class AuthSession {
     }
   }
 
-  /// Memulihkan sesi tersimpan saat aplikasi dibuka. Mengembalikan true bila
-  /// ada sesi yang dipulihkan.
+  // Memulihkan sesi tersimpan saat aplikasi dibuka. Mengembalikan true bila
+  // ada sesi yang dipulihkan.
   static Future<bool> restore() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -140,8 +140,8 @@ class AuthSession {
     }
   }
 
-  /// Mengingat pilihan "Lanjut sebagai Tamu" supaya halaman Sign In tidak
-  /// muncul lagi setiap aplikasi dibuka.
+  // Mengingat pilihan "Lanjut sebagai Tamu" supaya halaman Sign In tidak
+  // muncul lagi setiap aplikasi dibuka.
   static Future<void> rememberGuest() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -151,8 +151,8 @@ class AuthSession {
     }
   }
 
-  /// Menandai halaman Sign In sudah pernah tampil, agar hanya muncul sekali
-  /// di pembukaan pertama aplikasi.
+  // Menandai halaman Sign In sudah pernah tampil, agar hanya muncul sekali
+  // di pembukaan pertama aplikasi.
   static Future<void> markLoginSeen() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -181,8 +181,8 @@ class AuthSession {
   }
 }
 
-/// Layanan login dan registrasi ke server Django ReBatik (akun yang sama
-/// dengan website, memakai username).
+// Layanan login dan registrasi ke server Django ReBatik (akun yang sama
+// dengan website, memakai username).
 class AuthService {
   AuthService({http.Client? client, Future<String?> Function()? googleIdToken})
     : _client = client ?? http.Client(),
@@ -196,15 +196,14 @@ class AuthService {
   static const _base = '/api/v1/auth';
   static final _cookieRe = RegExp(r'(sessionid|csrftoken)=([^;,\s]+)');
   static const _googleServerClientId = String.fromEnvironment(
-  'GOOGLE_SERVER_CLIENT_ID',
-  defaultValue:
-      '1024942341455-1ht4u9e1fdv73d6i253qb4rpbupgh7ts.apps.googleusercontent.com',
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue: '1024942341455-1ht4u9e1fdv73d6i253qb4rpbupgh7ts.apps.googleusercontent.com',
   );
   final http.Client _client;
   final Future<String?> Function() _googleIdToken;
 
-  /// Membuka pemilih akun Google dan mengembalikan `id_token`
-  /// (null bila pengguna membatalkan).
+  // Membuka pemilih akun Google dan mengembalikan `id_token`
+  // (null bila pengguna membatalkan).
   static Future<String?> _defaultGoogleIdToken() async {
     debugPrint('GOOGLE: Memulai proses login');
     debugPrint(
@@ -269,8 +268,8 @@ class AuthService {
     }
   }
 
-  /// Menerjemahkan error plugin Google Sign-In menjadi pesan yang bisa
-  /// ditindaklanjuti.
+  // Menerjemahkan error plugin Google Sign-In menjadi pesan yang bisa
+  // ditindaklanjuti.
   static String _googleErrorMessage(String code, String? message) {
     final text = '$code ${message ?? ''}';
     if (code == 'network_error' || text.contains('ApiException: 7')) {
@@ -330,8 +329,8 @@ class AuthService {
     return user;
   }
 
-  /// Masuk atau mendaftar dengan akun Google. Mengembalikan null bila
-  /// pengguna membatalkan pemilih akun.
+  // Masuk atau mendaftar dengan akun Google. Mengembalikan null bila
+  // pengguna membatalkan pemilih akun.
   Future<GoogleAuthResult?> loginWithGoogle() async {
     if (useMock) {
       await Future<void>.delayed(const Duration(milliseconds: 900));
@@ -356,8 +355,8 @@ class AuthService {
     }
   }
 
-  /// Menghapus akun yang sedang masuk di server (permanen). Setelah berhasil,
-  /// username dan email yang sama bisa dipakai mendaftar lagi.
+  // Menghapus akun yang sedang masuk di server (permanen). Setelah berhasil,
+  // username dan email yang sama bisa dipakai mendaftar lagi.
   Future<void> deleteAccount() async {
     if (useMock) {
       await Future<void>.delayed(const Duration(milliseconds: 900));
@@ -405,7 +404,7 @@ class AuthService {
     }
   }
 
-  /// Meminta server mengirim kode atur ulang password ke [email].
+  // Meminta server mengirim kode atur ulang password ke [email].
   Future<void> forgotPassword({required String email}) async {
     if (useMock) {
       await Future<void>.delayed(const Duration(milliseconds: 900));
@@ -435,9 +434,9 @@ class AuthService {
     }
   }
 
-  /// Memecah kode dari email ("uid.token") menjadi dua bagian. Token Django
-  /// memakai tanda hubung, jadi kode dipecah di titik pertama. Null bila
-  /// bentuknya salah.
+  // Memecah kode dari email ("uid.token") menjadi dua bagian. Token Django
+  // memakai tanda hubung, jadi kode dipecah di titik pertama. Null bila
+  // bentuknya salah.
   static ({String uid, String token})? parseResetCode(String? value) {
     final text = (value ?? '').trim();
     final dot = text.indexOf('.');
@@ -445,7 +444,7 @@ class AuthService {
     return (uid: text.substring(0, dot), token: text.substring(dot + 1));
   }
 
-  /// Mengganti password memakai [code] dari email dan [newPassword].
+  // Mengganti password memakai [code] dari email dan [newPassword].
   Future<void> confirmPasswordReset({
     required String code,
     required String newPassword,
@@ -461,11 +460,7 @@ class AuthService {
     try {
       await _post(
         '$_base/password-reset/confirm/',
-        {
-          'uid': parsed.uid,
-          'token': parsed.token,
-          'new_password': newPassword,
-        },
+        {'uid': parsed.uid, 'token': parsed.token, 'new_password': newPassword},
         badRequestMessage:
             'Kode tidak valid atau sudah kedaluwarsa. Minta kode baru.',
       );
@@ -498,8 +493,8 @@ class AuthService {
     return started;
   }
 
-  /// Menyimpan cookie sesi dari header `set-cookie` (package http tidak punya
-  /// cookie jar, jadi kita ambil sendiri).
+  // Menyimpan cookie sesi dari header `set-cookie` (package http tidak punya
+  // cookie jar, jadi kita ambil sendiri).
   void _captureCookies(http.Response response) {
     final header = response.headers['set-cookie'];
     if (header == null) return;

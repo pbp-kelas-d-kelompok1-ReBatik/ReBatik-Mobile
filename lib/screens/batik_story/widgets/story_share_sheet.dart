@@ -15,12 +15,10 @@ import '../utils/story_text.dart';
 import 'story_ornaments.dart';
 import 'story_share_card.dart';
 
-/// Halaman web Batik Story yang dibagikan. Sesuaikan bila web punya tautan
-/// khusus per motif.
+/// Link halaman web Batik Story.
 String storyShareLink() => '${ApiConfig.baseUrl}/batik-story/';
 
-/// Menampilkan lembar "Bagikan Cerita Batik" berisi pratinjau kartu dan
-/// pilihan WhatsApp, Instagram, Telegram, Facebook, serta Salin Link.
+/// Lembar bagikan cerita: pratinjau kartu + pilihan aplikasi.
 Future<void> showStoryShareSheet(BuildContext context, StoryMotif motif) {
   final messenger = ScaffoldMessenger.of(context);
   return showModalBottomSheet<void>(
@@ -46,8 +44,7 @@ class _ShareSheetState extends State<_ShareSheet> {
   final _cardKey = GlobalKey();
   bool _working = false;
 
-  /// Pesan gagal ditampilkan di dalam lembar, karena SnackBar halaman di
-  /// belakang tertutup oleh lembar ini.
+  /// Pesan gagal tampil di lembar karena SnackBar tertutup.
   String? _error;
 
   StoryMotif get motif => widget.motif;
@@ -58,7 +55,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     return quote.isNotEmpty ? quote : truncateWords(motif.description, 14);
   }
 
-  /// Kutipan untuk kartu gambar: lebih pendek agar muat dua baris.
+  /// Kutipan lebih pendek biar muat dua baris.
   String get _cardQuote {
     final quote = firstSentence(motif.philosophy, maxChars: 75);
     return quote.isNotEmpty ? quote : truncateWords(motif.description, 10);
@@ -78,7 +75,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     _toast(done);
   }
 
-  /// Membuka [uri] di aplikasi tujuan; bila gagal, teks disalin sebagai ganti.
+  /// Buka [uri], kalau gagal teks disalin.
   Future<void> _open(Uri uri) async {
     var opened = false;
     try {
@@ -94,7 +91,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     }
   }
 
-  /// Mengubah galat teknis menjadi pesan yang bisa ditindaklanjuti.
+  /// Ubah error teknis jadi pesan yang jelas.
   String _explain(Object error, {required String action}) {
     debugPrint('Batik Story: gagal $action kartu: $error');
     if (error.toString().contains('ClassNotFoundException')) {
@@ -118,8 +115,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     return 'Kartu belum bisa $action: $error';
   }
 
-  /// Mengubah kartu di layar menjadi data PNG beresolusi tinggi, tanpa file
-  /// sementara sehingga tidak bergantung pada akses folder.
+  /// Ubah kartu jadi data PNG tanpa file sementara.
   Future<Uint8List> _renderCard() async {
     await WidgetsBinding.instance.endOfFrame;
     final cardContext = _cardKey.currentContext;
@@ -210,7 +206,7 @@ class _ShareSheetState extends State<_ShareSheet> {
           ),
           child: Icon(Icons.camera_alt_outlined, color: Colors.white, size: 24),
         ),
-        // Instagram tidak menerima teks lewat tautan: salin dulu, lalu buka.
+        // Instagram gak terima teks, jadi salin dulu.
         onTap: () async {
           await _copy(full, 'Teks disalin. Tempel di Instagram.');
           await _open(Uri.parse('https://www.instagram.com/'));
@@ -364,7 +360,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  // Kartu yang akan dibagikan/diunduh, diperkecil agar muat.
+                  // Kartu diperkecil biar muat.
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: RepaintBoundary(
@@ -581,8 +577,7 @@ class _OptionTile extends StatelessWidget {
   }
 }
 
-/// Lingkaran berwarna sebagai pengganti logo aplikasi. Ganti dengan logo
-/// resmi (SVG/PNG) bila sudah tersedia di aset proyek.
+/// Lingkaran warna pengganti logo.
 class _Badge extends StatelessWidget {
   const _Badge({required this.child, this.color, this.gradient});
 

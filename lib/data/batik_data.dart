@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/models/batik_motif.dart';
 
-/// Katalog motif lokal (ringkasan, bisa disesuaikan dengan data web).
+// Katalog motif lokal (ringkasan, bisa disesuaikan dengan data web).
 const List<BatikMotif> batikMotifs = [
   BatikMotif(
     id: 'parang',
@@ -90,7 +90,7 @@ const List<BatikMotif> batikMotifs = [
   ),
 ];
 
-/// Pilihan color palette untuk Batik Custom.
+// Pilihan color palette untuk Batik Custom.
 class BatikPalette {
   final String name;
   final String tone; // 'hangat', 'dingin', atau 'netral'

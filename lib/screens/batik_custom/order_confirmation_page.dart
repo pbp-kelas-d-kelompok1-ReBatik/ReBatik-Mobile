@@ -10,7 +10,7 @@ import 'services/batik_custom_service.dart';
 import 'widgets/cancel_order.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Ringkasan pesanan: dipakai setelah pesanan dibuat dan dari riwayat pesanan.
+/// Ringkasan pesanan.
 class OrderConfirmationPage extends StatefulWidget {
   const OrderConfirmationPage({
     required this.order,
@@ -22,8 +22,7 @@ class OrderConfirmationPage extends StatefulWidget {
   final BatikOrder order;
   final BatikCustomService? service;
 
-  /// `true` bila dibuka dari riwayat (judul "Detail Pesanan", tanpa tombol
-  /// menuju riwayat karena pengguna sudah di sana).
+  /// True kalau dibuka dari riwayat.
   final bool fromHistory;
 
   @override

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_fonts.dart';
 
-/// Warna dan gaya khusus halaman autentikasi.
+// Warna dan gaya khusus halaman autentikasi.
 class AuthStyle {
   AuthStyle._();
 

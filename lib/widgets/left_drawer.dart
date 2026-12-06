@@ -21,7 +21,7 @@ import '../screens/rewards/rewards_page.dart';
 import '../screens/settings/account_settings_page.dart';
 import '../screens/upcycling/upcycling_page.dart';
 
-/// Halaman yang sedang aktif, supaya itemnya disorot di drawer.
+// Halaman yang sedang aktif, supaya itemnya disorot di drawer.
 enum DrawerDestination {
   beranda,
   batikStory,
@@ -36,8 +36,8 @@ enum DrawerDestination {
   none,
 }
 
-/// Penghitung badge drawer. Isi dari API saat fitur keranjang dan notifikasi
-/// tersambung; nilai 0 menyembunyikan badge.
+// Penghitung badge drawer. Isi dari API saat fitur keranjang dan notifikasi
+// tersambung; nilai 0 menyembunyikan badge.
 class DrawerCounters {
   DrawerCounters._();
 
@@ -52,8 +52,8 @@ const Color _paper = Color(0xFFFFF3E2);
 const Color _gold = Color(0xFFF5B84D);
 const Color _badgeRed = Color(0xFFE0262F);
 
-/// Drawer ReBatik: versi tamu (Sign In / Sign Up) dan versi sudah masuk
-/// (profil, keranjang, pesanan, Atur Akun, Keluar).
+// Drawer ReBatik: versi tamu (Sign In / Sign Up) dan versi sudah masuk
+// (profil, keranjang, pesanan, Atur Akun, Keluar).
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({this.active = DrawerDestination.beranda, super.key});
 
@@ -128,60 +128,152 @@ class LeftDrawer extends StatelessWidget {
   // ---------------------------------------------------------------------------
 
   List<Widget> _guestItems(BuildContext context) => [
-    _item(context, 'Beranda', Icons.home_rounded, DrawerDestination.beranda,
-        (_) => const ReBatikPage()),
-    _item(context, 'Batik Story', Icons.menu_book_outlined,
-        DrawerDestination.batikStory, (_) => const BatikStoryPage()),
-    _item(context, 'Batik Custom', Icons.palette_outlined,
-        DrawerDestination.batikCustom, (_) => const BatikCustomPage()),
-    _item(context, 'Donasi', Icons.volunteer_activism_outlined,
-        DrawerDestination.donasi, (_) => const DonasiPage()),
-    _item(context, 'Upcycling', Icons.autorenew_rounded,
-        DrawerDestination.upcycling, (_) => const UpcyclingPage()),
-    _item(context, 'Points & Rewards', Icons.card_giftcard_outlined,
-        DrawerDestination.rewards, (_) => const RewardsPage(),
-        redDot: true),
-    _item(context, 'Marketplace', Icons.storefront_outlined,
-        DrawerDestination.marketplace,
-        (_) => const ProductListPage(showDrawer: true)),
-    _item(context, 'Drop-Off Point', Icons.location_on_rounded,
-        DrawerDestination.dropOff,
-        (_) => const DropOffListPage(showDrawer: true)),
-    _item(context, 'Impact Tracker', Icons.bar_chart_rounded,
-        DrawerDestination.none,
-        (_) => const ComingSoonPage(title: 'Impact Tracker')),
+    _item(
+      context,
+      'Beranda',
+      Icons.home_rounded,
+      DrawerDestination.beranda,
+      (_) => const ReBatikPage(),
+    ),
+    _item(
+      context,
+      'Batik Story',
+      Icons.menu_book_outlined,
+      DrawerDestination.batikStory,
+      (_) => const BatikStoryPage(),
+    ),
+    _item(
+      context,
+      'Batik Custom',
+      Icons.palette_outlined,
+      DrawerDestination.batikCustom,
+      (_) => const BatikCustomPage(),
+    ),
+    _item(
+      context,
+      'Donasi',
+      Icons.volunteer_activism_outlined,
+      DrawerDestination.donasi,
+      (_) => const DonasiPage(),
+    ),
+    _item(
+      context,
+      'Upcycling',
+      Icons.autorenew_rounded,
+      DrawerDestination.upcycling,
+      (_) => const UpcyclingPage(),
+    ),
+    _item(
+      context,
+      'Points & Rewards',
+      Icons.card_giftcard_outlined,
+      DrawerDestination.rewards,
+      (_) => const RewardsPage(),
+      redDot: true,
+    ),
+    _item(
+      context,
+      'Marketplace',
+      Icons.storefront_outlined,
+      DrawerDestination.marketplace,
+      (_) => const ProductListPage(showDrawer: true),
+    ),
+    _item(
+      context,
+      'Drop-Off Point',
+      Icons.location_on_rounded,
+      DrawerDestination.dropOff,
+      (_) => const DropOffListPage(showDrawer: true),
+    ),
+    _item(
+      context,
+      'Impact Tracker',
+      Icons.bar_chart_rounded,
+      DrawerDestination.none,
+      (_) => const ComingSoonPage(title: 'Impact Tracker'),
+    ),
   ];
 
   List<Widget> _loggedInItems(BuildContext context) => [
     const _ProfileCard(),
-    _item(context, 'Beranda', Icons.home_rounded, DrawerDestination.beranda,
-        (_) => const ReBatikPage()),
-    _item(context, 'Keranjang', Icons.shopping_cart_rounded,
-        DrawerDestination.none,
-        (_) => const ComingSoonPage(title: 'Keranjang'),
-        counter: DrawerCounters.cart),
-    _item(context, 'Pesanan Saya', Icons.inventory_2_outlined,
-        DrawerDestination.myOrders,
-        (_) => const MyOrdersPage(showDrawer: true)),
-    _item(context, 'Riwayat Poin', Icons.card_giftcard_outlined,
-        DrawerDestination.rewards, (_) => const RewardsPage()),
-    _item(context, 'Batik Story', Icons.menu_book_outlined,
-        DrawerDestination.batikStory, (_) => const BatikStoryPage()),
-    _item(context, 'Batik Custom', Icons.palette_outlined,
-        DrawerDestination.batikCustom, (_) => const BatikCustomPage()),
-    _item(context, 'Donasi Saya', Icons.volunteer_activism_outlined,
-        DrawerDestination.donasi, (_) => const DonasiPage()),
-    _item(context, 'Upcycling Request', Icons.autorenew_rounded,
-        DrawerDestination.upcycling, (_) => const UpcyclingPage()),
-    _item(context, 'Marketplace', Icons.storefront_outlined,
-        DrawerDestination.marketplace,
-        (_) => const ProductListPage(showDrawer: true)),
-    _item(context, 'Drop-Off Point', Icons.location_on_rounded,
-        DrawerDestination.dropOff,
-        (_) => const DropOffListPage(showDrawer: true)),
-    _item(context, 'Impact Tracker', Icons.bar_chart_rounded,
-        DrawerDestination.none,
-        (_) => const ComingSoonPage(title: 'Impact Tracker')),
+    _item(
+      context,
+      'Beranda',
+      Icons.home_rounded,
+      DrawerDestination.beranda,
+      (_) => const ReBatikPage(),
+    ),
+    _item(
+      context,
+      'Keranjang',
+      Icons.shopping_cart_rounded,
+      DrawerDestination.none,
+      (_) => const ComingSoonPage(title: 'Keranjang'),
+      counter: DrawerCounters.cart,
+    ),
+    _item(
+      context,
+      'Pesanan Saya',
+      Icons.inventory_2_outlined,
+      DrawerDestination.myOrders,
+      (_) => const MyOrdersPage(showDrawer: true),
+    ),
+    _item(
+      context,
+      'Riwayat Poin',
+      Icons.card_giftcard_outlined,
+      DrawerDestination.rewards,
+      (_) => const RewardsPage(),
+    ),
+    _item(
+      context,
+      'Batik Story',
+      Icons.menu_book_outlined,
+      DrawerDestination.batikStory,
+      (_) => const BatikStoryPage(),
+    ),
+    _item(
+      context,
+      'Batik Custom',
+      Icons.palette_outlined,
+      DrawerDestination.batikCustom,
+      (_) => const BatikCustomPage(),
+    ),
+    _item(
+      context,
+      'Donasi Saya',
+      Icons.volunteer_activism_outlined,
+      DrawerDestination.donasi,
+      (_) => const DonasiPage(),
+    ),
+    _item(
+      context,
+      'Upcycling Request',
+      Icons.autorenew_rounded,
+      DrawerDestination.upcycling,
+      (_) => const UpcyclingPage(),
+    ),
+    _item(
+      context,
+      'Marketplace',
+      Icons.storefront_outlined,
+      DrawerDestination.marketplace,
+      (_) => const ProductListPage(showDrawer: true),
+    ),
+    _item(
+      context,
+      'Drop-Off Point',
+      Icons.location_on_rounded,
+      DrawerDestination.dropOff,
+      (_) => const DropOffListPage(showDrawer: true),
+    ),
+    _item(
+      context,
+      'Impact Tracker',
+      Icons.bar_chart_rounded,
+      DrawerDestination.none,
+      (_) => const ComingSoonPage(title: 'Impact Tracker'),
+    ),
   ];
 
   Widget _item(
@@ -206,7 +298,7 @@ class LeftDrawer extends StatelessWidget {
   }
 }
 
-/// Menutup drawer lalu mengganti halaman aktif, sama seperti perilaku lama.
+// Menutup drawer lalu mengganti halaman aktif, sama seperti perilaku lama.
 void _open(BuildContext context, WidgetBuilder page) {
   final navigator = Navigator.of(context);
   navigator.pushReplacement(MaterialPageRoute<void>(builder: page));
@@ -230,9 +322,7 @@ class _DrawerHeader extends StatelessWidget {
       height: height,
       child: Stack(
         children: [
-          Positioned.fill(
-            child: CustomPaint(painter: _HeaderWavePainter()),
-          ),
+          Positioned.fill(child: CustomPaint(painter: _HeaderWavePainter())),
           Positioned(
             right: 0,
             bottom: 40,
@@ -309,7 +399,7 @@ class _DrawerHeader extends StatelessWidget {
   }
 }
 
-/// Latar header cokelat dengan tepi bawah bergelombang dan garis emas tipis.
+// Latar header cokelat dengan tepi bawah bergelombang dan garis emas tipis.
 class _HeaderWavePainter extends CustomPainter {
   Path _wave(Size s) {
     final w = s.width;
@@ -367,10 +457,7 @@ class _NotificationBell extends StatelessWidget {
             tooltip: 'Notifikasi',
             icon: const Icon(Icons.notifications_none_rounded, size: 30),
             color: const Color(0xFFFFF4E2),
-            onPressed: () => _open(
-              context,
-              (_) => const NotificationsPage(),
-            ),
+            onPressed: () => _open(context, (_) => const NotificationsPage()),
           ),
           if (count > 0)
             Positioned(
@@ -414,7 +501,10 @@ class _DrawerTile extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: active
               ? const LinearGradient(
-                  colors: [AppColors.storyMahoganyDark, AppColors.storyMahogany],
+                  colors: [
+                    AppColors.storyMahoganyDark,
+                    AppColors.storyMahogany,
+                  ],
                 )
               : const LinearGradient(
                   begin: Alignment.topCenter,
@@ -688,8 +778,8 @@ class _DrawerFooterState extends State<_DrawerFooter> {
     );
   }
 
-  /// Sign In / Sign Up dibuka di atas halaman yang sedang tampil, sehingga
-  /// tombol kembali mengantar tamu ke tempat semula.
+  // Sign In / Sign Up dibuka di atas halaman yang sedang tampil, sehingga
+  // tombol kembali mengantar tamu ke tempat semula.
   void _openAuth(Widget page) {
     final navigator = Navigator.of(context);
     navigator.pop();
@@ -841,7 +931,7 @@ class _AuthPill extends StatelessWidget {
   }
 }
 
-/// "Atur Akun": pil cokelat tua berbingkai emas, menonjol dari menu lain.
+// "Atur Akun": pil cokelat tua berbingkai emas, menonjol dari menu lain.
 class _AccountTile extends StatelessWidget {
   const _AccountTile({required this.active, required this.onTap});
 

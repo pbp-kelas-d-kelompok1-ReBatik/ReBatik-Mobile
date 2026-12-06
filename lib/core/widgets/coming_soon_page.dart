@@ -5,8 +5,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import 'rebatik_scaffold.dart';
 
-/// Halaman sementara untuk menu yang sudah ada di navigasi tetapi fiturnya
-/// belum tersedia (Keranjang, Pesanan Saya, Impact Tracker, Notifikasi).
+// Halaman sementara untuk menu yang sudah ada di navigasi tetapi fiturnya
+// belum tersedia (Keranjang, Pesanan Saya, Impact Tracker, Notifikasi).
 class ComingSoonPage extends StatelessWidget {
   const ComingSoonPage({
     required this.title,

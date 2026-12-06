@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Kartu informasi ringkas (judul + isi), dipakai di bagian atas halaman utama.
+// Kartu informasi ringkas (judul + isi), dipakai di bagian atas halaman utama.
 class InfoCard extends StatelessWidget {
   final String title;
   final String content;

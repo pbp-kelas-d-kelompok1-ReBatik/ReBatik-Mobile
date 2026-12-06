@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_fonts.dart';
 
-/// Splash screen ReBatik: gambar penuh layar + progress bar batik 5 detik,
-/// lalu berpindah ke [next] (Sign In).
+// Splash screen ReBatik: gambar penuh layar + progress bar batik 5 detik,
+// lalu berpindah ke [next] (Sign In).
 class SplashPage extends StatefulWidget {
   const SplashPage({
     required this.next,
@@ -78,7 +78,7 @@ class _SplashPageState extends State<SplashPage>
   }
 }
 
-/// Progress bar bergaya batik: isi bertekstur batik, trek krem, border putih.
+// Progress bar bergaya batik: isi bertekstur batik, trek krem, border putih.
 class _BatikProgressBar extends StatelessWidget {
   const _BatikProgressBar({required this.value});
 

@@ -13,7 +13,7 @@ import 'widgets/google_sign_in_flow.dart';
 class LoginPage extends StatefulWidget {
   const LoginPage({this.auth, super.key});
 
-  /// Layanan auth (bisa diganti saat pengujian).
+  // Layanan auth (bisa diganti saat pengujian).
   final AuthService? auth;
 
   @override
@@ -58,8 +58,8 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  /// Masuk ke beranda tanpa akun. Sesi dikosongkan supaya drawer dan fitur
-  /// yang butuh login memperlakukan pengguna sebagai tamu.
+  // Masuk ke beranda tanpa akun. Sesi dikosongkan supaya drawer dan fitur
+  // yang butuh login memperlakukan pengguna sebagai tamu.
   void _continueAsGuest() {
     FocusScope.of(context).unfocus();
     AuthSession.clear();
@@ -80,8 +80,8 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  /// Batas bawah area konten (fraksi tinggi layar). Maskot di gambar latar
-  /// mulai sekitar 64% tinggi layar, jadi konten harus selesai sebelum itu.
+  // Batas bawah area konten (fraksi tinggi layar). Maskot di gambar latar
+  // mulai sekitar 64% tinggi layar, jadi konten harus selesai sebelum itu.
   static const double _contentMaxFraction = 0.62;
 
   @override
@@ -184,9 +184,7 @@ class _LoginPageState extends State<LoginPage> {
                 const SizedBox(height: 12),
                 const AuthDivider('atau masuk dengan'),
                 const SizedBox(height: 12),
-                GoogleButton(
-                  onPressed: _loading ? null : _google,
-                ),
+                GoogleButton(onPressed: _loading ? null : _google),
                 const SizedBox(height: 12),
                 Wrap(
                   alignment: WrapAlignment.center,

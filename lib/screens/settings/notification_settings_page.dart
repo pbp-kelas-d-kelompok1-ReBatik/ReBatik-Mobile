@@ -5,8 +5,7 @@ import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/screens/settings/services/notification_prefs.dart';
 import 'package:rebatik_mobile/screens/settings/widgets/settings_widgets.dart';
 
-/// Halaman "Pengaturan Notifikasi": saklar utama, lima jenis notifikasi,
-/// dan tombol Simpan Perubahan.
+/// Halaman setting buat mengatur notifikasi sesuai keinginan.
 class NotificationSettingsPage extends StatefulWidget {
   const NotificationSettingsPage({super.key});
 
@@ -59,7 +58,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.storyMahogany,
-      // Sudah berada di pengaturan notifikasi: lonceng tidak perlu berpindah.
+      // Sudah di sini, lonceng gak pindah.
       appBar: RebatikHomeAppBar(onBellTap: () {}),
       body: SettingsSheet(
         bottom: SafeArea(

@@ -7,17 +7,16 @@ import 'package:flutter/widgets.dart';
 
 import '../models/custom_models.dart';
 
-/// Memuat gambar jaringan menjadi [ui.Image] agar bisa digambar di kanvas.
+/// Muat gambar jadi ui.Image buat kanvas.
 Future<ui.Image> loadUiImage(String url) {
   final completer = Completer<ui.Image>();
-  // Perkecil saat decode (maks. 1024 px lebar) supaya cepat dan hemat memori,
-  // terutama saat motif diberi warna piksel demi piksel.
+  // Diperkecil (maks 1024 px) biar cepat & hemat memori.
   final provider = ResizeImage(NetworkImage(url), width: 1024);
   final stream = provider.resolve(ImageConfiguration.empty);
   late final ImageStreamListener listener;
   listener = ImageStreamListener(
     (info, _) {
-      // clone(): salinan milik kita, tidak ikut dibuang saat listener dilepas.
+      // clone() biar salinan gak ikut dibuang.
       if (!completer.isCompleted) completer.complete(info.image.clone());
       stream.removeListener(listener);
     },
@@ -30,9 +29,7 @@ Future<ui.Image> loadUiImage(String url) {
   return completer.future;
 }
 
-/// Mewarnai piksel gelap motif dengan [hex], sama dengan `getTintedMotif`
-/// di custom_studio.js: piksel transparan dan hampir putih dibiarkan, sisanya
-/// diberi warna pilihan dengan kecerahan mengikuti luminansi aslinya.
+/// Warnai piksel gelap motif dengan [hex], piksel transparan/putih dibiarkan.
 Future<ui.Image> tintMotif(ui.Image source, String hex) async {
   final color = parseHexColor(hex);
   final red = (color.r * 255).round();
@@ -46,7 +43,7 @@ Future<ui.Image> tintMotif(ui.Image source, String hex) async {
   for (var i = 0; i < data.length; i += 4) {
     final alpha = data[i + 3];
     if (alpha == 0) continue;
-    // rawRgba berisi alpha premultiplied; hitung luminansi dari warna asli.
+    // Hitung luminansi dari warna asli (alpha premultiplied).
     final factor = 255 / alpha;
     final r = math.min(255.0, data[i] * factor);
     final g = math.min(255.0, data[i + 1] * factor);
@@ -71,12 +68,11 @@ Future<ui.Image> tintMotif(ui.Image source, String hex) async {
   return completer.future;
 }
 
-/// Ukuran kanvas logis yang sama dengan `<canvas width=1200 height=780>` di web.
+/// Ukuran kanvas, sama kayak di web.
 const double kPatternWidth = 1200;
 const double kPatternHeight = 780;
 
-/// Menggambar pola batik dengan algoritma yang sama dengan `draw()` di
-/// custom_studio.js (single, grid, brick, half drop, mirror).
+/// Gambar pola (single, grid, brick, half drop, mirror).
 class PatternPainter extends CustomPainter {
   PatternPainter({required this.image, required this.settings});
 

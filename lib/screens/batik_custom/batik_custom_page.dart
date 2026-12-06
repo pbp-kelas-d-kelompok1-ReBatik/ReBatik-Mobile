@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
+import '../../core/widgets/login_guard.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
 import '../../widgets/left_drawer.dart';
@@ -10,7 +11,7 @@ import 'fashion_preference_page.dart';
 import '../orders/my_orders_page.dart';
 import 'saved_design_list_page.dart';
 
-/// Halaman awal Batik Custom.
+// Halaman awal Batik Custom.
 class BatikCustomPage extends StatefulWidget {
   const BatikCustomPage({super.key});
 
@@ -27,14 +28,10 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
   };
 
   static const _lines = {
-    'klasik':
-        'Wah, kamu tipe yang suka yang abadi, ya? Aku kasih tahu satu rahasia: parang dan kawung itu nggak pernah ketinggalan zaman. Tampil rapi, tapi tetap ada ceritanya.',
-    'modern':
-        'Suka yang simpel tapi nggak membosankan? Aku juga! Coba potongan bersih dengan satu motif yang berani. Batik jadi terasa segar, dan enak dipakai tiap hari.',
-    'santai':
-        'Santai itu bukan berarti asal, lho. Pilih motif yang ceria dan bahan yang adem, jadi kamu tetap nyaman dan tetap punya karakter. Aku bantu cariin, yuk!',
-    'elegan':
-        'Kamu memperhatikan detail, ya. Warna sogan yang hangat dan mega mendung yang tenang itu pas banget buat kesan berkelas yang nggak berlebihan.',
+    'klasik': 'Wah, kamu tipe yang suka yang abadi, ya? Aku kasih tahu satu rahasia: parang dan kawung itu nggak pernah ketinggalan zaman. Tampil rapi, tapi tetap ada ceritanya.',
+    'modern': 'Suka yang simpel tapi nggak membosankan? Aku juga! Coba potongan bersih dengan satu motif yang berani. Batik jadi terasa segar, dan enak dipakai tiap hari.',
+    'santai': 'Santai itu bukan berarti asal, lho. Pilih motif yang ceria dan bahan yang adem, jadi kamu tetap nyaman dan tetap punya karakter. Aku bantu cariin, yuk!',
+    'elegan': 'Kamu memperhatikan detail, ya. Warna sogan yang hangat dan mega mendung yang tenang itu pas banget buat kesan berkelas yang nggak berlebihan.',
   };
 
   static const _intro =
@@ -55,7 +52,17 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          _Hero(onStart: () => _push(const FashionPreferencePage())),
+          _Hero(
+            onStart: () {
+              if (!requireLogin(
+                context,
+                'Masuk dulu untuk memulai Batik Custom.',
+              )) {
+                return;
+              }
+              _push(const FashionPreferencePage());
+            },
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             child: Column(

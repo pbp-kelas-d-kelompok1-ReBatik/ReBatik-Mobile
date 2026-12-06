@@ -21,18 +21,14 @@ import 'package:rebatik_mobile/screens/marketplace/screens/product_list_page.dar
 import 'package:rebatik_mobile/screens/marketplace/widgets/async_states.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
-/// Halaman Batik Story: hero, pencarian, filter, daftar cerita.
+// Halaman Batik Story: hero, pencarian, filter, daftar cerita.
 class BatikStoryPage extends StatefulWidget {
-  const BatikStoryPage({
-    super.key,
-    this.service,
-    this.notificationCount = 8,
-  });
+  const BatikStoryPage({super.key, this.service, this.notificationCount = 8});
 
-  /// Bisa diganti pas testing.
+  // Bisa diganti pas testing.
   final BatikStoryService? service;
 
-  /// Jumlah notifikasi di lonceng.
+  // Jumlah notifikasi di lonceng.
   final int notificationCount;
 
   @override
@@ -143,8 +139,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
     _load();
   }
 
-  bool get _hasActiveFilter =>
-      _appliedQuery.isNotEmpty || _origin.isNotEmpty;
+  bool get _hasActiveFilter => _appliedQuery.isNotEmpty || _origin.isNotEmpty;
 
   void _replace(StoryMotif updated) {
     if (!mounted) return;
@@ -191,6 +186,10 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
   }
 
   void _openDetail(StoryMotif motif) {
+    if (!AuthSession.isLoggedIn) {
+      showLoginRequired(context, 'Masuk dulu untuk membaca cerita batik.');
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BatikStoryDetailPage(
@@ -373,12 +372,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       ];
     }
     if (_motifs.isEmpty) {
-      return [
-        _EmptyStories(
-          searching: _hasActiveFilter,
-          onReset: _reset,
-        ),
-      ];
+      return [_EmptyStories(searching: _hasActiveFilter, onReset: _reset)];
     }
     return _cards(isStaff);
   }
@@ -448,14 +442,18 @@ class _SectionHeading extends StatelessWidget {
           'Setiap goresan memiliki makna, setiap motif menyimpan warisan. '
           'Kenali cerita yang menjadikan batik lebih dari sekadar kain.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, height: 1.35, color: AppColors.storyInk),
+          style: TextStyle(
+            fontSize: 15,
+            height: 1.35,
+            color: AppColors.storyInk,
+          ),
         ),
       ],
     );
   }
 }
 
-/// Judul Koleksi Cerita + jumlah cerita.
+// Judul Koleksi Cerita + jumlah cerita.
 class _CollectionHeader extends StatelessWidget {
   const _CollectionHeader({super.key, required this.count});
 
@@ -531,7 +529,7 @@ class _CollectionHeader extends StatelessWidget {
   }
 }
 
-/// Pita ornamen emas.
+// Pita ornamen emas.
 class _BottomOrnament extends StatelessWidget {
   const _BottomOrnament();
 
@@ -608,7 +606,7 @@ class _EmptyStories extends StatelessWidget {
   }
 }
 
-/// Kartu tambah motif (staff).
+// Kartu tambah motif (staff).
 class _AddMotifCard extends StatelessWidget {
   const _AddMotifCard({required this.onAdd});
 

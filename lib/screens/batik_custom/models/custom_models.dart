@@ -453,6 +453,49 @@ class BatikOrder {
   /// Nomor pesanan seperti di web, contoh `#RB-12`.
   String get code => '#RB-$id';
 
+  bool get isCancelled {
+    final s = status.toLowerCase();
+    return s.contains('cancel') || s.contains('batal');
+  }
+
+  /// Pesanan masih boleh dibatalkan selama belum dibatalkan atau selesai.
+  /// Server tetap penentu akhir dan menolak bila statusnya sudah tidak
+  /// memungkinkan.
+  bool get canCancel {
+    if (isCancelled) return false;
+    final s = status.toLowerCase();
+    const closed = [
+      'complete', 'done', 'finish', 'selesai', 'ship', 'kirim', 'deliver',
+      'terima',
+    ];
+    return !closed.any(s.contains);
+  }
+
+  /// Salinan pesanan dengan status dibatalkan, dipakai setelah server
+  /// menerima pembatalan.
+  BatikOrder asCancelled() => BatikOrder(
+    id: id,
+    motifName: motifName,
+    paletteName: paletteName,
+    designOptionName: designOptionName,
+    productTypeDisplay: productTypeDisplay,
+    material: material,
+    quantity: quantity,
+    unit: unit,
+    recipientName: recipientName,
+    phone: phone,
+    address: address,
+    province: province,
+    city: city,
+    district: district,
+    postalCode: postalCode,
+    paymentMethodDisplay: paymentMethodDisplay,
+    totalPrice: totalPrice,
+    status: 'cancelled',
+    statusDisplay: 'Dibatalkan',
+    createdAt: createdAt,
+  );
+
   factory BatikOrder.fromJson(Map<String, dynamic> json) => BatikOrder(
     id: _int(json['id']),
     motifName: _str(json['motif_name']),

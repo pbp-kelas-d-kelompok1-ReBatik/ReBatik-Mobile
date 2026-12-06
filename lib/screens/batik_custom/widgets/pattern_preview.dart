@@ -156,3 +156,74 @@ class _PatternPreviewState extends State<PatternPreview> {
     );
   }
 }
+
+
+/// [PatternPreview] dengan tombol perbesar di pojok kanan bawah yang membuka
+/// pratinjau layar penuh (bisa di-zoom).
+class PatternPreviewFrame extends StatelessWidget {
+  const PatternPreviewFrame({
+    required this.imageUrl,
+    required this.settings,
+    super.key,
+  });
+
+  final String imageUrl;
+  final PatternSettings settings;
+
+  void _expand(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.black87,
+        insetPadding: const EdgeInsets.all(12),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: InteractiveViewer(
+                maxScale: 4,
+                child: Center(
+                  child: PatternPreview(imageUrl: imageUrl, settings: settings),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: IconButton(
+                tooltip: 'Tutup',
+                icon: const Icon(Icons.close, color: Colors.white),
+                onPressed: () => Navigator.of(dialogContext).pop(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        PatternPreview(imageUrl: imageUrl, settings: settings),
+        Positioned(
+          right: 10,
+          bottom: 10,
+          child: Material(
+            color: Colors.black54,
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => _expand(context),
+              child: const Padding(
+                padding: EdgeInsets.all(8),
+                child: Icon(Icons.open_in_full, size: 18, color: Colors.white),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

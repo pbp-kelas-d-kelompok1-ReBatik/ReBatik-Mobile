@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
-import '../../core/theme/app_gradients.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
+import '../../core/widgets/rebatik_backdrop.dart';
 import '../../widgets/left_drawer.dart';
 
 /// Halaman daftar permintaan Upcycling dengan empty state awal.
@@ -26,11 +27,11 @@ class UpcyclingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const ReBatikBottomNav(),
       backgroundColor: Colors.transparent,
       appBar: rebatikAppBar('Upcycling'),
       drawer: const LeftDrawer(active: DrawerDestination.upcycling),
-      body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: AppGradients.hero),
+      body: ReBatikBackdrop(
         child: SizedBox.expand(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 28, 20, 36),

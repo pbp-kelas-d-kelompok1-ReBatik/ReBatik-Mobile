@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
@@ -11,10 +12,7 @@ import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
 // Halaman Atur Akun (email, sandi, 2FA, notifikasi, hapus akun).
 class AccountSettingsPage extends StatefulWidget {
-  const AccountSettingsPage({super.key, this.notificationCount = 8});
-
-  // Angka di lonceng.
-  final int notificationCount;
+  const AccountSettingsPage({super.key});
 
   @override
   State<AccountSettingsPage> createState() => _AccountSettingsPageState();
@@ -125,6 +123,7 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const ReBatikBottomNav(),
       backgroundColor: AppColors.storyMahogany,
       drawer: const LeftDrawer(active: DrawerDestination.accountSettings),
       appBar: RebatikHomeAppBar(onBellTap: _openNotificationSettings),
@@ -187,9 +186,9 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF3DE),
+                color: AppColors.settingsNoteSurface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFF0DCC4)),
+                border: Border.all(color: AppColors.settingsOutline),
               ),
               child: const Row(
                 children: [

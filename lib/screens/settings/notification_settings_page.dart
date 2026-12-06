@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
@@ -57,6 +58,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const ReBatikBottomNav(),
       backgroundColor: AppColors.storyMahogany,
       // Sudah di sini, lonceng gak pindah.
       appBar: RebatikHomeAppBar(onBellTap: () {}),
@@ -71,11 +73,11 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 gradient: const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xFF8A4A32), Color(0xFF5A2512)],
+                  colors: [AppColors.settingsSaveStart, AppColors.storyMahogany],
                 ),
                 boxShadow: const [
                   BoxShadow(
-                    color: Color(0x4D3F1A0D),
+                    color: AppColors.mahoganyShadow,
                     blurRadius: 8,
                     offset: Offset(0, 4),
                   ),

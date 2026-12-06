@@ -243,7 +243,7 @@ class _LoginPageState extends State<LoginPage> {
     // hanya jika memang tidak muat di atas maskot, dan tetap bisa di-scroll.
     final maxContentHeight = height * _contentMaxFraction - topInset;
     return AuthScaffold(
-      background: AppAssets.bgSignIn,
+      mascot: AppAssets.pointingMascot,
       child: Align(
         alignment: Alignment.topCenter,
         child: SizedBox(

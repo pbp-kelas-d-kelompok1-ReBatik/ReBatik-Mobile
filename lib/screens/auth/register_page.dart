@@ -202,7 +202,7 @@ class _RegisterPageState extends State<RegisterPage> {
     // hanya jika memang tidak muat di atas maskot, dan tetap bisa di-scroll.
     final maxContentHeight = height * _contentMaxFraction - topInset;
     return AuthScaffold(
-      background: AppAssets.bgSignUp,
+      mascot: AppAssets.happyMascot,
       showBack: true,
       child: Align(
         alignment: Alignment.topCenter,

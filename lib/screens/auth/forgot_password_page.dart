@@ -64,7 +64,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     final textPad = (width * 0.15).clamp(40.0, 80.0);
 
     return AuthScaffold(
-      background: AppAssets.bgForgot,
+      mascot: AppAssets.thinkingMascot,
       showBack: true,
       child: AuthFitContent(
         maxFraction: 0.60,

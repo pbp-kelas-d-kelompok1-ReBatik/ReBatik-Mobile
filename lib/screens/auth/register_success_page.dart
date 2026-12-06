@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
+
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_fonts.dart';
 import '../menu.dart';
@@ -53,7 +55,7 @@ class RegisterSuccessPage extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFFF6DDB8),
+                          color: AppColors.authSuccessHalo,
                           width: 2,
                         ),
                       ),
@@ -103,7 +105,7 @@ class RegisterSuccessPage extends StatelessWidget {
                   fontFamily: AppFonts.plusJakartaSans,
                   fontSize: 15.5,
                   height: 1.4,
-                  color: Color(0xFF2B1A12),
+                  color: AppColors.authSuccessInk,
                 ),
               ),
             ),
@@ -134,7 +136,7 @@ class _CheckBadge extends StatelessWidget {
     return Stack(
       alignment: Alignment.center,
       children: [
-        const Icon(Icons.verified, size: 74, color: Color(0xFFFFF9F1)),
+        const Icon(Icons.verified, size: 74, color: AppColors.card),
         ShaderMask(
           blendMode: BlendMode.srcIn,
           shaderCallback: (r) => AuthStyle.orangeButton.createShader(r),
@@ -151,7 +153,7 @@ class _SparklePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFFFC21A)
+      ..color = AppColors.authConfetti
       ..strokeWidth = 7
       ..strokeCap = StrokeCap.round;
     final center = Offset(0, size.height);

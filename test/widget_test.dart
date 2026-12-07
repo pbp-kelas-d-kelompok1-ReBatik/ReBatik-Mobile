@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rebatik_mobile/main.dart';
+import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/theme/app_gradients.dart';
 import 'package:rebatik_mobile/core/theme/app_theme.dart';
@@ -166,12 +167,12 @@ void main() {
 
         await tester.tap(find.text('Ajukan Upcycling →'));
         await tester.pumpAndSettle();
-        expect(find.text('Permintaan Saya'), findsOneWidget);
+        expect(find.text('Daftar Permintaan'), findsOneWidget);
         tester.state<NavigatorState>(find.byType(Navigator)).pop();
         await tester.pumpAndSettle();
         await tester.tap(find.text('Upcycling').hitTestable());
         await tester.pumpAndSettle();
-        expect(find.text('Permintaan Saya'), findsOneWidget);
+        expect(find.text('Daftar Permintaan'), findsOneWidget);
         tester.state<NavigatorState>(find.byType(Navigator)).pop();
         await tester.pumpAndSettle();
 
@@ -347,7 +348,9 @@ void main() {
   ) async {
     AuthSession.clear();
     await tester.pumpWidget(const MyApp(showSplash: false));
-    expect(find.byType(ReBatikBackdrop), findsOneWidget);
+    final background = find.image(const AssetImage(AppAssets.bgSignIn));
+    expect(tester.widget<Image>(background).fit, BoxFit.cover);
+    expect(tester.widget<Image>(background).alignment, Alignment.topCenter);
     final guest = find.text('Lanjut sebagai Tamu');
     expect(guest, findsOneWidget);
     await tester.ensureVisible(guest);
@@ -429,6 +432,8 @@ void main() {
       await tester.tap(find.text('Sign Up'));
       await tester.pumpAndSettle();
       expect(find.byType(RegisterPage), findsOneWidget);
+      final background = find.image(const AssetImage(AppAssets.bgSignUp));
+      expect(tester.widget<Image>(background).fit, BoxFit.fitHeight);
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
 

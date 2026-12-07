@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_assets.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import '../../../core/widgets/rebatik_backdrop.dart';
 import 'auth_style.dart';
@@ -12,6 +13,9 @@ class AuthScaffold extends StatelessWidget {
     required this.child,
     this.showBack = false,
     this.scrollable = true,
+    this.background,
+    this.backgroundFit = BoxFit.fitHeight,
+    this.backgroundAlignment = Alignment.center,
     this.mascot,
     super.key,
   });
@@ -20,10 +24,14 @@ class AuthScaffold extends StatelessWidget {
   final bool showBack;
   final bool scrollable;
 
+  final String? background;
+  final BoxFit backgroundFit;
+  final AlignmentGeometry backgroundAlignment;
   final String? mascot;
 
   @override
   Widget build(BuildContext context) {
+    final background = this.background;
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
     final content = scrollable
         ? LayoutBuilder(
@@ -37,51 +45,67 @@ class AuthScaffold extends StatelessWidget {
           )
         : child;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        // Latar tidak ikut mengecil saat keyboard muncul (mencegah efek zoom).
-        resizeToAvoidBottomInset: false,
-        body: ReBatikBackdrop(
-          child: Stack(
-            children: [
-              if (keyboardInset == 0)
-                if (mascot case final asset?)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: FractionallySizedBox(
-                          widthFactor: 0.9,
-                          heightFactor: 0.32,
-                          child: Image.asset(
-                            asset,
-                            fit: BoxFit.contain,
-                            excludeFromSemantics: true,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              Padding(
-                padding: EdgeInsets.only(bottom: keyboardInset),
-                child: SafeArea(bottom: false, child: content),
-              ),
-              if (showBack)
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 18, top: 34),
-                    child: IconButton(
-                      tooltip: 'Kembali',
-                      icon: const Icon(Icons.arrow_back, size: 28),
-                      color: AuthStyle.ink,
-                      onPressed: () => Navigator.maybePop(context),
+    final foreground = Stack(
+      children: [
+        if (background != null)
+          Positioned.fill(
+            child: Image.asset(
+              background,
+              fit: backgroundFit,
+              alignment: backgroundAlignment,
+              excludeFromSemantics: true,
+            ),
+          ),
+        if (keyboardInset == 0)
+          if (mascot case final asset?)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: FractionallySizedBox(
+                    widthFactor: 0.9,
+                    heightFactor: 0.32,
+                    child: Image.asset(
+                      asset,
+                      fit: BoxFit.contain,
+                      excludeFromSemantics: true,
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+            ),
+        Padding(
+          padding: EdgeInsets.only(bottom: keyboardInset),
+          child: SafeArea(bottom: false, child: content),
         ),
+        if (showBack)
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 18, top: 34),
+              child: IconButton(
+                tooltip: 'Kembali',
+                icon: const Icon(Icons.arrow_back, size: 28),
+                color: AuthStyle.ink,
+                onPressed: () => Navigator.maybePop(context),
+              ),
+            ),
+          ),
+      ],
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: background == null
+          ? SystemUiOverlayStyle.dark
+          : SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: background == null
+            ? null
+            : AppColors.authLegacyBackground,
+        // Latar tidak ikut mengecil saat keyboard muncul.
+        resizeToAvoidBottomInset: false,
+        body: background == null
+            ? ReBatikBackdrop(child: foreground)
+            : foreground,
       ),
     );
   }

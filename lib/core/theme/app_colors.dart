@@ -141,6 +141,7 @@ class AppColors {
   static const Color unreadBadge = Color(0xFFE8262E);
   static const Color authAccent = Color(0xFFB35A12);
   static const Color authOutline = Color(0xFFE6BC92);
+  static const Color authLegacyBackground = Color(0xFFFDF1E3);
   static const Color authFieldFill = Color(0xD9FFF9F0);
   static const Color authError = Color(0xFFA32A1D);
   static const Color authPrimaryStart = Color(0xFF93511F);

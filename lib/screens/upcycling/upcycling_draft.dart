@@ -1,25 +1,64 @@
 import 'package:file_selector/file_selector.dart';
 
+import 'upcycling_request.dart';
+
 class UpcyclingDraft {
-  final fields = <String, String>{'quantity': '1'};
+  UpcyclingDraft()
+    : _fields = {'quantity': '1'},
+      requestId = null,
+      savedFabricPhotos = const [],
+      savedReferencePhotos = const [],
+      wantsBatikAccent = false;
+
+  UpcyclingDraft.edit(UpcyclingRequestDetail detail)
+    : _fields = Map.of(detail.formValues),
+      requestId = detail.request.id,
+      savedFabricPhotos = List.of(detail.fabricPhotos),
+      savedReferencePhotos = List.of(detail.referencePhotos),
+      wantsBatikAccent = detail.wantsBatikAccent {
+    for (final (field, options) in [
+      ('current_item_form', upcyclingItemForms),
+      ('fabric', upcyclingFabrics),
+      ('has_batik_pattern', upcyclingPatterns),
+      ('fabric_condition', upcyclingConditions),
+      ('category', upcyclingCategories),
+    ]) {
+      if (!options.containsKey(_fields[field])) _fields.remove(field);
+    }
+    final category = _fields['category'];
+    final product = _fields['product'];
+    if (category == null ||
+        (product != 'LAINNYA' &&
+            !(upcyclingProducts[category]?.containsKey(product) ?? false))) {
+      _fields.remove('product');
+    }
+  }
+
+  final Map<String, String> _fields;
+  final String? requestId;
+  final List<String> savedFabricPhotos;
+  final List<String> savedReferencePhotos;
   List<XFile> fabricPhotos = const [];
   List<XFile> referencePhotos = const [];
-  bool wantsBatikAccent = false;
+  bool wantsBatikAccent;
 
-  String? value(String field) => fields[field];
+  bool get isEditing => requestId != null;
+
+  String? value(String field) => _fields[field];
 
   void update(String field, String? value) {
     if (value == null) {
-      fields.remove(field);
+      _fields.remove(field);
     } else {
-      fields[field] = value;
+      _fields[field] = value;
     }
   }
 
   Map<String, String> toFields() {
     final payload = {
-      for (final entry in fields.entries)
-        if (entry.value.trim().isNotEmpty) entry.key: entry.value.trim(),
+      for (final entry in _fields.entries)
+        if (isEditing || entry.value.trim().isNotEmpty)
+          entry.key: entry.value.trim(),
       'wants_batik_accent': wantsBatikAccent.toString(),
     };
     if (value('current_item_form') != 'OTHER') {

@@ -61,6 +61,8 @@ class UpcyclingRequestDetail {
     this.handoffLocation,
     this.notes,
     this.cancellationReason,
+    this.formValues = const {},
+    this.wantsBatikAccent = false,
   });
 
   factory UpcyclingRequestDetail.fromJson(Map<String, dynamic> json) {
@@ -83,6 +85,12 @@ class UpcyclingRequestDetail {
       handoffLocation: _optionalText(json['fabric_delivery_location']),
       notes: _optionalText(json['notes']),
       cancellationReason: _optionalText(json['cancellation_reason']),
+      formValues: {
+        for (final field in _editableTextFields)
+          field: ?_optionalText(json[field]),
+        'quantity': (json['quantity'] as int).toString(),
+      },
+      wantsBatikAccent: json['wants_batik_accent'] == true,
     );
   }
 
@@ -98,6 +106,25 @@ class UpcyclingRequestDetail {
   final String? handoffLocation;
   final String? notes;
   final String? cancellationReason;
+  final Map<String, String> formValues;
+  final bool wantsBatikAccent;
+
+  static const _editableTextFields = [
+    'current_item_form',
+    'current_item_form_other',
+    'fabric',
+    'fabric_other_description',
+    'has_batik_pattern',
+    'fabric_condition',
+    'fabric_dimensions',
+    'category',
+    'product',
+    'custom_product',
+    'batik_motif',
+    'motif_placement',
+    'notes',
+    'whatsapp',
+  ];
 
   bool get canEdit => request.statusCode == 'PENDING_ASSIGNMENT';
 

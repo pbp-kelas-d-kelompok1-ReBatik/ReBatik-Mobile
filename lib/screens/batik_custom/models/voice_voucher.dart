@@ -22,7 +22,7 @@ class VoiceVoucher {
 const List<VoiceVoucher> kVoiceVouchers = [
   VoiceVoucher(phrase: 'REBATIK MANIS', percent: 5),
   VoiceVoucher(phrase: 'REBATIK JAYA', percent: 5),
-  VoiceVoucher(phrase: 'REBATIK ISTIMEWA DIHATI', percent: 10),
+  VoiceVoucher(phrase: 'REBATIK ISTIMEWA', percent: 10),
   VoiceVoucher(phrase: 'REBATIK BANGGA BERBATIK', percent: 10),
   VoiceVoucher(phrase: 'REBATIK BERKAH NUSANTARA', percent: 10),
   VoiceVoucher(phrase: 'REBATIK INSPIRASI BATIK NUSANTARA', percent: 15),

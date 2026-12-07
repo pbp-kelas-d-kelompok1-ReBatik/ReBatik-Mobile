@@ -166,12 +166,12 @@ void main() {
 
         await tester.tap(find.text('Ajukan Upcycling →'));
         await tester.pumpAndSettle();
-        expect(find.text('Permintaan Saya'), findsOneWidget);
+        expect(find.text('Daftar Permintaan'), findsOneWidget);
         tester.state<NavigatorState>(find.byType(Navigator)).pop();
         await tester.pumpAndSettle();
         await tester.tap(find.text('Upcycling').hitTestable());
         await tester.pumpAndSettle();
-        expect(find.text('Permintaan Saya'), findsOneWidget);
+        expect(find.text('Daftar Permintaan'), findsOneWidget);
         tester.state<NavigatorState>(find.byType(Navigator)).pop();
         await tester.pumpAndSettle();
 

@@ -11,6 +11,8 @@ class PrimaryActionButton extends StatelessWidget {
     required this.onPressed,
     this.trailingIcon,
     this.expand = false,
+    this.padding = const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
+    this.fontSize = 16,
     super.key,
   });
 
@@ -25,6 +27,9 @@ class PrimaryActionButton extends StatelessWidget {
 
   // Membuat tombol memenuhi lebar parent ketika bernilai `true`.
   final bool expand;
+
+  final EdgeInsetsGeometry padding;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +58,7 @@ class PrimaryActionButton extends StatelessWidget {
             hoverColor: AppColors.creamLight.withValues(alpha: 0.08),
             splashColor: AppColors.creamLight.withValues(alpha: 0.16),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
+              padding: padding,
               child: Row(
                 mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -62,10 +67,10 @@ class PrimaryActionButton extends StatelessWidget {
                     child: Text(
                       label,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.creamLight,
                         fontFamily: AppFonts.plusJakartaSans,
-                        fontSize: 16,
+                        fontSize: fontSize,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/upcycling/upcycling_page.dart';
+import 'package:rebatik_mobile/screens/upcycling/upcycling_request.dart';
 import 'package:rebatik_mobile/screens/upcycling/upcycling_request_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -284,4 +285,98 @@ void main() {
       expect(tester.takeException(), isNull);
     }, () => client);
   });
+
+  testWidgets(
+    'Rencana penyerahan kain tersimpan di detail tanpa mengubah status',
+    (tester) async {
+      AuthSession.current = const AuthUser(username: 'rani');
+      AuthSession.sessionId = 'test-session';
+      AuthSession.csrfToken = 'test-csrf';
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 700);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      const id = '972ae928-c36c-4c8b-89aa-071d9a2a3bed';
+      http.Request? saveRequest;
+      var refreshes = 0;
+      final client = MockClient((request) async {
+        final saved = request.method == 'POST';
+        if (saved) saveRequest = request;
+        return http.Response(
+          jsonEncode({
+            'id': id,
+            'reference_code': 'UPC-001',
+            'product_name': 'Pouch',
+            'fabric_label': 'Denim/jeans',
+            'quantity': 1,
+            'created_at': '2026-12-07T06:34:00Z',
+            'status': 'AWAITING_FABRIC',
+            'status_label': 'Menunggu kain diserahkan',
+            'status_timeline': [],
+            if (saved) ...{
+              'fabric_delivery_method': 'SELF_SHIP',
+              'fabric_delivery_method_label': 'Kirim kain sendiri',
+              'fabric_delivery_location': 'Bisa dikirim hari Senin.',
+            },
+          }),
+          200,
+        );
+      });
+
+      await http.runWithClient(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: UpcyclingRequestPage(
+              requestId: id,
+              onChanged: () => refreshes++,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final save = find.text('Simpan rencana penyerahan');
+        await tester.ensureVisible(save);
+        await tester.pumpAndSettle();
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        expect(find.text('Pilih cara menyerahkan kain.'), findsOneWidget);
+        expect(saveRequest, isNull);
+
+        final method = find.byType(
+          DropdownButtonFormField<FabricHandoffMethod>,
+        );
+        await tester.ensureVisible(method);
+        await tester.pumpAndSettle();
+        await tester.tap(method);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Kirim kain sendiri').hitTestable().last);
+        await tester.pumpAndSettle();
+        final note = find.byType(TextFormField);
+        await tester.ensureVisible(note);
+        await tester.enterText(note, 'Bisa dikirim hari Senin.');
+        await tester.ensureVisible(save);
+        await tester.pumpAndSettle();
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+
+        expect(
+          saveRequest?.url.path,
+          '/api/v1/upcycling/requests/$id/fabric-handoff/',
+        );
+        expect(saveRequest?.headers['x-csrftoken'], 'test-csrf');
+        expect(jsonDecode(saveRequest!.body), {
+          'fabric_delivery_method': 'SELF_SHIP',
+          'fabric_delivery_location': 'Bisa dikirim hari Senin.',
+        });
+        expect(refreshes, 1);
+        expect(find.text('Menunggu kain diserahkan'), findsOneWidget);
+        expect(
+          find.text('Kirim kain sendiri · Bisa dikirim hari Senin.'),
+          findsOneWidget,
+        );
+        expect(find.text('Rencana penyerahan kain disimpan.'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }, () => client);
+    },
+  );
 }

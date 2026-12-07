@@ -10,6 +10,7 @@ import '../../widgets/rebatik_bottom_nav.dart';
 import '../marketplace/widgets/async_states.dart';
 import 'upcycling_fabric_image.dart';
 import 'upcycling_form_page.dart';
+import 'upcycling_handoff_form.dart';
 import 'upcycling_hero.dart';
 import 'upcycling_request.dart';
 import 'upcycling_service.dart';
@@ -33,7 +34,7 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
   late Future<UpcyclingRequestDetail> _detail = _service.fetchRequest(
     widget.requestId,
   );
-  bool _cancelling = false;
+  _DetailAction? _activeAction;
 
   Future<void> _edit(UpcyclingRequestDetail detail) async {
     final saved = await Navigator.of(context).push<bool>(
@@ -48,6 +49,7 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
   }
 
   Future<void> _confirmCancellation() async {
+    if (_activeAction != null) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -69,18 +71,38 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
     );
     if (!mounted || confirmed != true) return;
 
+    await _runAction(
+      _DetailAction.cancel,
+      () => _service.cancelRequest(widget.requestId),
+      'Permintaan berhasil dibatalkan.',
+    );
+  }
+
+  Future<void> _saveHandoff(FabricHandoffMethod method, String note) {
+    return _runAction(
+      _DetailAction.saveHandoff,
+      () => _service.saveFabricHandoff(widget.requestId, method, note),
+      'Rencana penyerahan kain disimpan.',
+    );
+  }
+
+  Future<void> _runAction(
+    _DetailAction action,
+    Future<UpcyclingRequestDetail> Function() submit,
+    String successMessage,
+  ) async {
+    if (_activeAction != null) return;
     final onChanged = widget.onChanged;
-    setState(() => _cancelling = true);
+    setState(() => _activeAction = action);
     try {
-      final detail = await _service.cancelRequest(widget.requestId);
+      final detail = await submit();
       onChanged?.call();
       if (!mounted) return;
       setState(() {
         _detail = Future.value(detail);
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Permintaan berhasil dibatalkan.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(successMessage)));
     } on UpcyclingException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -90,7 +112,7 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
         ),
       );
     } finally {
-      if (mounted) setState(() => _cancelling = false);
+      if (mounted) setState(() => _activeAction = null);
     }
   }
 
@@ -168,9 +190,10 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
                                 }
                                 return _RequestDetails(
                                   detail: snapshot.requireData,
-                                  cancelling: _cancelling,
+                                  activeAction: _activeAction,
                                   onEdit: () => _edit(snapshot.requireData),
                                   onCancel: _confirmCancellation,
+                                  onSaveHandoff: _saveHandoff,
                                 );
                               },
                             ),
@@ -189,6 +212,8 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
   }
 }
 
+enum _DetailAction { cancel, saveHandoff }
+
 const _sectionStyle = TextStyle(
   fontFamily: AppFonts.garamond,
   fontSize: 24,
@@ -199,15 +224,17 @@ const _sectionStyle = TextStyle(
 class _RequestDetails extends StatelessWidget {
   const _RequestDetails({
     required this.detail,
-    required this.cancelling,
+    required this.activeAction,
     required this.onEdit,
     required this.onCancel,
+    required this.onSaveHandoff,
   });
 
   final UpcyclingRequestDetail detail;
-  final bool cancelling;
+  final _DetailAction? activeAction;
   final VoidCallback onEdit;
   final VoidCallback onCancel;
+  final void Function(FabricHandoffMethod method, String note) onSaveHandoff;
 
   @override
   Widget build(BuildContext context) {
@@ -235,6 +262,15 @@ class _RequestDetails extends StatelessWidget {
           title: 'Status',
           children: [
             if (detail.timeline.isEmpty) Text(request.status),
+            if (detail.awaitsFabric) ...[
+              UpcyclingHandoffForm(
+                key: ValueKey((detail.handoffMethod, detail.handoffLocation)),
+                detail: detail,
+                saving: activeAction == _DetailAction.saveHandoff,
+                onSave: activeAction == null ? onSaveHandoff : null,
+              ),
+              const Divider(height: 24, color: AppColors.upcyclingCardBorder),
+            ],
             for (final step in detail.timeline) _StatusStep(step: step),
             const Align(
               alignment: Alignment.centerRight,
@@ -262,19 +298,23 @@ class _RequestDetails extends StatelessWidget {
         ],
         if (detail.canEdit) ...[
           OutlinedButton(
-            onPressed: cancelling ? null : onEdit,
+            onPressed: activeAction == null ? onEdit : null,
             child: const Text('Edit permintaan'),
           ),
           const SizedBox(height: 8),
         ],
         if (detail.canCancel) ...[
           OutlinedButton(
-            onPressed: cancelling ? null : onCancel,
+            onPressed: activeAction == null ? onCancel : null,
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.statusCancelledText,
               side: const BorderSide(color: AppColors.statusCancelledText),
             ),
-            child: Text(cancelling ? 'Membatalkan…' : 'Batalkan permintaan'),
+            child: Text(
+              activeAction == _DetailAction.cancel
+                  ? 'Membatalkan…'
+                  : 'Batalkan permintaan',
+            ),
           ),
           const SizedBox(height: 8),
         ],

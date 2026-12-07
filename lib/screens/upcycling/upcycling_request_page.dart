@@ -13,6 +13,7 @@ import 'upcycling_fabric_image.dart';
 import 'upcycling_form_page.dart';
 import 'upcycling_handoff_form.dart';
 import 'upcycling_hero.dart';
+import 'upcycling_product_delivery_form.dart';
 import 'upcycling_request.dart';
 import 'upcycling_service.dart';
 
@@ -113,6 +114,32 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
       _DetailAction.saveHandoff,
       () => _service.saveFabricHandoff(widget.requestId, method, note),
       'Rencana penyerahan kain disimpan.',
+    );
+  }
+
+  Future<void> _saveProductDelivery(
+    ProductDeliveryMethod method,
+    String address,
+  ) {
+    return _runAction(
+      _DetailAction.saveProductDelivery,
+      () => _service.saveProductDelivery(widget.requestId, method, address),
+      'Detail penerimaan disimpan. Produksi dimulai.',
+    );
+  }
+
+  Future<void> _confirmReceipt() async {
+    if (_activeAction != null) return;
+    final confirmed = await _confirmAction(
+      title: 'Konfirmasi produk diterima?',
+      message: 'Pastikan produk sudah diterima. Konfirmasi ini akan menyelesaikan permintaan.',
+      actionLabel: 'Ya, sudah diterima',
+    );
+    if (!mounted || confirmed != true) return;
+    await _runAction(
+      _DetailAction.confirmReceipt,
+      () => _service.confirmCompletion(widget.requestId),
+      'Penerimaan produk dikonfirmasi. Permintaan selesai.',
     );
   }
 
@@ -225,6 +252,8 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
                                   onCancel: _confirmCancellation,
                                   onSaveHandoff: _saveHandoff,
                                   onReviewQuote: _reviewQuote,
+                                  onSaveProductDelivery: _saveProductDelivery,
+                                  onConfirmReceipt: _confirmReceipt,
                                 );
                               },
                             ),
@@ -243,7 +272,14 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
   }
 }
 
-enum _DetailAction { cancel, saveHandoff, approveQuote, rejectQuote }
+enum _DetailAction {
+  cancel,
+  saveHandoff,
+  approveQuote,
+  rejectQuote,
+  saveProductDelivery,
+  confirmReceipt,
+}
 
 String _formatQuoteAmount(double amount) {
   final hundredths = (amount * 100).round();
@@ -269,6 +305,8 @@ class _RequestDetails extends StatelessWidget {
     required this.onCancel,
     required this.onSaveHandoff,
     required this.onReviewQuote,
+    required this.onSaveProductDelivery,
+    required this.onConfirmReceipt,
   });
 
   final UpcyclingRequestDetail detail;
@@ -277,6 +315,9 @@ class _RequestDetails extends StatelessWidget {
   final VoidCallback onCancel;
   final void Function(FabricHandoffMethod method, String note) onSaveHandoff;
   final void Function(UpcyclingQuote quote, bool approve) onReviewQuote;
+  final void Function(ProductDeliveryMethod method, String address)
+  onSaveProductDelivery;
+  final VoidCallback onConfirmReceipt;
 
   @override
   Widget build(BuildContext context) {
@@ -338,6 +379,19 @@ class _RequestDetails extends StatelessWidget {
             onReview: (approve) => onReviewQuote(quote, approve),
           ),
         ],
+        if (detail.awaitsDeliveryDetails) ...[
+          const SizedBox(height: 14),
+          _DetailSection(
+            title: 'Detail Penerimaan Produk',
+            children: [
+              UpcyclingProductDeliveryForm(
+                saving: activeAction == _DetailAction.saveProductDelivery,
+                detail: detail,
+                onSave: activeAction == null ? onSaveProductDelivery : null,
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 14),
         _RequestSummary(detail: detail),
         const Divider(height: 28, color: AppColors.upcyclingCardBorder),
@@ -367,6 +421,18 @@ class _RequestDetails extends StatelessWidget {
                   ? 'Membatalkan…'
                   : 'Batalkan permintaan',
             ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (detail.canConfirmReceipt) ...[
+          PrimaryActionButton(
+            label: activeAction == _DetailAction.confirmReceipt
+                ? 'Mengonfirmasi…'
+                : 'Konfirmasi produk diterima',
+            onPressed: activeAction == null ? onConfirmReceipt : null,
+            expand: true,
+            fontSize: 14,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
           ),
           const SizedBox(height: 8),
         ],
@@ -565,6 +631,12 @@ class _RequestSummary extends StatelessWidget {
       'Catatan': detail.notes,
       'Alasan pembatalan': detail.cancellationReason,
       'Pengembalian kain': detail.returnStatus,
+      'Cara menerima produk': detail.deliveryMethod?.label,
+      if (detail.deliveryAddress != null)
+        (detail.deliveryMethod == ProductDeliveryMethod.dropOff
+                ? 'Lokasi pengambilan'
+                : 'Alamat pengiriman'):
+            detail.deliveryAddress,
     };
     return _DetailSection(
       title: 'Ringkasan',

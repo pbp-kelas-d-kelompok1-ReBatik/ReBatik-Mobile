@@ -334,7 +334,7 @@ Untuk backend lokal, gunakan `http://127.0.0.1:8000` di Chrome atau
 | Perintah | Kegunaan |
 |----------|----------|
 | `flutter analyze` | Memeriksa kualitas kode |
-| `flutter test --dart-define=API_BASE_URL=https://rebatik.test` | Menjalankan tes dengan respons API tiruan |
+| `flutter test` | Menjalankan tes dengan respons API tiruan (alamat dasar tiruan diatur otomatis di `test/flutter_test_config.dart`) |
 | `flutter build apk --release --dart-define-from-file=env.json` | Membangun APK rilis dengan konfigurasi tim |
 
 ## Troubleshooting & Masalah Umum
@@ -352,8 +352,6 @@ Untuk backend lokal, gunakan `http://127.0.0.1:8000` di Chrome atau
 
 | | |
 |---|---|
-| **Desain UI/UX** | [Figma ReBatik-Mobile](https://www.figma.com/design/Jo15oAt9etr5PZceX6ujjN/Untitled?node-id=0-1&t=UvE7ueFds1UIqElk-1) |
+| **Desain UI/UX** | [Figma ReBatik-Mobile](https://www.figma.com/team_invite/redeem/xncR93E4zlnRJtCDqu4D7p?t=LXe1ZVPkQu6McFi1-21) |
 | **Website dan sumber data** | [alisa-selvia-rebatik.pws.cs.ui.ac.id](https://alisa-selvia-rebatik.pws.cs.ui.ac.id/) |
 | **APK** | Menyusul menjelang pengumpulan akhir |
-
-

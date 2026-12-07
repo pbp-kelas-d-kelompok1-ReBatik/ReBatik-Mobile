@@ -3,18 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/screens/batik_story/widgets/story_ornaments.dart';
 
-const Color _switchOn = Color(0xFFB4560C);
-const Color _switchOff = Color(0xFFE2D3CA);
-const Color _tileBorder = Color(0xFFF0DCC4);
-const Color _tileIconBg = Color(0xFFFCE6C9);
+const Color _switchOn = AppColors.settingsSwitchOn;
+const Color _switchOff = AppColors.settingsSwitchOff;
+const Color _tileBorder = AppColors.settingsOutline;
+const Color _tileIconBg = AppColors.settingsIconSurface;
 
-/// App bar mahoni + logo.
-AppBar settingsAppBar({
-  required Widget leading,
-  Widget? action,
-}) {
+// App bar mahoni + logo.
+AppBar settingsAppBar({required Widget leading, Widget? action}) {
   return AppBar(
     automaticallyImplyLeading: false,
     backgroundColor: AppColors.storyMahogany,
@@ -49,7 +47,7 @@ AppBar settingsAppBar({
                 fontSize: 28,
                 height: 1,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFFFFF4E2),
+                color: AppColors.navbarCream,
               ),
             ),
             Text(
@@ -65,18 +63,17 @@ AppBar settingsAppBar({
         ),
       ],
     ),
-    // ignore: use_null_aware_elements
-    actions: [if (action != null) action, const SizedBox(width: 8)],
+    actions: [?action, const SizedBox(width: 8)],
   );
 }
 
-/// Lembar krem melengkung dengan ornamen.
+// Lembar konten dengan sudut atas melengkung.
 class SettingsSheet extends StatelessWidget {
   const SettingsSheet({super.key, required this.child, this.bottom});
 
   final Widget child;
 
-  /// Widget di bawah (mis. tombol Simpan).
+  // Widget di bawah (mis. tombol Simpan).
   final Widget? bottom;
 
   @override
@@ -85,67 +82,15 @@ class SettingsSheet extends StatelessWidget {
       color: AppColors.storyMahogany,
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.storySheetTop, AppColors.storySheetBottom],
-            ),
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                top: 8,
-                left: -10,
-                child: Opacity(
-                  opacity: 0.9,
-                  child: Image.asset(
-                    AppAssets.cloudLeft,
-                    width: 120,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-              ),
-              const Positioned(
-                top: 0,
-                right: 0,
-                child: TempleSilhouette(width: 150),
-              ),
-              const Positioned(
-                bottom: 0,
-                left: 0,
-                child: StoryOrnament(
-                  alignment: Alignment.bottomLeft,
-                  width: 120,
-                  height: 120,
-                ),
-              ),
-              const Positioned(
-                bottom: 0,
-                right: 0,
-                child: StoryOrnament(
-                  alignment: Alignment.bottomRight,
-                  width: 120,
-                  height: 120,
-                ),
-              ),
-              Column(
-                children: [
-                  Expanded(child: child),
-                  // ignore: use_null_aware_elements
-                  if (bottom != null) bottom!,
-                ],
-              ),
-            ],
-          ),
+        child: ReBatikBackdrop(
+          child: Column(children: [Expanded(child: child), ?bottom]),
         ),
       ),
     );
   }
 }
 
-/// Judul halaman + pemisah + subjudul.
+// Judul halaman + pemisah + subjudul.
 class SettingsHeading extends StatelessWidget {
   const SettingsHeading({
     super.key,
@@ -205,7 +150,7 @@ class SettingsHeading extends StatelessWidget {
   }
 }
 
-/// Switch gaya mockup.
+// Switch gaya mockup.
 class SettingsSwitch extends StatelessWidget {
   const SettingsSwitch({
     super.key,
@@ -235,7 +180,7 @@ class SettingsSwitch extends StatelessWidget {
   }
 }
 
-/// Kartu menu: ikon, judul, keterangan, aksi.
+// Kartu menu: ikon, judul, keterangan, aksi.
 class SettingsTile extends StatelessWidget {
   const SettingsTile({
     super.key,
@@ -252,7 +197,7 @@ class SettingsTile extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  /// Kalau null dan ada [onTap], tampil panah.
+  // Kalau null dan ada [onTap], tampil panah.
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool danger;
@@ -260,8 +205,8 @@ class SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = danger ? const Color(0xFFC4161C) : AppColors.storyInk;
-    final iconColor = danger ? const Color(0xFFB3261E) : AppColors.storyInk;
+    final titleColor = danger ? AppColors.settingsDangerText : AppColors.storyInk;
+    final iconColor = danger ? AppColors.settingsDangerIcon : AppColors.storyInk;
     final end =
         trailing ??
         (onTap != null
@@ -271,7 +216,7 @@ class SettingsTile extends StatelessWidget {
     return Opacity(
       opacity: dimmed ? 0.5 : 1,
       child: Material(
-        color: danger ? const Color(0xFFFCE6E4) : const Color(0xFFFFF8EE),
+        color: danger ? AppColors.settingsDangerSurface : AppColors.storyCard,
         borderRadius: BorderRadius.circular(24),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
@@ -281,11 +226,11 @@ class SettingsTile extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: danger ? const Color(0xFFF1CFCB) : _tileBorder,
+                color: danger ? AppColors.settingsDangerOutline : _tileBorder,
               ),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x1A5A2512),
+                  color: AppColors.settingsTileShadow,
                   blurRadius: 8,
                   offset: Offset(0, 3),
                 ),
@@ -297,7 +242,7 @@ class SettingsTile extends StatelessWidget {
                   width: 54,
                   height: 54,
                   decoration: BoxDecoration(
-                    color: danger ? const Color(0xFFFAD3CF) : _tileIconBg,
+                    color: danger ? AppColors.settingsDangerIconSurface : _tileIconBg,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(icon, size: 30, color: iconColor),

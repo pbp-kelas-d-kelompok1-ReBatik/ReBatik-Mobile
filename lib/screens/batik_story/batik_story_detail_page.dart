@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
+import '../../core/widgets/rebatik_backdrop.dart';
 import '../auth/services/auth_service.dart';
 import 'models/story_motif.dart';
 import 'services/batik_story_service.dart';
@@ -12,7 +14,7 @@ import 'widgets/story_dialogs.dart';
 import 'widgets/story_ornaments.dart';
 import 'widgets/story_share_sheet.dart';
 
-/// Halaman detail cerita motif (Sejarah, Filosofi, Makna).
+// Halaman detail cerita motif (Sejarah, Filosofi, Makna).
 class BatikStoryDetailPage extends StatefulWidget {
   const BatikStoryDetailPage({
     super.key,
@@ -21,11 +23,11 @@ class BatikStoryDetailPage extends StatefulWidget {
     this.onChanged,
   });
 
-  /// Data awal dari daftar.
+  // Data awal dari daftar.
   final StoryMotif motif;
   final BatikStoryService? service;
 
-  /// Dipanggil saat data berubah biar daftar ikut update.
+  // Dipanggil saat data berubah biar daftar ikut update.
   final ValueChanged<StoryMotif>? onChanged;
 
   @override
@@ -44,7 +46,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
     _refresh();
   }
 
-  /// Muat data terbaru, kalau gagal pakai data awal.
+  // Muat data terbaru, kalau gagal pakai data awal.
   Future<void> _refresh() async {
     try {
       final fresh = await _service.fetchMotif(widget.motif.id);
@@ -95,6 +97,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
     final intro = wordCount > 30 ? truncateWords(motif.description, 30) : '';
 
     return Scaffold(
+      bottomNavigationBar: const ReBatikBottomNav(selected: ReBatikTab.story),
       backgroundColor: AppColors.storyMahogany,
       appBar: storyAppBar(
         title: 'Cerita Batik',
@@ -120,14 +123,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
       ),
       body: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.storySheetTop, AppColors.storySheetBottom],
-            ),
-          ),
+        child: ReBatikBackdrop(
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,7 +182,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
   }
 }
 
-/// Tepi bawah gelombang.
+// Tepi bawah gelombang.
 class _WaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -284,7 +280,7 @@ class _Tag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFFBDDA8),
+        color: AppColors.storyTagSurface,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
@@ -308,7 +304,7 @@ class _QuoteBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF6E8),
+        color: AppColors.storyPanel,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.storyGold, width: 1.2),
       ),
@@ -378,12 +374,12 @@ class _TabBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF6E8),
+        color: AppColors.storyPanel,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: AppColors.storyCardBorder),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x1F6B2B14),
+            color: AppColors.storyPanelShadow,
             blurRadius: 8,
             offset: Offset(0, 3),
           ),
@@ -421,7 +417,7 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? const Color(0xFFFFF4E2) : AppColors.storyMahogany;
+    final color = selected ? AppColors.navbarCream : AppColors.storyMahogany;
     return Semantics(
       button: true,
       selected: selected,
@@ -473,7 +469,9 @@ class _TabContent extends StatelessWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return AnimatedSwitcher(
-      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
       child: Row(
         key: ValueKey(tab),
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -545,14 +543,11 @@ class _BackButton extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AppColors.storyMahoganyLight,
-              AppColors.storyMahoganyDark,
-            ],
+            colors: [AppColors.storyMahoganyLight, AppColors.storyMahoganyDark],
           ),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x4D000000),
+              color: AppColors.darkControlShadow,
               blurRadius: 10,
               offset: Offset(0, 5),
             ),
@@ -562,18 +557,11 @@ class _BackButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           onTap: onPressed,
           child: const Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.arrow_back,
-                  size: 20,
-                  color: Color(0xFFFFF4E2),
-                ),
+                Icon(Icons.arrow_back, size: 20, color: AppColors.navbarCream),
                 SizedBox(width: 12),
                 Flexible(
                   child: Text(
@@ -584,7 +572,7 @@ class _BackButton extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFFFFF4E2),
+                      color: AppColors.navbarCream,
                     ),
                   ),
                 ),

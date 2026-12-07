@@ -4,7 +4,7 @@ import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/widgets/primary_action_button.dart';
 
-/// Tampilan error dengan maskot dan tombol "Coba Lagi" untuk data dari API.
+/// Tampilan error dengan maskot dan tombol "Coba lagi" untuk data dari API.
 class ErrorRetry extends StatelessWidget {
   const ErrorRetry({super.key, required this.message, required this.onRetry});
 
@@ -18,7 +18,7 @@ class ErrorRetry extends StatelessWidget {
       title: 'Gagal memuat data',
       message: message,
       action: PrimaryActionButton(
-        label: 'Coba Lagi',
+        label: 'Coba lagi',
         trailingIcon: Icons.refresh,
         onPressed: onRetry,
       ),

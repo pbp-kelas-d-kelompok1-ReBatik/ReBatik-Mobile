@@ -5,7 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import 'story_ornaments.dart';
 
-/// Hero halaman: foto kain, teks, tombol jelajah.
+// Hero halaman: foto kain, teks, tombol jelajah.
 class StoryHero extends StatelessWidget {
   const StoryHero({super.key, required this.onExplore});
 
@@ -47,10 +47,10 @@ class StoryHero extends StatelessWidget {
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: [
-                      Color(0xF23A180B),
-                      Color(0xD93A180B),
-                      Color(0x663A180B),
-                      Color(0x00000000),
+                      AppColors.storyHeroShade,
+                      AppColors.storyHeroShadeMiddle,
+                      AppColors.storyHeroShadeSoft,
+                      Colors.transparent,
                     ],
                     stops: [0, 0.42, 0.68, 1],
                   ),
@@ -89,7 +89,7 @@ class StoryHero extends StatelessWidget {
                           children: [
                             TextSpan(
                               text: 'BATIK ',
-                              style: TextStyle(color: Color(0xFFFFF4E2)),
+                              style: TextStyle(color: AppColors.navbarCream),
                             ),
                             TextSpan(
                               text: 'STORY',
@@ -117,7 +117,7 @@ class StoryHero extends StatelessWidget {
                       'Temukan makna, sejarah, dan nilai budaya yang terus '
                       'hidup dalam setiap helai kain.',
                       style: TextStyle(
-                        color: Color(0xFFFFEEDB),
+                        color: AppColors.storyHeroText,
                         fontSize: 13,
                         height: 1.4,
                       ),
@@ -150,11 +150,11 @@ class _ExploreButton extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFFFD27A), Color(0xFFF0A93A)],
+            colors: [AppColors.storyActionStart, AppColors.storyActionEnd],
           ),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x55000000),
+              color: AppColors.deepBlackShadow,
               blurRadius: 8,
               offset: Offset(0, 3),
             ),

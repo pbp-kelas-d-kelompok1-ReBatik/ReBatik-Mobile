@@ -4,11 +4,11 @@ import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/screens/batik_story/widgets/story_ornaments.dart';
 
-/// Dialog hapus akun, true kalau user tekan Hapus Akun.
+// Dialog hapus akun, true kalau user tekan Hapus Akun.
 Future<bool> showDeleteAccountDialog(BuildContext context) async {
   final result = await showDialog<bool>(
     context: context,
-    barrierColor: const Color(0x99402B1F),
+    barrierColor: AppColors.deleteAccountScrim,
     builder: (_) => const _DeleteAccountDialog(),
   );
   return result ?? false;
@@ -34,12 +34,12 @@ class _DeleteAccountDialog extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFF3E0), Color(0xFFFEEBD0)],
+                colors: [AppColors.dialogSurface, AppColors.deleteDialogShade],
               ),
               border: Border.all(color: AppColors.storyGold, width: 3),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x55000000),
+                  color: AppColors.deepBlackShadow,
                   blurRadius: 20,
                   offset: Offset(0, 8),
                 ),
@@ -133,7 +133,7 @@ class _DeleteAccountDialog extends StatelessWidget {
                                     Navigator.of(context).pop(false),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppColors.storyInk,
-                                  backgroundColor: const Color(0xFFFFF1DC),
+                                  backgroundColor: AppColors.headerSurface,
                                   side: const BorderSide(
                                     color: AppColors.storyGoldDeep,
                                     width: 1.6,
@@ -160,13 +160,13 @@ class _DeleteAccountDialog extends StatelessWidget {
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
                                     colors: [
-                                      Color(0xFFB8403A),
-                                      Color(0xFF8A1B16),
+                                      AppColors.deleteButtonStart,
+                                      AppColors.deleteButtonEnd,
                                     ],
                                   ),
                                   boxShadow: const [
                                     BoxShadow(
-                                      color: Color(0x4D8A1B16),
+                                      color: AppColors.deleteButtonShadow,
                                       blurRadius: 8,
                                       offset: Offset(0, 4),
                                     ),
@@ -213,7 +213,7 @@ class _DeleteAccountDialog extends StatelessWidget {
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
-                  colors: [Color(0xFFFFE2B0), Color(0x00FFE2B0)],
+                  colors: [AppColors.deleteDialogGlow, AppColors.deleteDialogGlowFade],
                 ),
               ),
               child: Image.asset(AppAssets.cryingMascot, fit: BoxFit.contain),
@@ -224,7 +224,7 @@ class _DeleteAccountDialog extends StatelessWidget {
             top: 50,
             right: -4,
             child: Material(
-              color: const Color(0xFFFFF3E0),
+              color: AppColors.dialogSurface,
               shape: const CircleBorder(),
               elevation: 3,
               child: InkWell(
@@ -253,7 +253,7 @@ class _TitleBadge extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFFBE4BE), Color(0xFFF1CF9B)],
+          colors: [AppColors.deleteIconStart, AppColors.deleteIconEnd],
         ),
         border: Border.all(color: AppColors.storyGoldDeep, width: 1.6),
       ),

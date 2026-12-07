@@ -9,7 +9,7 @@ import 'recommended_motifs_page.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Langkah 3: pilih palet warna.
+// Langkah 3: pilih palet warna.
 class ExploreColorsPage extends StatefulWidget {
   const ExploreColorsPage({required this.flow, this.service, super.key});
 
@@ -45,8 +45,6 @@ class _ExploreColorsPageState extends State<ExploreColorsPage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Batik Custom',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: FutureBuilder<List<ColorPaletteOption>>(
         future: _future,
         builder: (context, snapshot) {

@@ -7,16 +7,19 @@ import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_scaffold.dart';
 import '../../core/constants/app_assets.dart';
 import 'models/custom_models.dart';
+import 'models/voice_voucher.dart';
 import '../notifications/notification_store.dart';
-import 'order_confirmation_page.dart';
+import 'payment_instruction_page.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/custom_decor.dart';
 import 'widgets/custom_widgets.dart';
+import 'widgets/payment_method_selector.dart';
+import 'widgets/voice_voucher_card.dart';
 
 final RegExp _phonePattern = RegExp(r'^\+?[0-9\s\-]{8,30}$');
 final RegExp _postalPattern = RegExp(r'^\d{4,10}$');
 
-/// Validasi nomor telepon.
+// Validasi nomor telepon.
 String? validatePhone(String? value) {
   final text = (value ?? '').trim();
   if (text.isEmpty) return 'Nomor telepon wajib diisi.';
@@ -24,7 +27,7 @@ String? validatePhone(String? value) {
   return null;
 }
 
-/// Validasi kode pos.
+// Validasi kode pos.
 String? validatePostalCode(String? value) {
   final text = (value ?? '').trim();
   if (text.isEmpty) return 'Kode pos wajib diisi.';
@@ -32,7 +35,7 @@ String? validatePostalCode(String? value) {
   return null;
 }
 
-/// Form pesanan batik custom.
+// Form pesanan batik custom.
 class OrderFormPage extends StatefulWidget {
   const OrderFormPage({
     required this.motif,
@@ -77,6 +80,7 @@ class _OrderFormPageState extends State<OrderFormPage> {
   String _fit = '';
   String _placement = '';
   String? _payment;
+  String? _paymentError;
 
   List<ProductOption> _options = const [];
   ProductOption? _selectedOption;
@@ -87,10 +91,24 @@ class _OrderFormPageState extends State<OrderFormPage> {
   Map<String, String> _serverErrors = {};
   bool _submitting = false;
 
+  // Voucher suara yang dibagikan acak ke pengguna ini.
+  VoiceVoucher? _voucher;
+  bool _voucherClaimed = false;
+
   @override
   void initState() {
     super.initState();
     _loadOptions();
+    _loadVoucher();
+  }
+
+  Future<void> _loadVoucher() async {
+    try {
+      final voucher = await loadAssignedVoucher();
+      if (mounted) setState(() => _voucher = voucher);
+    } catch (_) {
+      // Tanpa voucher, form tetap bisa dipakai.
+    }
   }
 
   @override
@@ -117,6 +135,33 @@ class _OrderFormPageState extends State<OrderFormPage> {
   int? get _unitPrice {
     if (_options.isEmpty) return null;
     return _selectedOption?.price ?? _options.first.price;
+  }
+
+  // Voucher berhasil diklaim: tandai dan kirim notifikasi ke lonceng.
+  void _onVoucherClaimed() {
+    final voucher = _voucher;
+    if (_voucherClaimed || voucher == null) return;
+    setState(() => _voucherClaimed = true);
+    NotificationStore.add(
+      AppNotification(
+        key: 'voucher-${voucher.code}-${DateTime.now().millisecondsSinceEpoch}',
+        kind: NotificationKind.promo,
+        icon: Icons.local_offer_outlined,
+        title: 'Voucher Berhasil Diklaim 🎉',
+        message:
+            'Voucher "${voucher.phrase}" aktif: diskon ${voucher.percent}% '
+            'untuk pesanan Batik Custom kamu.',
+        createdAt: DateTime.now(),
+      ),
+    );
+  }
+
+  // Potongan harga dari voucher yang sudah diklaim.
+  int get _discount {
+    final voucher = _voucher;
+    final price = _unitPrice;
+    if (!_voucherClaimed || voucher == null || price == null) return 0;
+    return voucher.discountFor(price * (_quantityValue < 1 ? 1 : _quantityValue));
   }
 
   Future<void> _loadOptions() async {
@@ -224,9 +269,10 @@ class _OrderFormPageState extends State<OrderFormPage> {
       _optionRequiredError = _selectedOption == null
           ? 'Pilih model produk.'
           : null;
+      _paymentError = _payment == null ? 'Pilih metode pembayaran.' : null;
     });
     final formValid = _formKey.currentState!.validate();
-    if (!formValid || _selectedOption == null) {
+    if (!formValid || _selectedOption == null || _payment == null) {
       showCustomSnack(context, 'Periksa kembali kolom yang ditandai.');
       return;
     }
@@ -259,15 +305,15 @@ class _OrderFormPageState extends State<OrderFormPage> {
           district: _district.text.trim(),
           postalCode: _postal.text.trim(),
           paymentMethod: _payment!,
+          voucherCode: _voucherClaimed ? _voucher?.code : null,
         ),
       );
       // Pesanan baru langsung jadi notifikasi.
       NotificationStore.recordOrder(order, fresh: true);
+      if (_voucherClaimed) clearAssignedVoucher();
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => OrderConfirmationPage(order: order),
-        ),
+        MaterialPageRoute(builder: (_) => PaymentInstructionPage(order: order)),
       );
     } on BatikCustomException catch (e) {
       if (!mounted) return;
@@ -400,283 +446,317 @@ class _OrderFormPageState extends State<OrderFormPage> {
 
     return ReBatikScaffold(
       title: 'Pemesanan',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: OrnamentBackdrop(
         child: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            16,
-            16,
-            16,
-            OrnamentBackdrop.bottomPadding,
-          ),
-          children: [
-            const CustomHeader(
-              eyebrow: 'CUSTOM ORDER',
-              title: 'Wujudkan Batik Pilihanmu',
-              subtitle:
-                  'Pilih detail produk, tentukan model custom, lalu lengkapi pengirimanmu.',
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              OrnamentBackdrop.bottomPadding,
             ),
-            const SizedBox(height: 16),
-            SectionCard(
-              title: 'Detail Desain',
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  NetImage(
-                    url: widget.motif.imageUrl,
-                    width: 84,
-                    height: 84,
-                    radius: 10,
-                    icon: Icons.texture,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        InfoRow(
-                          'Motif Pilihan',
-                          widget.motif.name,
-                          colon: true,
-                          labelWidth: 84,
-                        ),
-                        InfoRow(
-                          'Palet Warna',
-                          widget.palette?.name ?? 'Palet pilihan',
-                          colon: true,
-                          labelWidth: 84,
-                        ),
-                        InfoRow(
-                          'Style',
-                          widget.styleName.isEmpty
-                              ? 'Personal Style'
-                              : widget.styleName,
-                          colon: true,
-                          labelWidth: 84,
-                        ),
-                        InfoRow(
-                          'Tata Letak',
-                          kLayouts[widget.settings.layout] ??
-                              widget.settings.layout,
-                          colon: true,
-                          labelWidth: 84,
-                        ),
-                        InfoRow(
-                          'Ukuran Motif',
-                          '${widget.settings.scale}%',
-                          colon: true,
-                          labelWidth: 84,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+            children: [
+              const CustomHeader(
+                eyebrow: 'CUSTOM ORDER',
+                title: 'Wujudkan Batik Pilihanmu',
+                subtitle: 'Pilih detail produk, tentukan model custom, lalu lengkapi pengirimanmu.',
               ),
-            ),
-            SectionCard(
-              title: '01. Pilih Produk',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _dropdown(
-                    'product_type',
-                    'Jenis Produk *',
-                    kProductTypes,
-                    _productType,
-                    (v) => _onProductTypeChanged(v),
-                  ),
-                  const Text(
-                    'Model Produk *',
-                    style: TextStyle(
-                      color: AppColors.brownDark,
-                      fontWeight: FontWeight.bold,
+              const SizedBox(height: 16),
+              SectionCard(
+                title: 'Detail Desain',
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    NetImage(
+                      url: widget.motif.imageUrl,
+                      width: 84,
+                      height: 84,
+                      radius: 10,
+                      icon: Icons.texture,
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  _buildOptions(),
-                  if (_optionRequiredError != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        _optionRequiredError!,
-                        style: const TextStyle(
-                          color: AppColors.danger,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 14),
-                  _dropdown(
-                    'material',
-                    'Bahan *',
-                    {for (final m in kMaterials) m: m},
-                    _material,
-                    (v) => setState(() => _material = v),
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: _quantityStepper()),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _dropdown(
-                          'unit',
-                          'Satuan',
-                          kUnits,
-                          _unit,
-                          (v) => setState(() => _unit = v),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (unitPrice != null)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.upcyclingSummary,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                    const SizedBox(width: 12),
+                    Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Harga satuan ${rupiah(unitPrice)}'),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Estimasi total ${rupiah(unitPrice * (quantity < 1 ? 1 : quantity))}',
-                            style: const TextStyle(
-                              color: AppColors.brownDark,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
+                          InfoRow(
+                            'Motif Pilihan',
+                            widget.motif.name,
+                            colon: true,
+                            labelWidth: 84,
+                          ),
+                          InfoRow(
+                            'Palet Warna',
+                            widget.palette?.name ?? 'Palet pilihan',
+                            colon: true,
+                            labelWidth: 84,
+                          ),
+                          InfoRow(
+                            'Style',
+                            widget.styleName.isEmpty
+                                ? 'Personal Style'
+                                : widget.styleName,
+                            colon: true,
+                            labelWidth: 84,
+                          ),
+                          InfoRow(
+                            'Tata Letak',
+                            kLayouts[widget.settings.layout] ??
+                                widget.settings.layout,
+                            colon: true,
+                            labelWidth: 84,
+                          ),
+                          InfoRow(
+                            'Ukuran Motif',
+                            '${widget.settings.scale}%',
+                            colon: true,
+                            labelWidth: 84,
                           ),
                         ],
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SectionCard(
-              title: '02. Detail Custom',
-              child: Column(
-                children: [
-                  _dropdown('size', 'Ukuran', kSizes, _size,
-                      (v) => setState(() => _size = v)),
-                  _dropdown('sleeve_type', 'Model Lengan', kSleeves, _sleeve,
-                      (v) => setState(() => _sleeve = v)),
-                  _dropdown('fit_type', 'Potongan Pakaian', kFits, _fit,
-                      (v) => setState(() => _fit = v)),
-                  _dropdown('motif_placement', 'Posisi Motif', kPlacements,
-                      _placement, (v) => setState(() => _placement = v)),
-                  _text(
-                    'custom_requirements',
-                    _requirements,
-                    'Detail Custom',
-                    hint:
-                        'Tuliskan detail desain yang diinginkan, misalnya warna, ukuran khusus, atau perubahan motif.',
-                    maxLines: 3,
-                  ),
-                ],
+              SectionCard(
+                title: '01. Pilih Produk',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _dropdown(
+                      'product_type',
+                      'Jenis Produk *',
+                      kProductTypes,
+                      _productType,
+                      (v) => _onProductTypeChanged(v),
+                    ),
+                    const Text(
+                      'Model Produk *',
+                      style: TextStyle(
+                        color: AppColors.brownDark,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    _buildOptions(),
+                    if (_optionRequiredError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          _optionRequiredError!,
+                          style: const TextStyle(
+                            color: AppColors.danger,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 14),
+                    _dropdown(
+                      'material',
+                      'Bahan *',
+                      {for (final m in kMaterials) m: m},
+                      _material,
+                      (v) => setState(() => _material = v),
+                    ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _quantityStepper()),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _dropdown(
+                            'unit',
+                            'Satuan',
+                            kUnits,
+                            _unit,
+                            (v) => setState(() => _unit = v),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (unitPrice != null)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.upcyclingSummary,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Harga satuan ${rupiah(unitPrice)}'),
+                            const SizedBox(height: 2),
+                            if (_discount > 0)
+                              Text(
+                                'Voucher ${_voucher!.percent}%: -${rupiah(_discount)}',
+                                style: const TextStyle(
+                                  color: AppColors.statusCompletedText,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            Text(
+                              'Estimasi total ${rupiah(unitPrice * (quantity < 1 ? 1 : quantity) - _discount)}',
+                              style: const TextStyle(
+                                color: AppColors.brownDark,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            SectionCard(
-              title: '03. Catatan Tambahan',
-              child: _text(
-                'notes',
-                _notes,
-                'Catatan Tambahan',
-                hint: 'Catatan tambahan untuk pesanan kamu...',
-                maxLines: 3,
+              SectionCard(
+                title: '02. Detail Custom',
+                child: Column(
+                  children: [
+                    _dropdown(
+                      'size',
+                      'Ukuran',
+                      kSizes,
+                      _size,
+                      (v) => setState(() => _size = v),
+                    ),
+                    _dropdown(
+                      'sleeve_type',
+                      'Model Lengan',
+                      kSleeves,
+                      _sleeve,
+                      (v) => setState(() => _sleeve = v),
+                    ),
+                    _dropdown(
+                      'fit_type',
+                      'Potongan Pakaian',
+                      kFits,
+                      _fit,
+                      (v) => setState(() => _fit = v),
+                    ),
+                    _dropdown(
+                      'motif_placement',
+                      'Posisi Motif',
+                      kPlacements,
+                      _placement,
+                      (v) => setState(() => _placement = v),
+                    ),
+                    _text(
+                      'custom_requirements',
+                      _requirements,
+                      'Detail Custom',
+                      hint: 'Tuliskan detail desain yang diinginkan, misalnya warna, ukuran khusus, atau perubahan motif.',
+                      maxLines: 3,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            SectionCard(
-              title: '04. Alamat Pengiriman',
-              child: Column(
-                children: [
-                  _text('recipient_name', _recipient, 'Nama Penerima',
+              SectionCard(
+                title: '03. Catatan Tambahan',
+                child: _text(
+                  'notes',
+                  _notes,
+                  'Catatan Tambahan',
+                  hint: 'Catatan tambahan untuk pesanan kamu...',
+                  maxLines: 3,
+                ),
+              ),
+              SectionCard(
+                title: '04. Alamat Pengiriman',
+                child: Column(
+                  children: [
+                    _text(
+                      'recipient_name',
+                      _recipient,
+                      'Nama Penerima',
                       hint: 'Nama lengkap penerima',
                       required: true,
-                      maxLength: 120),
-                  _text(
-                    'phone',
-                    _phone,
-                    'Nomor Telepon',
-                    hint: 'Contoh: 081234567890',
-                    required: true,
-                    keyboard: TextInputType.phone,
-                    validator: (v) => validatePhone(v) ?? _server('phone'),
-                  ),
-                  _text('address', _address, 'Alamat Lengkap',
+                      maxLength: 120,
+                    ),
+                    _text(
+                      'phone',
+                      _phone,
+                      'Nomor Telepon',
+                      hint: 'Contoh: 081234567890',
+                      required: true,
+                      keyboard: TextInputType.phone,
+                      validator: (v) => validatePhone(v) ?? _server('phone'),
+                    ),
+                    _text(
+                      'address',
+                      _address,
+                      'Alamat Lengkap',
                       hint: 'Jalan, nomor rumah, RT/RW, kelurahan...',
                       required: true,
-                      maxLines: 3),
-                  _text('province', _province, 'Provinsi',
-                      hint: 'Contoh: DKI Jakarta', required: true),
-                  _text('city', _city, 'Kota/Kabupaten',
-                      hint: 'Contoh: Jakarta Barat', required: true),
-                  _text('district', _district, 'Kecamatan',
-                      hint: 'Nama kecamatan'),
-                  _text(
-                    'postal_code',
-                    _postal,
-                    'Kode Pos',
-                    hint: 'Contoh: 11630',
-                    required: true,
-                    keyboard: TextInputType.number,
-                    maxLength: 10,
-                    validator: (v) =>
-                        validatePostalCode(v) ?? _server('postal_code'),
-                  ),
-                ],
+                      maxLines: 3,
+                    ),
+                    _text(
+                      'province',
+                      _province,
+                      'Provinsi',
+                      hint: 'Contoh: DKI Jakarta',
+                      required: true,
+                    ),
+                    _text(
+                      'city',
+                      _city,
+                      'Kota/Kabupaten',
+                      hint: 'Contoh: Jakarta Barat',
+                      required: true,
+                    ),
+                    _text(
+                      'district',
+                      _district,
+                      'Kecamatan',
+                      hint: 'Nama kecamatan',
+                    ),
+                    _text(
+                      'postal_code',
+                      _postal,
+                      'Kode Pos',
+                      hint: 'Contoh: 11630',
+                      required: true,
+                      keyboard: TextInputType.number,
+                      maxLength: 10,
+                      validator: (v) =>
+                          validatePostalCode(v) ?? _server('postal_code'),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            SectionCard(
-              title: '05. Metode Pembayaran',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DropdownButtonFormField<String>(
-                    initialValue: _payment,
-                    isExpanded: true,
-                    decoration: customInputDecoration('Metode Pembayaran *'),
-                    items: [
-                      for (final e in kPayments.entries)
-                        DropdownMenuItem(value: e.key, child: Text(e.value)),
-                    ],
-                    onChanged: (v) {
-                      setState(() => _payment = v);
-                      _clearServer('payment_method');
-                    },
-                    validator: (v) => v == null
-                        ? 'Pilih metode pembayaran.'
-                        : _server('payment_method'),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Metode pembayaran dicatat pada pesanan. Pembayaran otomatis belum diaktifkan.',
-                    style: TextStyle(color: AppColors.brownMuted, fontSize: 13),
-                  ),
-                ],
+              if (_voucher != null)
+                VoiceVoucherCard(
+                  voucher: _voucher!,
+                  claimed: _voucherClaimed,
+                  onClaimed: _onVoucherClaimed,
+                ),
+              PaymentMethodSelector(
+                selected: _payment,
+                errorText: _paymentError ?? _server('payment_method'),
+                onChanged: (key) {
+                  setState(() {
+                    _payment = key;
+                    _paymentError = null;
+                  });
+                  _clearServer('payment_method');
+                },
               ),
-            ),
-            PrimaryActionButton(
-              label: _submitting ? 'Mengirim...' : 'Lanjut ke Konfirmasi',
-              trailingIcon: Icons.arrow_forward,
-              expand: true,
-              onPressed: _submitting ? null : _submit,
-            ),
-            const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: _submitting
-                  ? null
-                  : () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.arrow_back, size: 18),
-              label: const Text('Kembali ke desain'),
-            ),
-          ],
-        ),
+              PrimaryActionButton(
+                label: _submitting ? 'Mengirim...' : 'Lanjut ke Konfirmasi',
+                trailingIcon: Icons.arrow_forward,
+                expand: true,
+                onPressed: _submitting ? null : _submit,
+              ),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: _submitting
+                    ? null
+                    : () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.arrow_back, size: 18),
+                label: const Text('Kembali ke desain'),
+              ),
+            ],
+          ),
         ),
       ),
     );

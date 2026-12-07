@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
+import 'package:rebatik_mobile/core/widgets/login_guard.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/batik_custom/batik_custom_page.dart';
 import 'package:rebatik_mobile/screens/batik_story/batik_story_detail_page.dart';
@@ -21,19 +24,20 @@ import 'package:rebatik_mobile/screens/marketplace/screens/product_list_page.dar
 import 'package:rebatik_mobile/screens/marketplace/widgets/async_states.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
-/// Halaman Batik Story: hero, pencarian, filter, daftar cerita.
+/// Halaman Batik Story, mengikuti mockup desain: hero, pintasan,
+/// pencarian + filter daerah + urutan (semuanya lewat API), kartu cerita,
+/// favorit, dan pengelolaan motif untuk staff.
 class BatikStoryPage extends StatefulWidget {
   const BatikStoryPage({
     super.key,
     this.service,
-    this.notificationCount = 8,
+    this.notificationCount,
   });
 
-  /// Bisa diganti pas testing.
+  /// Bisa diganti saat testing.
   final BatikStoryService? service;
 
-  /// Jumlah notifikasi di lonceng.
-  final int notificationCount;
+  final int? notificationCount;
 
   @override
   State<BatikStoryPage> createState() => _BatikStoryPageState();
@@ -83,7 +87,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
         origin: _origin,
         sort: _sort,
       );
-      // Abaikan hasil lama kalau user ngetik lagi.
+      // Abaikan jawaban lama bila pengguna sudah mengetik lagi.
       if (!mounted || requestId != _requestId) return;
       setState(() {
         _motifs = motifs;
@@ -104,7 +108,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       final origins = await _service.fetchOrigins();
       if (mounted) setState(() => _origins = origins);
     } on BatikStoryException {
-      // Filter daerah disembunyiin sampai daftar daerah termuat.
+      // Filter daerah disembunyikan sampai daftar daerah berhasil dimuat.
     }
   }
 
@@ -191,6 +195,9 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
   }
 
   void _openDetail(StoryMotif motif) {
+    if (!requireLogin(context, 'Masuk dulu untuk membaca cerita batik.')) {
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BatikStoryDetailPage(
@@ -256,14 +263,22 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
     final isStaff = AuthSession.current?.isStaff ?? false;
 
     return Scaffold(
+      bottomNavigationBar: const ReBatikBottomNav(
+        selected: ReBatikTab.story,
+        isTabRoot: true,
+      ),
       backgroundColor: AppColors.storyMahogany,
       appBar: storyAppBar(
         title: 'Batik Story',
         showFlowerMark: true,
+        showMenu: true,
         actions: [
-          StoryBellButton(
-            count: widget.notificationCount,
-            onPressed: () => _showMessage('Notifikasi segera hadir.'),
+          ValueListenableBuilder<int>(
+            valueListenable: DrawerCounters.notifications,
+            builder: (context, unread, _) => StoryBellButton(
+              count: widget.notificationCount ?? unread,
+              onPressed: () => _showMessage('Notifikasi segera hadir.'),
+            ),
           ),
           const SizedBox(width: 6),
         ],
@@ -271,14 +286,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       drawer: const LeftDrawer(active: DrawerDestination.batikStory),
       body: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.storySheetTop, AppColors.storySheetBottom],
-            ),
-          ),
+        child: ReBatikBackdrop(
           child: RefreshIndicator(
             color: AppColors.storyMahogany,
             onRefresh: _refresh,
@@ -360,7 +368,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       return [ErrorRetry(message: _error!, onRetry: _load)];
     }
     if (_error != null) {
-      // Daftar lama tetap tampil, kasih tahu kalau gagal update.
+      // Daftar lama tetap tampil; beri tahu pembaruan gagal.
       return [
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -455,7 +463,7 @@ class _SectionHeading extends StatelessWidget {
   }
 }
 
-/// Judul Koleksi Cerita + jumlah cerita.
+/// Judul "Koleksi Cerita" dengan lencana jumlah cerita di kanan.
 class _CollectionHeader extends StatelessWidget {
   const _CollectionHeader({super.key, required this.count});
 
@@ -496,11 +504,11 @@ class _CollectionHeader extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFD98F), Color(0xFFF3B24A)],
+              colors: [AppColors.storyBadgeStart, AppColors.storyBadgeEnd],
             ),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x33C77A12),
+                color: AppColors.storyBadgeShadow,
                 blurRadius: 8,
                 offset: Offset(0, 3),
               ),
@@ -531,7 +539,7 @@ class _CollectionHeader extends StatelessWidget {
   }
 }
 
-/// Pita ornamen emas.
+/// Pita ornamen emas di ujung halaman.
 class _BottomOrnament extends StatelessWidget {
   const _BottomOrnament();
 
@@ -608,7 +616,7 @@ class _EmptyStories extends StatelessWidget {
   }
 }
 
-/// Kartu tambah motif (staff).
+/// Kartu "Tambahkan Motif Batik" yang hanya muncul untuk staff.
 class _AddMotifCard extends StatelessWidget {
   const _AddMotifCard({required this.onAdd});
 

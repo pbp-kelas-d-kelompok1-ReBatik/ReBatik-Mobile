@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
+import '../../../core/widgets/rebatik_backdrop.dart';
 import '../marketplace_style.dart';
 import '../models/product.dart';
 import '../services/marketplace_service.dart';
@@ -30,23 +32,26 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const ReBatikBottomNav(selected: ReBatikTab.marketplace),
       appBar: rebatikAppBar('Detail Produk'),
-      body: FutureBuilder<Product>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return ErrorRetry(
-              message: snapshot.error.toString(),
-              onRetry: () => setState(
-                () => _future = _service.fetchProduct(widget.productId),
-              ),
-            );
-          }
-          return _ProductDetailBody(product: snapshot.data!);
-        },
+      body: ReBatikBackdrop(
+        child: FutureBuilder<Product>(
+          future: _future,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return ErrorRetry(
+                message: snapshot.error.toString(),
+                onRetry: () => setState(
+                  () => _future = _service.fetchProduct(widget.productId),
+                ),
+              );
+            }
+            return _ProductDetailBody(product: snapshot.data!);
+          },
+        ),
       ),
     );
   }

@@ -9,7 +9,7 @@ import 'models/custom_models.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Langkah 2: pilih gaya.
+// Langkah 2: pilih gaya.
 class StyleQuizPage extends StatefulWidget {
   const StyleQuizPage({required this.flow, this.service, super.key});
 
@@ -62,8 +62,6 @@ class _StyleQuizPageState extends State<StyleQuizPage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Batik Custom',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: FutureBuilder<List<StyleOption>>(
         future: _future,
         builder: (context, snapshot) {

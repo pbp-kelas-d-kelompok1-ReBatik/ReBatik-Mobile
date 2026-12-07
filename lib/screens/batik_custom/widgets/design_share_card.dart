@@ -12,7 +12,7 @@ import '../../../core/theme/app_fonts.dart';
 import '../models/custom_models.dart';
 import 'pattern_preview.dart';
 
-/// Dialog bagikan karya: pratinjau kartu, bisa diunduh/dibagikan.
+// Dialog bagikan karya: pratinjau kartu, bisa diunduh/dibagikan.
 Future<void> showDesignShareDialog(
   BuildContext context, {
   required String motifName,
@@ -37,7 +37,7 @@ Future<void> showDesignShareDialog(
   );
 }
 
-/// Kartu desain personal.
+// Kartu desain personal.
 class DesignCard extends StatelessWidget {
   const DesignCard({
     required this.motifName,
@@ -123,7 +123,7 @@ class DesignCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8EAD4),
+              color: AppColors.customDesignSurface,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text.rich(
@@ -219,7 +219,7 @@ class DesignCard extends StatelessWidget {
   );
 }
 
-/// Kartu mini ajakan Buat Kartu Desain.
+// Kartu mini ajakan Buat Kartu Desain.
 class DesignCardTeaser extends StatelessWidget {
   const DesignCardTeaser({
     required this.imageUrl,
@@ -363,8 +363,7 @@ class _DesignShareDialogState extends State<_DesignShareDialog> {
     if (!await Gal.hasAccess() && !await Gal.requestAccess()) {
       if (mounted) {
         setState(
-          () => _error =
-              'Akses galeri ditolak. Izinkan di Pengaturan > Aplikasi > ReBatik.',
+          () => _error = 'Akses galeri ditolak. Izinkan di Pengaturan > Aplikasi > ReBatik.',
         );
       }
       return;
@@ -545,7 +544,9 @@ class _DesignShareDialogState extends State<_DesignShareDialog> {
     return Material(
       color: filled ? AppColors.button : Colors.transparent,
       shape: StadiumBorder(
-        side: BorderSide(color: filled ? AppColors.button : AppColors.homeBrown),
+        side: BorderSide(
+          color: filled ? AppColors.button : AppColors.homeBrown,
+        ),
       ),
       child: InkWell(
         customBorder: const StadiumBorder(),

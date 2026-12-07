@@ -4,7 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import 'story_ornaments.dart';
 
-/// Empat kartu pintasan di bawah hero.
+// Empat kartu pintasan di bawah hero.
 class StoryFeatureCards extends StatelessWidget {
   const StoryFeatureCards({
     super.key,
@@ -68,7 +68,7 @@ class _FeatureCard extends StatelessWidget {
           borderRadius: radius,
           boxShadow: const [
             BoxShadow(
-              color: Color(0x2E6B2B14),
+              color: AppColors.storyFeatureShadow,
               blurRadius: 10,
               offset: Offset(0, 5),
             ),
@@ -108,24 +108,24 @@ class _FeatureCard extends StatelessWidget {
                   child: SizedBox(
                     width: double.infinity,
                     child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(icon, color: AppColors.storyGoldDeep, size: 32),
-                      const SizedBox(height: 8),
-                      Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: AppFonts.garamond,
-                          fontSize: 14,
-                          height: 1.15,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.storyInk,
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(icon, color: AppColors.storyGoldDeep, size: 32),
+                        const SizedBox(height: 8),
+                        Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: AppFonts.garamond,
+                            fontSize: 14,
+                            height: 1.15,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.storyInk,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
                   ),
                 ),
               ],

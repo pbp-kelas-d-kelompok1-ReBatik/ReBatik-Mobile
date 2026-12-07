@@ -3,15 +3,18 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
+import '../../../core/widgets/rebatik_app_bar.dart';
 import 'story_ornaments.dart';
 
-/// App bar cokelat buat halaman daftar & detail.
+// App bar cokelat buat halaman daftar & detail.
 AppBar storyAppBar({
   required String title,
   bool showFlowerMark = false,
+  bool showMenu = false,
   List<Widget>? actions,
 }) {
   return AppBar(
+    leading: showMenu ? const ReBatikDrawerButton() : null,
     backgroundColor: AppColors.storyMahogany,
     foregroundColor: AppColors.navbarCream,
     elevation: 0,
@@ -43,7 +46,7 @@ AppBar storyAppBar({
               fontFamily: AppFonts.garamond,
               fontSize: 26,
               fontWeight: FontWeight.w600,
-              color: Color(0xFFFFF4E2),
+              color: AppColors.navbarCream,
             ),
           ),
         ),
@@ -53,9 +56,13 @@ AppBar storyAppBar({
   );
 }
 
-/// Lonceng notifikasi + jumlahnya.
+// Lonceng notifikasi + jumlahnya.
 class StoryBellButton extends StatelessWidget {
-  const StoryBellButton({super.key, required this.count, required this.onPressed});
+  const StoryBellButton({
+    super.key,
+    required this.count,
+    required this.onPressed,
+  });
 
   final int count;
   final VoidCallback onPressed;

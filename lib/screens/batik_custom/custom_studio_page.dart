@@ -13,7 +13,7 @@ import 'widgets/custom_widgets.dart';
 import 'widgets/design_share_card.dart';
 import 'widgets/pattern_preview.dart';
 
-/// Studio buat atur pola motif, lalu simpan atau pesan.
+// Studio buat atur pola motif, lalu simpan atau pesan.
 class CustomStudioPage extends StatefulWidget {
   const CustomStudioPage({
     required this.flow,
@@ -165,8 +165,6 @@ class _CustomStudioPageState extends State<CustomStudioPage> {
 
     return ReBatikScaffold(
       title: 'Custom Studio',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       actions: [
         IconButton(
           tooltip: 'Desain tersimpan',
@@ -265,91 +263,83 @@ class _CustomStudioPageState extends State<CustomStudioPage> {
                     ],
                   ),
                   const SizedBox(height: 18),
-                        _ControlTitle(
-                          'Color Palette',
-                          trailing: widget.flow.palette?.name ?? 'My Palette',
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: [
-                            for (final hex in _swatches)
-                              GestureDetector(
-                                onTap: () => _update(
-                                  _settings.copyWith(
-                                    color: hex,
-                                    colorApplied: true,
-                                  ),
-                                ),
-                                child: Semantics(
-                                  button: true,
-                                  label: 'Pilih warna $hex',
-                                  child: Container(
-                                    width: 36,
-                                    height: 36,
-                                    decoration: BoxDecoration(
-                                      color: parseHexColor(hex),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color:
-                                            _settings.colorApplied &&
-                                                hex.toLowerCase() ==
-                                                    selectedColor
-                                            ? AppColors.brown
-                                            : AppColors.border,
-                                        width:
-                                            _settings.colorApplied &&
-                                                hex.toLowerCase() ==
-                                                    selectedColor
-                                            ? 3
-                                            : 1,
-                                      ),
-                                    ),
-                                  ),
+                  _ControlTitle(
+                    'Color Palette',
+                    trailing: widget.flow.palette?.name ?? 'My Palette',
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final hex in _swatches)
+                        GestureDetector(
+                          onTap: () => _update(
+                            _settings.copyWith(color: hex, colorApplied: true),
+                          ),
+                          child: Semantics(
+                            button: true,
+                            label: 'Pilih warna $hex',
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: parseHexColor(hex),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color:
+                                      _settings.colorApplied &&
+                                          hex.toLowerCase() == selectedColor
+                                      ? AppColors.brown
+                                      : AppColors.border,
+                                  width:
+                                      _settings.colorApplied &&
+                                          hex.toLowerCase() == selectedColor
+                                      ? 3
+                                      : 1,
                                 ),
                               ),
-                          ],
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: 16),
-                        _ControlTitle(
-                          'Pattern Density',
-                          trailing: '${_settings.gap}%',
-                        ),
-                        Slider(
-                          value: _settings.gap.toDouble(),
-                          min: 0,
-                          max: 100,
-                          onChanged: (v) =>
-                              _update(_settings.copyWith(gap: v.round())),
-                        ),
-                        const _RangeLabels('Sparse', 'Dense'),
-                        const SizedBox(height: 12),
-                        _ControlTitle(
-                          'Pattern Size',
-                          trailing: '${_settings.scale}%',
-                        ),
-                        Slider(
-                          value: _settings.scale.toDouble(),
-                          min: 50,
-                          max: 150,
-                          onChanged: (v) =>
-                              _update(_settings.copyWith(scale: v.round())),
-                        ),
-                        const _RangeLabels('Smaller', 'Larger'),
-                        const SizedBox(height: 12),
-                        _ControlTitle(
-                          'Rotation',
-                          trailing: '${_settings.rotation}°',
-                        ),
-                        Slider(
-                          value: _settings.rotation.toDouble(),
-                          min: -180,
-                          max: 180,
-                          onChanged: (v) =>
-                              _update(_settings.copyWith(rotation: v.round())),
-                        ),
-                        const _RangeLabels('-180°', '180°'),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  _ControlTitle(
+                    'Pattern Density',
+                    trailing: '${_settings.gap}%',
+                  ),
+                  Slider(
+                    value: _settings.gap.toDouble(),
+                    min: 0,
+                    max: 100,
+                    onChanged: (v) =>
+                        _update(_settings.copyWith(gap: v.round())),
+                  ),
+                  const _RangeLabels('Sparse', 'Dense'),
+                  const SizedBox(height: 12),
+                  _ControlTitle(
+                    'Pattern Size',
+                    trailing: '${_settings.scale}%',
+                  ),
+                  Slider(
+                    value: _settings.scale.toDouble(),
+                    min: 50,
+                    max: 150,
+                    onChanged: (v) =>
+                        _update(_settings.copyWith(scale: v.round())),
+                  ),
+                  const _RangeLabels('Smaller', 'Larger'),
+                  const SizedBox(height: 12),
+                  _ControlTitle('Rotation', trailing: '${_settings.rotation}°'),
+                  Slider(
+                    value: _settings.rotation.toDouble(),
+                    min: -180,
+                    max: 180,
+                    onChanged: (v) =>
+                        _update(_settings.copyWith(rotation: v.round())),
+                  ),
+                  const _RangeLabels('-180°', '180°'),
                   const SizedBox(height: 14),
                   _inlineDropdown(
                     icon: Icons.grid_view_rounded,
@@ -554,7 +544,10 @@ class _RangeLabels extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [Text(left, style: style), Text(right, style: style)],
+        children: [
+          Text(left, style: style),
+          Text(right, style: style),
+        ],
       ),
     );
   }
@@ -628,7 +621,8 @@ class _SaveDialogState extends State<_SaveDialog> {
           style: FilledButton.styleFrom(backgroundColor: AppColors.button),
           onPressed: () {
             if (!_formKey.currentState!.validate()) return;
-            Navigator.of(context).pop(_SaveResult(_title.text.trim(), _isPublic));
+            Navigator.of(context)
+                .pop(_SaveResult(_title.text.trim(), _isPublic));
           },
           child: const Text('Simpan'),
         ),

@@ -15,10 +15,10 @@ import '../utils/story_text.dart';
 import 'story_ornaments.dart';
 import 'story_share_card.dart';
 
-/// Link halaman web Batik Story.
+// Link halaman web Batik Story.
 String storyShareLink() => '${ApiConfig.baseUrl}/batik-story/';
 
-/// Lembar bagikan cerita: pratinjau kartu + pilihan aplikasi.
+// Lembar bagikan cerita: pratinjau kartu + pilihan aplikasi.
 Future<void> showStoryShareSheet(BuildContext context, StoryMotif motif) {
   final messenger = ScaffoldMessenger.of(context);
   return showModalBottomSheet<void>(
@@ -44,7 +44,7 @@ class _ShareSheetState extends State<_ShareSheet> {
   final _cardKey = GlobalKey();
   bool _working = false;
 
-  /// Pesan gagal tampil di lembar karena SnackBar tertutup.
+  // Pesan gagal tampil di lembar karena SnackBar tertutup.
   String? _error;
 
   StoryMotif get motif => widget.motif;
@@ -55,14 +55,13 @@ class _ShareSheetState extends State<_ShareSheet> {
     return quote.isNotEmpty ? quote : truncateWords(motif.description, 14);
   }
 
-  /// Kutipan lebih pendek biar muat dua baris.
+  // Kutipan lebih pendek biar muat dua baris.
   String get _cardQuote {
     final quote = firstSentence(motif.philosophy, maxChars: 75);
     return quote.isNotEmpty ? quote : truncateWords(motif.description, 10);
   }
 
-  String get _message =>
-      '${motif.name} · ${motif.locationLabel}\n$_summary';
+  String get _message => '${motif.name} · ${motif.locationLabel}\n$_summary';
 
   void _toast(String text) {
     messenger
@@ -75,7 +74,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     _toast(done);
   }
 
-  /// Buka [uri], kalau gagal teks disalin.
+  // Buka [uri], kalau gagal teks disalin.
   Future<void> _open(Uri uri) async {
     var opened = false;
     try {
@@ -91,7 +90,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     }
   }
 
-  /// Ubah error teknis jadi pesan yang jelas.
+  // Ubah error teknis jadi pesan yang jelas.
   String _explain(Object error, {required String action}) {
     debugPrint('Batik Story: gagal $action kartu: $error');
     if (error.toString().contains('ClassNotFoundException')) {
@@ -115,12 +114,13 @@ class _ShareSheetState extends State<_ShareSheet> {
     return 'Kartu belum bisa $action: $error';
   }
 
-  /// Ubah kartu jadi data PNG tanpa file sementara.
+  // Ubah kartu jadi data PNG tanpa file sementara.
   Future<Uint8List> _renderCard() async {
     await WidgetsBinding.instance.endOfFrame;
     final cardContext = _cardKey.currentContext;
-    if (cardContext == null) throw StateError('Kartu belum tampil di layar.');
-    // ignore: use_build_context_synchronously
+    if (cardContext == null || !cardContext.mounted) {
+      throw StateError('Kartu belum tampil di layar.');
+    }
     final boundary = cardContext.findRenderObject() as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 3);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -159,8 +159,9 @@ class _ShareSheetState extends State<_ShareSheet> {
       if (!await Gal.hasAccess()) {
         if (!await Gal.requestAccess()) {
           if (mounted) {
-            setState(() => _error =
-                'Akses galeri ditolak. Izinkan di Pengaturan > Aplikasi > ReBatik.');
+            setState(
+              () => _error = 'Akses galeri ditolak. Izinkan di Pengaturan > Aplikasi > ReBatik.',
+            );
           }
           return;
         }
@@ -189,7 +190,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       _ShareOption(
         label: 'WhatsApp',
         badge: const _Badge(
-          color: Color(0xFF25D366),
+          color: AppColors.whatsAppGreen,
           child: Icon(Icons.phone, color: Colors.white, size: 22),
         ),
         onTap: () => _open(
@@ -202,7 +203,12 @@ class _ShareSheetState extends State<_ShareSheet> {
           gradient: LinearGradient(
             begin: Alignment.bottomLeft,
             end: Alignment.topRight,
-            colors: [Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF4F5BD5)],
+            colors: [
+              AppColors.instagramGold,
+              AppColors.instagramOrange,
+              AppColors.instagramPink,
+              AppColors.instagramIndigo,
+            ],
           ),
           child: Icon(Icons.camera_alt_outlined, color: Colors.white, size: 24),
         ),
@@ -215,7 +221,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       _ShareOption(
         label: 'Telegram',
         badge: const _Badge(
-          color: Color(0xFF2AABEE),
+          color: AppColors.telegramBlue,
           child: Icon(Icons.send, color: Colors.white, size: 21),
         ),
         onTap: () => _open(
@@ -225,7 +231,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       _ShareOption(
         label: 'Facebook',
         badge: const _Badge(
-          color: Color(0xFF1877F2),
+          color: AppColors.facebookBlue,
           child: Text(
             'f',
             style: TextStyle(
@@ -304,14 +310,14 @@ class _ShareSheetState extends State<_ShareSheet> {
                         height: 5,
                         margin: const EdgeInsets.only(top: 6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFC9B6A3),
+                          color: AppColors.shareDragHandle,
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
                       Align(
                         alignment: Alignment.topRight,
                         child: Material(
-                          color: const Color(0xFFFFF6E8),
+                          color: AppColors.storyPanel,
                           shape: const CircleBorder(
                             side: BorderSide(color: AppColors.storyCardBorder),
                           ),
@@ -398,7 +404,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFE9E5),
+                        color: AppColors.shareErrorSurface,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: AppColors.danger),
                       ),
@@ -454,7 +460,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = filled ? AppColors.storyInk : const Color(0xFFFFF4E2);
+    final fg = filled ? AppColors.storyInk : AppColors.navbarCream;
     return Material(
       color: Colors.transparent,
       child: Ink(
@@ -464,7 +470,7 @@ class _ActionButton extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: filled
-                ? const [Color(0xFFFFD98F), Color(0xFFF0A93A)]
+                ? const [AppColors.storyBadgeStart, AppColors.storyActionEnd]
                 : const [
                     AppColors.storyMahoganyLight,
                     AppColors.storyMahoganyDark,
@@ -472,7 +478,7 @@ class _ActionButton extends StatelessWidget {
           ),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x40000000),
+              color: AppColors.dialogShadow,
               blurRadius: 8,
               offset: Offset(0, 3),
             ),
@@ -490,10 +496,7 @@ class _ActionButton extends StatelessWidget {
                   SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: fg,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: fg),
                   )
                 else
                   Icon(icon, size: 19, color: fg),
@@ -543,10 +546,10 @@ class _OptionTile extends StatelessWidget {
       button: true,
       label: 'Bagikan lewat ${option.label}',
       child: Material(
-        color: const Color(0xFFFFF8EE),
+        color: AppColors.storyCard,
         borderRadius: BorderRadius.circular(20),
         elevation: 2,
-        shadowColor: const Color(0x336B2B14),
+        shadowColor: AppColors.storyShareOptionShadow,
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
@@ -577,7 +580,7 @@ class _OptionTile extends StatelessWidget {
   }
 }
 
-/// Lingkaran warna pengganti logo.
+// Lingkaran warna pengganti logo.
 class _Badge extends StatelessWidget {
   const _Badge({required this.child, this.color, this.gradient});
 

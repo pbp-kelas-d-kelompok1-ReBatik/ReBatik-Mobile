@@ -14,11 +14,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Pulihkan sesi tersimpan: pengguna yang sudah masuk langsung ke beranda.
   final restored = await AuthSession.restore();
-  // Sign In hanya tampil sekali di pembukaan pertama; setelah itu aplikasi
-  // langsung ke beranda (sebagai tamu bila belum ada akun).
-  if (!restored) await AuthSession.markLoginSeen();
   // Splash tampil di setiap pembukaan. Kalau sesi tersimpan, splash cuma
-  // 2 detik lalu langsung ke beranda.
+  // 2 detik lalu langsung ke beranda. Kalau belum ada sesi (belum login atau
+  // sudah logout), splash 5 detik lalu halaman Sign In.
   NotificationStore.startOrderWatch();
   runApp(
     MyApp(

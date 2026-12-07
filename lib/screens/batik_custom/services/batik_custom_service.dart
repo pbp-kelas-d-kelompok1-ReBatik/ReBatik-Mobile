@@ -7,7 +7,7 @@ import '../../../core/api_config.dart';
 import '../../auth/services/auth_service.dart';
 import '../models/custom_models.dart';
 
-/// Error yang aman ditampilkan ke user.
+// Error yang aman ditampilkan ke user.
 class BatikCustomException implements Exception {
   const BatikCustomException(
     this.message, {
@@ -18,14 +18,14 @@ class BatikCustomException implements Exception {
   final String message;
   final int? statusCode;
 
-  /// Pesan error per field dari server.
+  // Pesan error per field dari server.
   final Map<String, String> fieldErrors;
 
   @override
   String toString() => message;
 }
 
-/// Klien REST buat Batik Custom. Desain & pesanan butuh login (cookie sesi + CSRF).
+// Klien REST buat Batik Custom. Desain & pesanan butuh login (cookie sesi + CSRF).
 class BatikCustomService {
   BatikCustomService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -36,7 +36,11 @@ class BatikCustomService {
   // ---- Katalog -----------------------------------------------------------
 
   Future<List<StyleOption>> fetchStyles({String gender = ''}) async {
-    final data = await _send('GET', '$_base/styles/', query: {'gender': gender});
+    final data = await _send(
+      'GET',
+      '$_base/styles/',
+      query: {'gender': gender},
+    );
     return _list(data, StyleOption.fromJson);
   }
 
@@ -113,7 +117,7 @@ class BatikCustomService {
     return _object(data, BatikOrder.fromJson);
   }
 
-  /// Batalkan pesanan (POST /orders/<id>/cancel/).
+  /// Batalkan pesanan (`POST /orders/<id>/cancel/`).
   Future<void> cancelOrder(int id) async {
     await _send('POST', '$_base/orders/$id/cancel/');
   }
@@ -196,7 +200,7 @@ class BatikCustomService {
     }
   }
 
-  /// Error validasi DRF.
+  // Error validasi DRF.
   Map<String, String> _fieldErrors(dynamic json) {
     if (json is! Map<String, dynamic>) return const {};
     return {

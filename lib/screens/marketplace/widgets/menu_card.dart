@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 
-/// Kartu menu di halaman utama ReBatik (gaya sama dengan kartu Donasi).
+// Kartu menu di halaman utama ReBatik (gaya sama dengan kartu Donasi).
 class MenuCard extends StatelessWidget {
   const MenuCard({
     super.key,
@@ -52,7 +52,11 @@ class MenuCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             description,
-            style: const TextStyle(fontSize: 14, color: Colors.black54, height: 1.5),
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.black54,
+              height: 1.5,
+            ),
           ),
           const SizedBox(height: 20),
           SizedBox(
@@ -65,12 +69,17 @@ class MenuCard extends StatelessWidget {
               icon: const Icon(Icons.arrow_forward, color: Colors.white),
               label: Text(
                 buttonLabel,
-                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.brown,
                 padding: const EdgeInsets.symmetric(vertical: 15),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             ),
           ),

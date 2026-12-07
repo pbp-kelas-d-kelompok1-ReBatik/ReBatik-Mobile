@@ -11,7 +11,7 @@ import 'models/custom_models.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Daftar motif sesuai pilihan.
+// Daftar motif sesuai pilihan.
 class RecommendedMotifsPage extends StatefulWidget {
   const RecommendedMotifsPage({required this.flow, this.service, super.key});
 
@@ -41,7 +41,9 @@ class _RecommendedMotifsPageState extends State<RecommendedMotifsPage> {
       final prefs = await SharedPreferences.getInstance();
       final ids = prefs.getStringList(_favoritesKey) ?? const <String>[];
       if (!mounted) return;
-      setState(() => _favorites = ids.map(int.tryParse).whereType<int>().toSet());
+      setState(
+        () => _favorites = ids.map(int.tryParse).whereType<int>().toSet(),
+      );
     } catch (_) {
       // Favorit cuma tambahan, tanpa itu tetap jalan.
     }
@@ -140,8 +142,6 @@ class _RecommendedMotifsPageState extends State<RecommendedMotifsPage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Batik Custom',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: Stack(
         children: [
           FutureBuilder<List<RecommendedMotif>>(
@@ -224,7 +224,7 @@ class _RecommendedMotifsPageState extends State<RecommendedMotifsPage> {
   }
 }
 
-/// Kartu motif.
+// Kartu motif.
 class _MotifCard extends StatelessWidget {
   const _MotifCard({
     required this.motif,
@@ -267,7 +267,7 @@ class _MotifCard extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [AppColors.homeCreamLight, Color(0xFFFCEBD3)],
+                colors: [AppColors.homeCreamLight, AppColors.customRecommendationShade],
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.border),

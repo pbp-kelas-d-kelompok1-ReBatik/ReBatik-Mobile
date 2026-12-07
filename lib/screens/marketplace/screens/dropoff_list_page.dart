@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
+import '../../../core/widgets/rebatik_backdrop.dart';
 import '../models/dropoff_point.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/async_states.dart';
@@ -8,7 +10,7 @@ import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 
 class DropOffListPage extends StatefulWidget {
-  const DropOffListPage({super.key, this.showDrawer = false});
+  const DropOffListPage({super.key, this.showDrawer = true});
 
   final bool showDrawer;
 
@@ -53,74 +55,77 @@ class _DropOffListPageState extends State<DropOffListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const ReBatikBottomNav(selected: ReBatikTab.marketplace),
       drawer: widget.showDrawer ? const LeftDrawer(active: DrawerDestination.dropOff) : null,
       appBar: const RebatikHomeAppBar(subtitle: 'Drop-Off Point'),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: TextField(
-              controller: _searchController,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _reload(),
-              decoration: InputDecoration(
-                hintText: 'Cari nama tempat atau alamat',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      body: ReBatikBackdrop(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: TextField(
+                controller: _searchController,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _reload(),
+                decoration: InputDecoration(
+                  hintText: 'Cari nama tempat atau alamat',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: DropdownButtonFormField<String>(
-              initialValue: _city,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: 'Kota',
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: DropdownButtonFormField<String>(
+                initialValue: _city,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: 'Kota',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('Semua kota')),
+                  for (final city in _cities)
+                    DropdownMenuItem(value: city, child: Text(city)),
+                ],
+                onChanged: (value) {
+                  _city = value ?? '';
+                  _reload();
+                },
               ),
-              items: [
-                const DropdownMenuItem(value: '', child: Text('Semua kota')),
-                for (final city in _cities)
-                  DropdownMenuItem(value: city, child: Text(city)),
-              ],
-              onChanged: (value) {
-                _city = value ?? '';
-                _reload();
-              },
             ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: FutureBuilder<List<DropOffPoint>>(
-              future: _future,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError) {
-                  return ErrorRetry(message: snapshot.error.toString(), onRetry: _reload);
-                }
-                final points = snapshot.data!;
-                if (points.isEmpty) {
-                  return const EmptyState(
-                    icon: Icons.location_off_outlined,
-                    message: 'Tidak ada Drop-Off Point yang cocok.',
+            const SizedBox(height: 8),
+            Expanded(
+              child: FutureBuilder<List<DropOffPoint>>(
+                future: _future,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return ErrorRetry(message: snapshot.error.toString(), onRetry: _reload);
+                  }
+                  final points = snapshot.data!;
+                  if (points.isEmpty) {
+                    return const EmptyState(
+                      icon: Icons.location_off_outlined,
+                      message: 'Tidak ada Drop-Off Point yang cocok.',
+                    );
+                  }
+                  return ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                    itemCount: points.length,
+                    itemBuilder: (context, index) => _DropOffCard(point: points[index]),
                   );
-                }
-                return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-                  itemCount: points.length,
-                  itemBuilder: (context, index) => _DropOffCard(point: points[index]),
-                );
-              },
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

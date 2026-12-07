@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
+import '../../core/widgets/login_guard.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
+import '../../core/widgets/rebatik_backdrop.dart';
 import '../../widgets/left_drawer.dart';
 import 'fashion_preference_page.dart';
 import '../orders/my_orders_page.dart';
 import 'saved_design_list_page.dart';
 
-/// Halaman awal Batik Custom.
+/// Halaman awal Batik Custom ("Discover Your Style in Every Story"), setara
+/// dengan home_custom.html di web.
 class BatikCustomPage extends StatefulWidget {
   const BatikCustomPage({super.key});
 
@@ -49,100 +53,112 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.homeCreamLight,
-      appBar: rebatikAppBar('Batik Custom'),
-      drawer: const LeftDrawer(),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          _Hero(onStart: () => _push(const FashionPreferencePage())),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _ShortcutCard(
-                        icon: Icons.folder_open_outlined,
-                        label: 'Desain\nTersimpan',
-                        onTap: () => _push(const SavedDesignListPage()),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _ShortcutCard(
-                        icon: Icons.inventory_2_outlined,
-                        label: 'Pesanan\nSaya',
-                        onTap: () => _push(const MyOrdersPage()),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                _KapyCard(
-                  text: _mood == null ? _intro : _lines[_mood]!,
-                  greeting: _mood == null,
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    for (final entry in _moods.entries)
-                      ChoiceChip(
-                        avatar: Icon(
-                          entry.value.$2,
-                          size: 18,
-                          color: AppColors.homeBrownDark,
-                        ),
-                        label: Text(entry.value.$1),
-                        selected: _mood == entry.key,
-                        showCheckmark: false,
-                        selectedColor: AppColors.cream,
-                        backgroundColor: AppColors.card,
-                        side: BorderSide(
-                          color: _mood == entry.key
-                              ? AppColors.gold
-                              : AppColors.upcyclingCardBorder,
-                        ),
-                        onSelected: (_) => setState(() => _mood = entry.key),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                const IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+      bottomNavigationBar: const ReBatikBottomNav(),
+      appBar: rebatikAppBar('Batik Custom', showMenu: true),
+      drawer: const LeftDrawer(active: DrawerDestination.batikCustom),
+      body: ReBatikBackdrop(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            _Hero(
+              onStart: () {
+                if (!requireLogin(
+                  context,
+                  'Masuk dulu untuk mulai membuat batik custom.',
+                )) {
+                  return;
+                }
+                _push(const FashionPreferencePage());
+              },
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              child: Column(
+                children: [
+                  Row(
                     children: [
                       Expanded(
-                        child: _Feature(
-                          icon: Icons.checkroom_outlined,
-                          title: 'Personalisasi\nGaya',
+                        child: _ShortcutCard(
+                          icon: Icons.folder_open_outlined,
+                          label: 'Desain\nTersimpan',
+                          onTap: () => _push(const SavedDesignListPage()),
                         ),
                       ),
-                      VerticalDivider(color: AppColors.border, width: 1),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: _Feature(
-                          icon: Icons.grid_view_outlined,
-                          title: 'Koleksi\nBatik',
-                        ),
-                      ),
-                      VerticalDivider(color: AppColors.border, width: 1),
-                      Expanded(
-                        child: _Feature(
-                          icon: Icons.spa_outlined,
-                          title: 'Inspirasi\nBudaya',
+                        child: _ShortcutCard(
+                          icon: Icons.inventory_2_outlined,
+                          label: 'Pesanan\nSaya',
+                          onTap: () => _push(const MyOrdersPage()),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 14),
+                  _KapyCard(
+                    text: _mood == null ? _intro : _lines[_mood]!,
+                    greeting: _mood == null,
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final entry in _moods.entries)
+                        ChoiceChip(
+                          avatar: Icon(
+                            entry.value.$2,
+                            size: 18,
+                            color: AppColors.homeBrownDark,
+                          ),
+                          label: Text(entry.value.$1),
+                          selected: _mood == entry.key,
+                          showCheckmark: false,
+                          selectedColor: AppColors.cream,
+                          backgroundColor: AppColors.card,
+                          side: BorderSide(
+                            color: _mood == entry.key
+                                ? AppColors.gold
+                                : AppColors.upcyclingCardBorder,
+                          ),
+                          onSelected: (_) => setState(() => _mood = entry.key),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  const IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: _Feature(
+                            icon: Icons.checkroom_outlined,
+                            title: 'Personalisasi\nGaya',
+                          ),
+                        ),
+                        VerticalDivider(color: AppColors.border, width: 1),
+                        Expanded(
+                          child: _Feature(
+                            icon: Icons.grid_view_outlined,
+                            title: 'Koleksi\nBatik',
+                          ),
+                        ),
+                        VerticalDivider(color: AppColors.border, width: 1),
+                        Expanded(
+                          child: _Feature(
+                            icon: Icons.spa_outlined,
+                            title: 'Inspirasi\nBudaya',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -170,7 +186,7 @@ class _Hero extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              // Foto di kanan, memudar ke kiri.
+              // Foto di kanan, memudar ke warna latar di sisi kiri.
               Positioned(
                 right: 0,
                 top: 0,

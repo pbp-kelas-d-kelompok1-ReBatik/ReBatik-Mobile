@@ -6,7 +6,7 @@ import '../models/story_motif.dart';
 import 'story_card.dart';
 import 'story_ornaments.dart';
 
-/// Kartu gambar yang dibagikan, ukuran tetap biar hasil sama di semua HP.
+// Kartu gambar yang dibagikan, ukuran tetap biar hasil sama di semua HP.
 class StoryShareCard extends StatelessWidget {
   const StoryShareCard({super.key, required this.motif, required this.quote});
 
@@ -15,7 +15,7 @@ class StoryShareCard extends StatelessWidget {
 
   final StoryMotif motif;
 
-  /// Kutipan singkat di bawah.
+  // Kutipan singkat di bawah.
   final String quote;
 
   @override
@@ -103,7 +103,7 @@ class StoryShareCard extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFFFFF4E2), Color(0xFFFCE6C8)],
+                        colors: [AppColors.navbarCream, AppColors.storyShareSurface],
                       ),
                     ),
                     child: Stack(
@@ -161,7 +161,7 @@ class _Brand extends StatelessWidget {
                 fontFamily: AppFonts.garamond,
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFFFFF4E2),
+                color: AppColors.navbarCream,
                 height: 1,
               ),
             ),
@@ -257,7 +257,7 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFFFBDDA8),
+        color: AppColors.storyTagSurface,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -289,7 +289,7 @@ class _Quote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF6E8),
+        color: AppColors.storyPanel,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.storyGold, width: 1.2),
       ),
@@ -339,7 +339,7 @@ class _FooterText extends StatelessWidget {
         const SizedBox(width: 10),
         const Text(
           'Jelajahi cerita lengkapnya di ReBatik',
-          style: TextStyle(fontSize: 13, color: Color(0xFFFFEEDB)),
+          style: TextStyle(fontSize: 13, color: AppColors.storyHeroText),
         ),
         const SizedBox(width: 10),
         line(),
@@ -360,11 +360,11 @@ class _BrandButton extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFFFD98F), Color(0xFFF0A93A)],
+          colors: [AppColors.storyBadgeStart, AppColors.storyActionEnd],
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x55000000),
+            color: AppColors.deepBlackShadow,
             blurRadius: 8,
             offset: Offset(0, 3),
           ),
@@ -390,7 +390,7 @@ class _BrandButton extends StatelessWidget {
   }
 }
 
-/// Panel krem tepi bergelombang.
+// Panel krem tepi bergelombang.
 class _PanelClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {

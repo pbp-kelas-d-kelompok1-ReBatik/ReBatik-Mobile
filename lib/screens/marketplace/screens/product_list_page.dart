@@ -8,14 +8,15 @@ import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/theme/app_gradients.dart';
 import 'package:rebatik_mobile/core/widgets/primary_action_button.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../marketplace_style.dart';
 import '../models/product.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/async_states.dart';
-import '../widgets/marketplace_backdrop.dart';
 import '../widgets/product_card.dart';
 import 'dropoff_list_page.dart';
 import 'product_detail_page.dart';
@@ -33,13 +34,13 @@ String _sortLabel(String value) =>
 class ProductListPage extends StatefulWidget {
   const ProductListPage({
     super.key,
-    this.showDrawer = false,
+    this.showDrawer = true,
     this.initialQuery = '',
   });
 
   final bool showDrawer;
 
-  /// Kata kunci awal, mis. dari kolom "Cari di ReBatik" pada drawer.
+  // Kata kunci awal, mis. dari kolom "Cari di ReBatik" pada drawer.
   final String initialQuery;
 
   @override
@@ -175,6 +176,10 @@ class _ProductListPageState extends State<ProductListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
+      bottomNavigationBar: const ReBatikBottomNav(
+        selected: ReBatikTab.marketplace,
+        isTabRoot: true,
+      ),
       drawer: widget.showDrawer
           ? const LeftDrawer(active: DrawerDestination.marketplace)
           : null,
@@ -184,7 +189,7 @@ class _ProductListPageState extends State<ProductListPage> {
       floatingActionButton: _showBackToTop
           ? _BackToTopButton(onPressed: _scrollToTop)
           : null,
-      body: MarketplaceBackdrop(
+      body: ReBatikBackdrop(
         child: RefreshIndicator(
           color: AppColors.brown,
           onRefresh: () async {

@@ -7,7 +7,7 @@ import 'models/custom_models.dart';
 import 'style_quiz_page.dart';
 import 'widgets/custom_widgets.dart';
 
-/// Langkah 1: pilih kategori fashion.
+// Langkah 1: pilih kategori fashion.
 class FashionPreferencePage extends StatefulWidget {
   const FashionPreferencePage({super.key});
 
@@ -39,8 +39,6 @@ class _FashionPreferencePageState extends State<FashionPreferencePage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Batik Custom',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: WizardLayout(
         bottom: PrimaryActionButton(
           label: 'Lanjutkan',

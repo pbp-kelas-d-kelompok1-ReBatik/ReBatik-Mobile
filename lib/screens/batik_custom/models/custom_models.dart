@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Pilihan sama dengan form web.
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
+
+// Pilihan sama dengan form web.
 const Map<String, String> kFashionPreferences = {
   'women': 'Fashion perempuan',
   'men': 'Fashion laki-laki',
@@ -21,20 +23,14 @@ const Map<String, String> kBackgrounds = {
   'paper': 'Textured Paper',
 };
 
-/// Warna latar kanvas.
+// Warna latar kanvas.
 const Map<String, Color> kBackgroundColors = {
-  'plain': Color(0xFFF5E9D6),
-  'cream': Color(0xFFF1DFC4),
-  'paper': Color(0xFFEAD8BC),
+  'plain': AppColors.customCanvasPlain,
+  'cream': AppColors.customCanvasCream,
+  'paper': AppColors.customCanvasPaper,
 };
 
-const List<String> kDefaultSwatches = [
-  '#874a29',
-  '#c99a52',
-  '#716743',
-  '#f1dfc4',
-  '#542f1c',
-];
+const List<String> kDefaultSwatches = AppColors.customSwatches;
 
 const Map<String, String> kProductTypes = {
   'fabric': 'Kain Batik',
@@ -98,6 +94,8 @@ const Map<String, String> kPayments = {
   'ewallet': 'E-Wallet',
   'va': 'Virtual Account',
   'qris': 'QRIS',
+  'card': 'Kartu Debit / Kredit',
+  'cod': 'COD (Bayar di Tempat)',
 };
 
 String _str(dynamic v) => v == null ? '' : v.toString();
@@ -108,8 +106,8 @@ int _int(dynamic v, [int fallback = 0]) {
   return int.tryParse(_str(v)) ?? fallback;
 }
 
-/// Ubah "#rrggbb" jadi Color.
-Color parseHexColor(String hex, [Color fallback = const Color(0xFF874A29)]) {
+// Ubah "#rrggbb" jadi Color.
+Color parseHexColor(String hex, [Color fallback = AppColors.customTint]) {
   var value = hex.trim();
   if (value.startsWith('#')) value = value.substring(1);
   if (value.length == 3) {
@@ -122,7 +120,7 @@ Color parseHexColor(String hex, [Color fallback = const Color(0xFF874A29)]) {
 bool isValidHexColor(String hex) =>
     RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(hex.trim());
 
-/// Format Rupiah, mis. Rp150.000.
+// Format Rupiah, mis. Rp150.000.
 String rupiah(int value) {
   final digits = value.toString();
   final buffer = StringBuffer();
@@ -173,7 +171,7 @@ class ColorPaletteOption {
   final String name;
   final String description;
 
-  /// Kode warna hex.
+  // Kode warna hex.
   final List<String> colors;
   final String imageUrl;
 
@@ -232,7 +230,7 @@ class ProductOption {
   final String description;
   final String imageUrl;
 
-  /// Harga satuan (rupiah).
+  // Harga satuan (rupiah).
   final int price;
 
   factory ProductOption.fromJson(Map<String, dynamic> json) => ProductOption(
@@ -245,7 +243,7 @@ class ProductOption {
   );
 }
 
-/// Pengaturan pola buat kanvas & pratinjau.
+// Pengaturan pola buat kanvas & pratinjau.
 @immutable
 class PatternSettings {
   const PatternSettings({
@@ -254,27 +252,27 @@ class PatternSettings {
     this.gap = 50,
     this.rotation = 0,
     this.background = 'cream',
-    this.color = '#874a29',
+    this.color = AppColors.customTintHex,
     this.colorApplied = false,
   });
 
-  /// Nilai awal studio.
+  // Nilai awal studio.
   static const PatternSettings initial = PatternSettings();
 
   final String layout;
 
-  /// 50-150 di studio, 40-220 di desain tersimpan.
+  // 50-150 di studio, 40-220 di desain tersimpan.
   final int scale;
 
-  /// Kerapatan 0-100.
+  // Kerapatan 0-100.
   final int gap;
 
-  /// Derajat -180..180.
+  // Derajat -180..180.
   final int rotation;
   final String background;
   final String color;
 
-  /// false = pakai warna asli motif.
+  // false = pakai warna asli motif.
   final bool colorApplied;
 
   PatternSettings copyWith({
@@ -295,7 +293,7 @@ class PatternSettings {
     colorApplied: colorApplied ?? this.colorApplied,
   );
 
-  /// Pratinjau dari desain tersimpan.
+  // Pratinjau dari desain tersimpan.
   factory PatternSettings.fromSaved(SavedDesign design) => PatternSettings(
     layout: design.layout,
     scale: design.scale,
@@ -306,7 +304,7 @@ class PatternSettings {
     colorApplied: design.tint > 0,
   );
 
-  /// Snapshot buat design_settings pesanan.
+  // Snapshot buat design_settings pesanan.
   Map<String, dynamic> toOrderSnapshot() => {
     'layout': layout,
     'scale': '$scale',
@@ -316,7 +314,7 @@ class PatternSettings {
     'color': color,
   };
 
-  /// Ubah ke field SavedDesign, nilai disesuaikan batas server.
+  // Ubah ke field SavedDesign, nilai disesuaikan batas server.
   Map<String, dynamic> toSavedFields() {
     final normalized = ((rotation % 360) + 360) % 360;
     final snapped = ((normalized / 90).round() * 90) % 360;
@@ -342,8 +340,15 @@ class PatternSettings {
       other.colorApplied == colorApplied;
 
   @override
-  int get hashCode =>
-      Object.hash(layout, scale, gap, rotation, background, color, colorApplied);
+  int get hashCode => Object.hash(
+    layout,
+    scale,
+    gap,
+    rotation,
+    background,
+    color,
+    colorApplied,
+  );
 }
 
 class SavedDesign {
@@ -395,7 +400,9 @@ class SavedDesign {
     scale: _int(json['scale'], 100),
     rotation: _int(json['rotation']),
     gap: _int(json['gap'], 50),
-    color: _str(json['color']).isEmpty ? '#874a29' : _str(json['color']),
+    color: _str(json['color']).isEmpty
+        ? AppColors.customTintHex
+        : _str(json['color']),
     tint: _int(json['tint']),
     isPublic: json['is_public'] == true,
     createdAt: DateTime.tryParse(_str(json['created_at']))?.toLocal(),
@@ -424,6 +431,10 @@ class BatikOrder {
     required this.status,
     required this.statusDisplay,
     required this.createdAt,
+    this.paymentMethod = '',
+    this.unitPrice = 0,
+    this.voucherCode = '',
+    this.discountPercent = 0,
   });
 
   final int id;
@@ -447,7 +458,22 @@ class BatikOrder {
   final String statusDisplay;
   final DateTime? createdAt;
 
-  /// Nomor pesanan, mis. #RB-12.
+  // Kunci metode bayar (mis. 'ewallet'), harga satuan, dan voucher dari server.
+  final String paymentMethod;
+  final int unitPrice;
+  final String voucherCode;
+  final int discountPercent;
+
+  // Subtotal sebelum potongan voucher.
+  int get subtotal => unitPrice > 0 ? unitPrice * quantity : totalPrice;
+
+  // Potongan voucher yang benar-benar sudah diterapkan server.
+  int get discountAmount {
+    final diff = subtotal - totalPrice;
+    return diff > 0 ? diff : 0;
+  }
+
+  // Nomor pesanan, mis. #RB-12.
   String get code => '#RB-$id';
 
   bool get isCancelled {
@@ -455,14 +481,14 @@ class BatikOrder {
     return s.contains('cancel') || s.contains('batal');
   }
 
-  /// Boleh dibatalkan selama masih menunggu / dikonfirmasi.
+  // Boleh dibatalkan selama masih menunggu / dikonfirmasi.
   bool get canCancel {
     if (isCancelled) return false;
     // sama dengan backend: hanya pending / confirmed
     return status == 'pending' || status == 'confirmed';
   }
 
-  /// Salinan pesanan berstatus dibatalkan.
+  // Salinan pesanan berstatus dibatalkan.
   BatikOrder asCancelled() => BatikOrder(
     id: id,
     motifName: motifName,
@@ -484,6 +510,10 @@ class BatikOrder {
     status: 'cancelled',
     statusDisplay: 'Dibatalkan',
     createdAt: createdAt,
+    paymentMethod: paymentMethod,
+    unitPrice: unitPrice,
+    voucherCode: voucherCode,
+    discountPercent: discountPercent,
   );
 
   factory BatikOrder.fromJson(Map<String, dynamic> json) => BatikOrder(
@@ -507,10 +537,14 @@ class BatikOrder {
     status: _str(json['status']),
     statusDisplay: _str(json['status_display']),
     createdAt: DateTime.tryParse(_str(json['created_at']))?.toLocal(),
+    paymentMethod: _str(json['payment_method']),
+    unitPrice: _int(json['unit_price']),
+    voucherCode: _str(json['voucher_code']),
+    discountPercent: _int(json['discount_percent']),
   );
 }
 
-/// Data form pesanan (harga & status dari server).
+// Data form pesanan (harga & status dari server).
 class OrderDraft {
   const OrderDraft({
     required this.motifId,
@@ -536,6 +570,7 @@ class OrderDraft {
     required this.district,
     required this.postalCode,
     required this.paymentMethod,
+    this.voucherCode,
   });
 
   final int motifId;
@@ -562,6 +597,9 @@ class OrderDraft {
   final String postalCode;
   final String paymentMethod;
 
+  // Kode voucher suara yang sudah diklaim (opsional).
+  final String? voucherCode;
+
   Map<String, dynamic> toJson() => {
     'motif': motifId,
     'palette': paletteId,
@@ -586,15 +624,16 @@ class OrderDraft {
     'district': district,
     'postal_code': postalCode,
     'payment_method': paymentMethod,
+    if (voucherCode != null) 'voucher_code': voucherCode,
   };
 }
 
-/// Pilihan user di langkah 1-3.
+// Pilihan user di langkah 1-3.
 @immutable
 class CustomFlow {
   const CustomFlow({required this.preference, this.style, this.palette});
 
-  /// women, men, atau unisex.
+  // women, men, atau unisex.
   final String preference;
   final StyleOption? style;
   final ColorPaletteOption? palette;

@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/primary_action_button.dart';
+import '../../core/widgets/rebatik_backdrop.dart';
 import '../../core/widgets/rebatik_home_app_bar.dart';
 import '../../widgets/left_drawer.dart';
 import '../batik_custom/fashion_preference_page.dart';
@@ -18,20 +20,20 @@ import '../marketplace/widgets/async_states.dart';
 import '../notifications/notification_store.dart';
 import 'order_stage.dart';
 
-const Color _ink = Color(0xFF4A2412);
-const Color _card = Color(0xFFFFF9F0);
+const Color _ink = AppColors.warmInk;
+const Color _card = AppColors.warmSurface;
 
 enum _Filter { all, processing, shipped, completed, cancelled }
 
-/// "Pesanan Saya": semua pesanan Batik Custom milik pengguna, dengan filter
-/// status dan penanda tahap (dibuat, diproses, dikirim, selesai).
+// "Pesanan Saya": semua pesanan Batik Custom milik pengguna, dengan filter
+// status dan penanda tahap (dibuat, diproses, dikirim, selesai).
 class MyOrdersPage extends StatefulWidget {
   const MyOrdersPage({this.service, this.showDrawer = false, super.key});
 
   final BatikCustomService? service;
 
-  /// `true` bila dibuka dari drawer (hamburger), `false` bila dari halaman lain
-  /// (panah kembali).
+  // `true` bila dibuka dari drawer (hamburger), `false` bila dari halaman lain
+  // (panah kembali).
   final bool showDrawer;
 
   @override
@@ -51,7 +53,10 @@ class _MyOrdersPageState extends State<MyOrdersPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // cek status terbaru tiap 30 detik (mis. diubah admin)
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _silentRefresh());
+    _timer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _silentRefresh(),
+    );
   }
 
   @override
@@ -79,9 +84,8 @@ class _MyOrdersPageState extends State<MyOrdersPage>
     final orders = await _service.fetchOrders();
     // Pesanan terbaru di atas, dan status terbaru ikut jadi notifikasi.
     orders.sort(
-      (a, b) => (b.createdAt ?? DateTime(0)).compareTo(
-        a.createdAt ?? DateTime(0),
-      ),
+      (a, b) =>
+          (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
     );
     NotificationStore.syncOrders(orders);
     return orders;
@@ -115,90 +119,92 @@ class _MyOrdersPageState extends State<MyOrdersPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.homeCream,
+      bottomNavigationBar: const ReBatikBottomNav(),
       appBar: const RebatikHomeAppBar(subtitle: 'Pesanan Saya'),
       drawer: widget.showDrawer
           ? const LeftDrawer(active: DrawerDestination.myOrders)
           : null,
-      body: FutureBuilder<List<BatikOrder>>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.button),
-            );
-          }
-          if (snapshot.hasError) {
-            return ErrorRetry(
-              message: snapshot.error.toString(),
-              onRetry: _reload,
-            );
-          }
-          final all = snapshot.data ?? const <BatikOrder>[];
-          if (all.isEmpty) return const _EmptyOrders();
+      body: ReBatikBackdrop(
+        child: FutureBuilder<List<BatikOrder>>(
+          future: _future,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.button),
+              );
+            }
+            if (snapshot.hasError) {
+              return ErrorRetry(
+                message: snapshot.error.toString(),
+                onRetry: _reload,
+              );
+            }
+            final all = snapshot.data ?? const <BatikOrder>[];
+            if (all.isEmpty) return const _EmptyOrders();
 
-          final shown = all.where(_match).toList();
-          return Column(
-            children: [
-              _FilterBar(
-                selected: _filter,
-                count: (f) => _count(all, f),
-                onChanged: (f) => setState(() => _filter = f),
-              ),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: _reload,
-                  child: shown.isEmpty
-                      ? ListView(
-                          children: const [
-                            SizedBox(height: 80),
-                            Center(
-                              child: Text(
-                                'Belum ada pesanan di status ini.',
-                                style: TextStyle(
-                                  fontFamily: AppFonts.garamond,
-                                  fontSize: 18,
-                                  color: AppColors.brownMuted,
+            final shown = all.where(_match).toList();
+            return Column(
+              children: [
+                _FilterBar(
+                  selected: _filter,
+                  count: (f) => _count(all, f),
+                  onChanged: (f) => setState(() => _filter = f),
+                ),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: _reload,
+                    child: shown.isEmpty
+                        ? ListView(
+                            children: const [
+                              SizedBox(height: 80),
+                              Center(
+                                child: Text(
+                                  'Belum ada pesanan di status ini.',
+                                  style: TextStyle(
+                                    fontFamily: AppFonts.garamond,
+                                    fontSize: 18,
+                                    color: AppColors.brownMuted,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
-                          itemCount: shown.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 14),
-                          itemBuilder: (context, i) => _OrderCard(
-                            order: shown[i],
-                            onOpen: () => Navigator.of(context)
-                                .push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => OrderConfirmationPage(
-                                      order: shown[i],
-                                      fromHistory: true,
-                                      service: _service,
+                            ],
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+                            itemCount: shown.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 14),
+                            itemBuilder: (context, i) => _OrderCard(
+                              order: shown[i],
+                              onOpen: () => Navigator.of(context)
+                                  .push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => OrderConfirmationPage(
+                                        order: shown[i],
+                                        fromHistory: true,
+                                        service: _service,
+                                      ),
                                     ),
-                                  ),
-                                )
-                                .then((_) {
-                                  if (mounted) _reload();
-                                }),
-                            onCancel: () async {
-                              final done = await confirmCancelOrder(
-                                context,
-                                _service,
-                                shown[i],
-                              );
-                              if (done && mounted) _reload();
-                            },
+                                  )
+                                  .then((_) {
+                                    if (mounted) _reload();
+                                  }),
+                              onCancel: () async {
+                                final done = await confirmCancelOrder(
+                                  context,
+                                  _service,
+                                  shown[i],
+                                );
+                                if (done && mounted) _reload();
+                              },
+                            ),
                           ),
-                        ),
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -259,7 +265,7 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? const Color(0xFFFFF4E2) : _ink;
+    final fg = selected ? AppColors.navbarCream : _ink;
     return Material(
       color: selected ? AppColors.storyMahogany : _card,
       shape: StadiumBorder(
@@ -268,7 +274,7 @@ class _Chip extends StatelessWidget {
         ),
       ),
       elevation: selected ? 2 : 0,
-      shadowColor: const Color(0x555A2512),
+      shadowColor: AppColors.warmActiveShadow,
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
@@ -317,8 +323,18 @@ class _OrderCard extends StatelessWidget {
     final d = order.createdAt;
     if (d == null) return '';
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
     return 'Dipesan ${d.day} ${months[d.month - 1]} ${d.year}';
   }
@@ -330,7 +346,7 @@ class _OrderCard extends StatelessWidget {
       color: _card,
       borderRadius: BorderRadius.circular(20),
       elevation: 2,
-      shadowColor: const Color(0x335A2512),
+      shadowColor: AppColors.warmCardShadow,
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onOpen,
@@ -358,7 +374,7 @@ class _OrderCard extends StatelessWidget {
                     ),
                     child: const Icon(
                       Icons.palette_outlined,
-                      color: Color(0xFFFFF4E2),
+                      color: AppColors.navbarCream,
                       size: 38,
                     ),
                   ),
@@ -442,7 +458,7 @@ class _OrderCard extends StatelessWidget {
                   ),
               ] else if (stage == OrderStage.completed)
                 _Banner(
-                  color: const Color(0xFFFBE9CF),
+                  color: AppColors.orderPendingSurface,
                   icon: Icons.inventory_2_outlined,
                   text: 'Pesanan telah selesai diterima. $_date',
                   action: OutlinedButton.icon(
@@ -463,7 +479,7 @@ class _OrderCard extends StatelessWidget {
                 )
               else
                 _Banner(
-                  color: const Color(0xFFFADBD5),
+                  color: AppColors.orderCancelledSurface,
                   icon: Icons.cancel_outlined,
                   iconColor: AppColors.danger,
                   text: 'Pesanan ini telah dibatalkan. $_date',
@@ -536,7 +552,7 @@ class _StatusPill extends StatelessWidget {
   }
 }
 
-/// Empat langkah mengikuti status server: Dibuat → Dikonfirmasi → Diproses → Selesai.
+// Empat langkah mengikuti status server: Dibuat → Dikonfirmasi → Diproses → Selesai.
 class _Stepper extends StatelessWidget {
   const _Stepper({required this.order});
 
@@ -573,9 +589,7 @@ class _Stepper extends StatelessWidget {
               padding: const EdgeInsets.only(top: 15),
               child: Container(
                 height: 2,
-                color: i < current
-                    ? AppColors.storyMahogany
-                    : AppColors.border,
+                color: i < current ? AppColors.storyMahogany : AppColors.border,
               ),
             ),
           ),
@@ -617,8 +631,8 @@ class _Step extends StatelessWidget {
               color: done
                   ? AppColors.storyMahogany
                   : active
-                      ? const Color(0xFFFBE5C0)
-                      : Colors.transparent,
+                  ? AppColors.orderIconSurface
+                  : Colors.transparent,
               border: Border.all(
                 color: reached ? AppColors.storyGoldDeep : AppColors.border,
                 width: active ? 2.5 : 1.5,
@@ -628,10 +642,10 @@ class _Step extends StatelessWidget {
               done ? Icons.check_rounded : icon,
               size: 18,
               color: done
-                  ? const Color(0xFFFFF4E2)
+                  ? AppColors.navbarCream
                   : active
-                      ? AppColors.storyMahogany
-                      : AppColors.border,
+                  ? AppColors.storyMahogany
+                  : AppColors.border,
             ),
           ),
           const SizedBox(height: 4),

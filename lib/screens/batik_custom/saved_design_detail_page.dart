@@ -11,7 +11,7 @@ import 'widgets/custom_widgets.dart';
 import 'widgets/design_share_card.dart';
 import 'widgets/pattern_preview.dart';
 
-/// Detail desain tersimpan (pratinjau, edit, hapus).
+// Detail desain tersimpan (pratinjau, edit, hapus).
 class SavedDesignDetailPage extends StatefulWidget {
   const SavedDesignDetailPage({required this.design, this.service, super.key});
 
@@ -91,8 +91,6 @@ class _SavedDesignDetailPageState extends State<SavedDesignDetailPage> {
     final d = _design;
     return ReBatikScaffold(
       title: 'Detail Desain',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: OrnamentBackdrop(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -214,7 +212,7 @@ class _SavedDesignDetailPageState extends State<SavedDesignDetailPage> {
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.danger,
-                      backgroundColor: const Color(0xFFFCEDEA),
+                      backgroundColor: AppColors.customDeleteSurface,
                       side: const BorderSide(color: AppColors.danger),
                       shape: const StadiumBorder(),
                       padding: const EdgeInsets.symmetric(vertical: 14),

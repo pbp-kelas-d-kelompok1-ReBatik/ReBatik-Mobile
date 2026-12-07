@@ -94,6 +94,8 @@ const Map<String, String> kPayments = {
   'ewallet': 'E-Wallet',
   'va': 'Virtual Account',
   'qris': 'QRIS',
+  'card': 'Kartu Debit / Kredit',
+  'cod': 'COD (Bayar di Tempat)',
 };
 
 String _str(dynamic v) => v == null ? '' : v.toString();
@@ -429,6 +431,10 @@ class BatikOrder {
     required this.status,
     required this.statusDisplay,
     required this.createdAt,
+    this.paymentMethod = '',
+    this.unitPrice = 0,
+    this.voucherCode = '',
+    this.discountPercent = 0,
   });
 
   final int id;
@@ -451,6 +457,21 @@ class BatikOrder {
   final String status;
   final String statusDisplay;
   final DateTime? createdAt;
+
+  // Kunci metode bayar (mis. 'ewallet'), harga satuan, dan voucher dari server.
+  final String paymentMethod;
+  final int unitPrice;
+  final String voucherCode;
+  final int discountPercent;
+
+  // Subtotal sebelum potongan voucher.
+  int get subtotal => unitPrice > 0 ? unitPrice * quantity : totalPrice;
+
+  // Potongan voucher yang benar-benar sudah diterapkan server.
+  int get discountAmount {
+    final diff = subtotal - totalPrice;
+    return diff > 0 ? diff : 0;
+  }
 
   // Nomor pesanan, mis. #RB-12.
   String get code => '#RB-$id';
@@ -489,6 +510,10 @@ class BatikOrder {
     status: 'cancelled',
     statusDisplay: 'Dibatalkan',
     createdAt: createdAt,
+    paymentMethod: paymentMethod,
+    unitPrice: unitPrice,
+    voucherCode: voucherCode,
+    discountPercent: discountPercent,
   );
 
   factory BatikOrder.fromJson(Map<String, dynamic> json) => BatikOrder(
@@ -512,6 +537,10 @@ class BatikOrder {
     status: _str(json['status']),
     statusDisplay: _str(json['status_display']),
     createdAt: DateTime.tryParse(_str(json['created_at']))?.toLocal(),
+    paymentMethod: _str(json['payment_method']),
+    unitPrice: _int(json['unit_price']),
+    voucherCode: _str(json['voucher_code']),
+    discountPercent: _int(json['discount_percent']),
   );
 }
 
@@ -541,6 +570,7 @@ class OrderDraft {
     required this.district,
     required this.postalCode,
     required this.paymentMethod,
+    this.voucherCode,
   });
 
   final int motifId;
@@ -567,6 +597,9 @@ class OrderDraft {
   final String postalCode;
   final String paymentMethod;
 
+  // Kode voucher suara yang sudah diklaim (opsional).
+  final String? voucherCode;
+
   Map<String, dynamic> toJson() => {
     'motif': motifId,
     'palette': paletteId,
@@ -591,6 +624,7 @@ class OrderDraft {
     'district': district,
     'postal_code': postalCode,
     'payment_method': paymentMethod,
+    if (voucherCode != null) 'voucher_code': voucherCode,
   };
 }
 

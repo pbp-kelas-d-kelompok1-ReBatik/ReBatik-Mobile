@@ -95,9 +95,10 @@ class _VoiceVoucherCardState extends State<VoiceVoucherCard>
       if (mounted) setState(() => _seconds++);
     });
     await _speech.listen(
-      listenFor: const Duration(seconds: 12),
+      // ignore: deprecated_member_use
       pauseFor: const Duration(seconds: 3),
       listenOptions: SpeechListenOptions(
+        listenFor: const Duration(seconds: 12),
         localeId: 'id_ID',
         partialResults: true,
         cancelOnError: true,

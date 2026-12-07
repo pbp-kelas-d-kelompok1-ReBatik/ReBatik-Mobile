@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/api_config.dart';
-import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/primary_action_button.dart';
+import 'upcycling_fabric_image.dart';
 import 'upcycling_request.dart';
 
 class UpcyclingRequestCard extends StatelessWidget {
@@ -42,7 +41,7 @@ class UpcyclingRequestCard extends StatelessWidget {
                   height: 62,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: _FabricThumbnail(path: request.fabricPhoto),
+                    child: UpcyclingFabricImage(path: request.fabricPhoto),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -118,41 +117,6 @@ class _StatusBadge extends StatelessWidget {
         style: Theme.of(context).textTheme.labelMedium
             ?.copyWith(color: foreground, fontWeight: FontWeight.w700),
       ),
-    );
-  }
-}
-
-class _FabricThumbnail extends StatelessWidget {
-  const _FabricThumbnail({required this.path});
-
-  final String? path;
-
-  @override
-  Widget build(BuildContext context) {
-    final fallback = ColoredBox(
-      color: AppColors.upcyclingSoft,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Image.asset(AppAssets.thinkingMascot, fit: BoxFit.contain),
-      ),
-    );
-    final source = Uri.tryParse(path?.trim() ?? '');
-    if (source == null || source.toString().isEmpty) return fallback;
-    final uri = source.hasScheme
-        ? source
-        : Uri.parse(ApiConfig.baseUrl).resolveUri(source);
-    if ((uri.scheme != 'https' && uri.scheme != 'http') ||
-        uri.host.isEmpty ||
-        uri.userInfo.isNotEmpty) {
-      return fallback;
-    }
-    return Image.network(
-      uri.toString(),
-      fit: BoxFit.cover,
-      semanticLabel: 'Foto kain',
-      frameBuilder: (context, child, frame, loaded) =>
-          loaded || frame != null ? child : fallback,
-      errorBuilder: (context, error, stackTrace) => fallback,
     );
   }
 }

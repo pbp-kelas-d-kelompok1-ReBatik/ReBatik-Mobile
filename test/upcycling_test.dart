@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/upcycling/upcycling_page.dart';
+import 'package:rebatik_mobile/screens/upcycling/upcycling_request_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -94,6 +95,10 @@ void main() {
       return http.Response(
         jsonEncode({
           ...summary,
+          'current_item_form_label': 'Celana',
+          'has_batik_pattern_label': 'Ya, bermotif batik',
+          'fabric_dimensions': '1 x 2 m',
+          'fabric_delivery_method_label': 'Drop-off kain',
           'status_timeline': [
             {
               'label': 'Diajukan',
@@ -173,7 +178,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: 'Detail permintaan');
       expect(find.text('Detail Permintaan'), findsOneWidget);
-      expect(find.text('Katun · 2 buah'), findsOneWidget);
+      expect(find.text('Status'), findsOneWidget);
+      expect(find.text('Ringkasan'), findsOneWidget);
+      expect(find.text('Celana'), findsOneWidget);
+      expect(find.text('Ya, bermotif batik'), findsOneWidget);
+      expect(find.text('1 x 2 m'), findsOneWidget);
+      expect(find.text('2 produk'), findsOneWidget);
       expect(find.text('Diajukan'), findsOneWidget);
 
       await tester.tap(find.byType(BackButton));
@@ -184,6 +194,93 @@ void main() {
       tester.view.physicalSize = const Size(640, 700);
       await tester.pumpAndSettle();
       expect(find.text('+ Buat Permintaan'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }, () => client);
+  });
+
+  testWidgets('Detail membatalkan permintaan setelah konfirmasi', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 700);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    AuthSession.current = const AuthUser(username: 'rani');
+    AuthSession.sessionId = 'test-session';
+    AuthSession.csrfToken = 'test-csrf';
+    const id = '972ae928-c36c-4c8b-89aa-071d9a2a3bed';
+    const fixture = {
+      'id': id,
+      'reference_code': 'UPC-001',
+      'product_name': 'Pouch',
+      'fabric_label': 'Denim/jeans',
+      'quantity': 1,
+      'created_at': '2026-12-07T06:34:00Z',
+    };
+    var cancellations = 0;
+    var changed = 0;
+    final client = MockClient((response) async {
+      final cancel = response.method == 'POST';
+      if (cancel) {
+        expect(response.url.path, '/api/v1/upcycling/requests/$id/cancel/');
+        expect(response.headers['x-csrftoken'], 'test-csrf');
+        expect(
+          response.headers['cookie'],
+          'sessionid=test-session; csrftoken=test-csrf',
+        );
+        expect(jsonDecode(response.body), {'action': 'cancel'});
+        cancellations++;
+      }
+      final label = cancel ? 'Dibatalkan' : 'Menunggu penugasan artisan';
+      return http.Response(
+        jsonEncode({
+          ...fixture,
+          'status': cancel ? 'CANCELLED' : 'PENDING_ASSIGNMENT',
+          'status_label': label,
+          'status_timeline': [
+            {'label': label, 'state': cancel ? 'cancelled' : 'current'},
+          ],
+          if (cancel) 'cancellation_reason': 'Dibatalkan oleh user.',
+        }),
+        200,
+      );
+    });
+
+    await http.runWithClient(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: UpcyclingRequestPage(requestId: id, onChanged: () => changed++),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final cancel = find.text('Batalkan permintaan');
+      final editButton = find.widgetWithText(OutlinedButton, 'Edit permintaan');
+      final cancelButton = find.widgetWithText(
+        OutlinedButton,
+        'Batalkan permintaan',
+      );
+      final contactButton = find.byTooltip('Kontak tim sedang disiapkan');
+      await tester.ensureVisible(contactButton);
+      await tester.pumpAndSettle();
+      final editRect = tester.getRect(editButton);
+      final cancelRect = tester.getRect(cancelButton);
+      final contactRect = tester.getRect(contactButton);
+      expect(cancelRect.left, editRect.left);
+      expect(contactRect.left, editRect.left);
+      expect(cancelRect.width, editRect.width);
+      expect(contactRect.width, editRect.width);
+      expect(cancelRect.top, greaterThan(editRect.bottom));
+      expect(contactRect.top, greaterThan(cancelRect.bottom));
+      await tester.tap(cancel);
+      await tester.pumpAndSettle();
+      expect(cancellations, 0);
+      await tester.tap(find.text('Ya, batalkan'));
+      await tester.pumpAndSettle();
+      expect(cancellations, 1);
+      expect(changed, 1);
+      expect(find.text('Dibatalkan'), findsOneWidget);
+      expect(find.text('Dibatalkan oleh user.'), findsOneWidget);
+      expect(cancel, findsNothing);
       expect(tester.takeException(), isNull);
     }, () => client);
   });

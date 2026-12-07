@@ -48,7 +48,20 @@ class UpcyclingRequest {
 }
 
 class UpcyclingRequestDetail {
-  const UpcyclingRequestDetail({required this.request, required this.timeline});
+  const UpcyclingRequestDetail({
+    required this.request,
+    required this.timeline,
+    required this.fabricPhotos,
+    required this.referencePhotos,
+    this.fabricDescription,
+    this.originalItem,
+    this.batikPattern,
+    this.fabricDimensions,
+    this.handoff,
+    this.handoffLocation,
+    this.notes,
+    this.cancellationReason,
+  });
 
   factory UpcyclingRequestDetail.fromJson(Map<String, dynamic> json) {
     return UpcyclingRequestDetail(
@@ -57,11 +70,54 @@ class UpcyclingRequestDetail {
         for (final step in json['status_timeline'] as List<dynamic>)
           UpcyclingStatusStep.fromJson(step as Map<String, dynamic>),
       ],
+      fabricPhotos: _photos(json['fabric_photos']),
+      referencePhotos: _photos(json['reference_photos']),
+      fabricDescription: _optionalText(json['fabric_other_description']),
+      originalItem: [
+        _optionalText(json['current_item_form_label']),
+        _optionalText(json['current_item_form_other']),
+      ].nonNulls.join(' · '),
+      batikPattern: _optionalText(json['has_batik_pattern_label']),
+      fabricDimensions: _optionalText(json['fabric_dimensions']),
+      handoff: _optionalText(json['fabric_delivery_method_label']),
+      handoffLocation: _optionalText(json['fabric_delivery_location']),
+      notes: _optionalText(json['notes']),
+      cancellationReason: _optionalText(json['cancellation_reason']),
     );
   }
 
   final UpcyclingRequest request;
   final List<UpcyclingStatusStep> timeline;
+  final List<String> fabricPhotos;
+  final List<String> referencePhotos;
+  final String? fabricDescription;
+  final String? originalItem;
+  final String? batikPattern;
+  final String? fabricDimensions;
+  final String? handoff;
+  final String? handoffLocation;
+  final String? notes;
+  final String? cancellationReason;
+
+  bool get canEdit => request.statusCode == 'PENDING_ASSIGNMENT';
+
+  bool get canCancel => switch (request.statusCode) {
+    'PENDING_ASSIGNMENT' ||
+    'PENDING_REVIEW' ||
+    'AWAITING_FABRIC' ||
+    'INSPECTION' => true,
+    _ => false,
+  };
+
+  static String? _optionalText(Object? value) {
+    final text = (value as String?)?.trim();
+    return text == null || text.isEmpty ? null : text;
+  }
+
+  static List<String> _photos(Object? values) => [
+    for (final item in (values as List<dynamic>? ?? const []))
+      ?_optionalText(item),
+  ];
 }
 
 class UpcyclingStatusStep {

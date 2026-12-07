@@ -10,6 +10,7 @@ import '../../widgets/left_drawer.dart';
 import '../../widgets/rebatik_bottom_nav.dart';
 import '../auth/services/auth_service.dart';
 import '../marketplace/widgets/async_states.dart';
+import 'upcycling_hero.dart';
 import 'upcycling_request.dart';
 import 'upcycling_request_card.dart';
 import 'upcycling_request_filters.dart';
@@ -145,7 +146,12 @@ class _UpcyclingPageState extends State<UpcyclingPage> {
               request: request,
               onOpen: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => UpcyclingRequestPage(requestId: request.id),
+                  builder: (_) => UpcyclingRequestPage(
+                    requestId: request.id,
+                    onChanged: () {
+                      if (mounted) _refresh();
+                    },
+                  ),
                 ),
               ),
             ),
@@ -180,7 +186,11 @@ class _UpcyclingPageState extends State<UpcyclingPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const _UpcyclingHero(),
+                      const UpcyclingHero(
+                        title: 'Permintaan Saya',
+                        subtitle:
+                            'Pantau semua permintaan upcycling Anda di sini.',
+                      ),
                       Container(
                         margin: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
@@ -223,65 +233,6 @@ class _UpcyclingPageState extends State<UpcyclingPage> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _UpcyclingHero extends StatelessWidget {
-  const _UpcyclingHero();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Column(
-        children: [
-          const Text(
-            'UPCYCLE · CULTURE · VALUE',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.brownDark,
-              fontFamily: AppFonts.garamond,
-              fontSize: 12,
-              letterSpacing: 2,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 4),
-          LayoutBuilder(
-            builder: (context, constraints) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                'Permintaan Saya',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.brownDark,
-                  fontFamily: AppFonts.garamond,
-                  fontSize: (constraints.maxWidth * 0.103).clamp(32.0, 54.0),
-                  fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.bold,
-                  fontVariations: const [FontVariation.weight(700)],
-                  height: 1.05,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Text(
-              'Pantau semua permintaan upcycling Anda di sini.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.brownDark,
-                fontFamily: AppFonts.garamond,
-                fontSize: 18,
-                height: 1.25,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

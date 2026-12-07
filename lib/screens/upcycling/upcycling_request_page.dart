@@ -1,17 +1,27 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_fonts.dart';
+import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
 import '../../core/widgets/rebatik_backdrop.dart';
 import '../../widgets/rebatik_bottom_nav.dart';
 import '../marketplace/widgets/async_states.dart';
+import 'upcycling_fabric_image.dart';
+import 'upcycling_hero.dart';
 import 'upcycling_request.dart';
 import 'upcycling_service.dart';
 
 class UpcyclingRequestPage extends StatefulWidget {
-  const UpcyclingRequestPage({super.key, required this.requestId});
+  const UpcyclingRequestPage({
+    super.key,
+    required this.requestId,
+    this.onChanged,
+  });
 
   final String requestId;
+  final VoidCallback? onChanged;
 
   @override
   State<UpcyclingRequestPage> createState() => _UpcyclingRequestPageState();
@@ -22,83 +32,247 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
   late Future<UpcyclingRequestDetail> _detail = _service.fetchRequest(
     widget.requestId,
   );
+  bool _cancelling = false;
+
+  Future<void> _confirmCancellation() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Batalkan permintaan?'),
+        content: const Text(
+          'Permintaan yang dibatalkan tetap tersimpan di riwayat.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Kembali'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ya, batalkan'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+
+    final onChanged = widget.onChanged;
+    setState(() => _cancelling = true);
+    try {
+      final detail = await _service.cancelRequest(widget.requestId);
+      onChanged?.call();
+      if (!mounted) return;
+      setState(() {
+        _detail = Future.value(detail);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Permintaan berhasil dibatalkan.')),
+      );
+    } on UpcyclingException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.message),
+          action: SnackBarAction(label: 'Muat ulang', onPressed: _reload),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
+  }
+
+  void _reload() {
+    if (!mounted) return;
+    setState(() {
+      _detail = _service.fetchRequest(widget.requestId);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: rebatikAppBar('Detail Permintaan'),
+      appBar: rebatikAppBar('Upcycling'),
       bottomNavigationBar: const ReBatikBottomNav(),
       body: ReBatikBackdrop(
-        child: FutureBuilder<UpcyclingRequestDetail>(
-          future: _detail,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return ErrorRetry(
-                message: snapshot.error.toString(),
-                onRetry: () => setState(() {
-                  _detail = _service.fetchRequest(widget.requestId);
-                }),
-              );
-            }
-            return _RequestDetails(detail: snapshot.requireData);
-          },
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const UpcyclingHero(
+                      title: 'Detail Permintaan',
+                      subtitle: 'Lihat perkembangan permintaan upcycling Anda.',
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.upcyclingPanel,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: AppColors.upcyclingCardBorder,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 8, 14, 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                onPressed: () =>
+                                    Navigator.of(context).maybePop(),
+                                icon: const Icon(Icons.arrow_back, size: 17),
+                                label: const Text(
+                                  'Permintaan Saya',
+                                  style: TextStyle(
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            FutureBuilder<UpcyclingRequestDetail>(
+                              future: _detail,
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState !=
+                                        ConnectionState.done &&
+                                    !snapshot.hasData) {
+                                  return const Padding(
+                                    padding: EdgeInsets.all(20),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  );
+                                }
+                                if (snapshot.hasError) {
+                                  return ErrorRetry(
+                                    message: snapshot.error.toString(),
+                                    onRetry: _reload,
+                                  );
+                                }
+                                return _RequestDetails(
+                                  detail: snapshot.requireData,
+                                  cancelling: _cancelling,
+                                  onCancel: _confirmCancellation,
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
+const _sectionStyle = TextStyle(
+  fontFamily: AppFonts.garamond,
+  fontSize: 24,
+  fontWeight: FontWeight.bold,
+  color: AppColors.brownDark,
+);
+
 class _RequestDetails extends StatelessWidget {
-  const _RequestDetails({required this.detail});
+  const _RequestDetails({
+    required this.detail,
+    required this.cancelling,
+    required this.onCancel,
+  });
 
   final UpcyclingRequestDetail detail;
+  final bool cancelling;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
     final request = detail.request;
-    final theme = Theme.of(context);
-    final dates = MaterialLocalizations.of(context);
-    return ListView(
-      padding: const EdgeInsets.all(20),
+    final date = MaterialLocalizations.of(context)
+        .formatShortDate(request.createdAt.toLocal());
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Card(
-                  color: AppColors.upcyclingSurface,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(request.code, style: theme.textTheme.labelLarge),
-                        Text(
-                          request.product,
-                          style: theme.textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(request.status),
-                        Text('${request.fabric} · ${request.quantity} buah'),
-                        Text(
-                          dates.formatMediumDate(request.createdAt.toLocal()),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (detail.timeline.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  Text('Riwayat Status', style: theme.textTheme.titleLarge),
-                  for (final step in detail.timeline) _StatusTile(step: step),
-                ],
-              ],
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            Text(request.product, style: _sectionStyle.copyWith(fontSize: 30)),
+            Text(
+              '${request.code} · Diajukan $date',
+              style: Theme.of(context).textTheme.bodySmall,
             ),
+          ],
+        ),
+        const Divider(height: 24, color: AppColors.upcyclingCardBorder),
+        _DetailSection(
+          title: 'Status',
+          children: [
+            if (detail.timeline.isEmpty) Text(request.status),
+            for (final step in detail.timeline) _StatusStep(step: step),
+            const Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: EdgeInsets.only(top: 10),
+                child: Image(
+                  image: AssetImage(AppAssets.shirtMascot),
+                  width: 62,
+                  height: 62,
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        _RequestSummary(detail: detail),
+        const Divider(height: 28, color: AppColors.upcyclingCardBorder),
+        if (detail.canEdit || detail.canCancel) ...[
+          const Text(
+            'Jika dibatalkan, permintaan tetap tersimpan di riwayat.',
+            style: TextStyle(color: AppColors.brownMuted),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (detail.canEdit) ...[
+          const Tooltip(
+            message: 'Form edit sedang dikembangkan',
+            child: OutlinedButton(
+              onPressed: null,
+              child: Text('Edit permintaan'),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (detail.canCancel) ...[
+          OutlinedButton(
+            onPressed: cancelling ? null : onCancel,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.statusCancelledText,
+              side: const BorderSide(color: AppColors.statusCancelledText),
+            ),
+            child: Text(cancelling ? 'Membatalkan…' : 'Batalkan permintaan'),
+          ),
+          const SizedBox(height: 8),
+        ],
+        const Tooltip(
+          message: 'Kontak tim sedang disiapkan',
+          child: PrimaryActionButton(
+            label: 'Hubungi Tim via WhatsApp',
+            onPressed: null,
+            expand: true,
+            fontSize: 14,
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
           ),
         ),
       ],
@@ -106,29 +280,202 @@ class _RequestDetails extends StatelessWidget {
   }
 }
 
-class _StatusTile extends StatelessWidget {
-  const _StatusTile({required this.step});
+class _DetailSection extends StatelessWidget {
+  const _DetailSection({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      color: AppColors.upcyclingSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.upcyclingCardBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: _sectionStyle),
+            const SizedBox(height: 10),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusStep extends StatelessWidget {
+  const _StatusStep({required this.step});
 
   final UpcyclingStatusStep step;
 
   @override
   Widget build(BuildContext context) {
-    final (icon, status) = switch (step.state) {
-      'done' => (Icons.check_circle_outline, 'Selesai'),
-      'current' => (Icons.timelapse_outlined, 'Tahap saat ini'),
-      'cancelled' => (Icons.cancel_outlined, 'Berakhir'),
-      _ => (Icons.radio_button_unchecked, 'Tahap berikutnya'),
+    final (icon, background, status) = switch (step.state) {
+      'done' => (Icons.check, AppColors.brownDark, 'Selesai'),
+      'current' => (null, AppColors.upcyclingSelectedStart, 'Tahap saat ini'),
+      'cancelled' => (Icons.close, AppColors.statusCancelledText, 'Berakhir'),
+      _ => (null, AppColors.upcyclingSurface, 'Tahap berikutnya'),
     };
-    final date = step.recordedAt;
-    return ListTile(
-      leading: Icon(icon, semanticLabel: status),
-      title: Text(step.label),
-      subtitle: date == null
-          ? null
-          : Text(
-              MaterialLocalizations.of(context)
-                  .formatMediumDate(date.toLocal()),
+    final time = step.recordedAt?.toLocal();
+    final locale = MaterialLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            label: status,
+            child: Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: background,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.upcyclingSelectedStart),
+              ),
+              child: icon == null
+                  ? null
+                  : Icon(icon, size: 16, color: AppColors.creamLight),
             ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  step.label,
+                  style: TextStyle(
+                    color: AppColors.brownDark,
+                    fontWeight: step.state == 'current'
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                  ),
+                ),
+                if (time != null)
+                  Text(
+                    '${locale.formatShortDate(time)}, ${locale.formatTimeOfDay(TimeOfDay.fromDateTime(time))}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RequestSummary extends StatelessWidget {
+  const _RequestSummary({required this.detail});
+
+  final UpcyclingRequestDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final request = detail.request;
+    final fields = <String, String?>{
+      'Kain': [request.fabric, detail.fabricDescription].nonNulls.join(' · '),
+      'Barang awal': detail.originalItem,
+      'Motif batik': detail.batikPattern,
+      'Ukuran kain': detail.fabricDimensions,
+      'Kategori produk': request.category,
+      'Model produk': request.product,
+      'Jumlah produk': '${request.quantity} produk',
+      'Catatan': detail.notes,
+      'Alasan pembatalan': detail.cancellationReason,
+    };
+    return _DetailSection(
+      title: 'Ringkasan',
+      children: [
+        if (detail.fabricPhotos.isNotEmpty) ...[
+          _DetailPhotos(photos: detail.fabricPhotos),
+          const SizedBox(height: 12),
+        ],
+        if (detail.referencePhotos.isNotEmpty) ...[
+          const Text(
+            'Foto referensi produk',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          _DetailPhotos(photos: detail.referencePhotos),
+          const SizedBox(height: 12),
+        ],
+        for (final field in fields.entries)
+          if (field.value case final value? when value.isNotEmpty)
+            _SummaryRow(label: field.key, value: value),
+        if (detail.handoff case final method?) ...[
+          const Divider(color: AppColors.upcyclingCardBorder),
+          const Text(
+            'Penyerahan kain',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '$method · ${detail.handoffLocation ?? 'Lokasi akan dikoordinasikan admin.'}',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(flex: 3, child: Text(value)),
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailPhotos extends StatelessWidget {
+  const _DetailPhotos({required this.photos});
+
+  final List<String> photos;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final photo in photos)
+          SizedBox(
+            width: 146,
+            height: 106,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: UpcyclingFabricImage(path: photo),
+            ),
+          ),
+      ],
     );
   }
 }

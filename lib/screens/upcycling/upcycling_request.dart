@@ -73,6 +73,8 @@ class UpcyclingRequestDetail {
     this.fabricDeadline,
     this.notes,
     this.cancellationReason,
+    this.returnStatus,
+    this.quote,
     this.formValues = const {},
     this.wantsBatikAccent = false,
   });
@@ -104,6 +106,10 @@ class UpcyclingRequestDetail {
       },
       notes: _optionalText(json['notes']),
       cancellationReason: _optionalText(json['cancellation_reason']),
+      returnStatus: json['return_status'] == 'PENDING_RETURN'
+          ? _optionalText(json['return_status_label'])
+          : null,
+      quote: UpcyclingQuote.fromResponse(json),
       formValues: {
         for (final field in _editableTextFields)
           field: ?_optionalText(json[field]),
@@ -127,6 +133,8 @@ class UpcyclingRequestDetail {
   final DateTime? fabricDeadline;
   final String? notes;
   final String? cancellationReason;
+  final String? returnStatus;
+  final UpcyclingQuote? quote;
   final Map<String, String> formValues;
   final bool wantsBatikAccent;
 
@@ -151,6 +159,9 @@ class UpcyclingRequestDetail {
 
   bool get awaitsFabric => request.statusCode == 'AWAITING_FABRIC';
 
+  bool get canReviewQuote =>
+      request.statusCode == 'AWAITING_APPROVAL' && quote != null;
+
   bool get canCancel => switch (request.statusCode) {
     'PENDING_ASSIGNMENT' ||
     'PENDING_REVIEW' ||
@@ -168,6 +179,44 @@ class UpcyclingRequestDetail {
     for (final item in (values as List<dynamic>? ?? const []))
       ?_optionalText(item),
   ];
+}
+
+class UpcyclingQuote {
+  const UpcyclingQuote({
+    required this.total,
+    this.work,
+    this.batik,
+    this.additionalFee,
+    this.additionalFeeLabel,
+    this.notes,
+  });
+
+  static UpcyclingQuote? fromResponse(Map<String, dynamic> json) {
+    final total = _amount(json['quoted_price']);
+    if (total == null) return null;
+    return UpcyclingQuote(
+      total: total,
+      work: _amount(json['work_price']),
+      batik: _amount(json['batik_material_price']),
+      additionalFee: _amount(json['additional_fee_amount']),
+      additionalFeeLabel: UpcyclingRequestDetail._optionalText(
+        json['additional_fee_type'],
+      ),
+      notes: UpcyclingRequestDetail._optionalText(json['quotation_notes']),
+    );
+  }
+
+  final double total;
+  final double? work;
+  final double? batik;
+  final double? additionalFee;
+  final String? additionalFeeLabel;
+  final String? notes;
+
+  static double? _amount(Object? value) {
+    final amount = double.tryParse(value?.toString() ?? '');
+    return amount != null && amount.isFinite && amount >= 0 ? amount : null;
+  }
 }
 
 class UpcyclingStatusStep {

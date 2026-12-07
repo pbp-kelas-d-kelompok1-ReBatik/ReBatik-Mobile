@@ -35,6 +35,22 @@ class UpcyclingService {
     );
   }
 
+  Future<UpcyclingRequestDetail> approveQuote(String id) {
+    return _send(
+      '${_requestPath(id)}approve-quote/',
+      _parseDetail,
+      body: const {},
+    );
+  }
+
+  Future<UpcyclingRequestDetail> rejectQuote(String id) {
+    return _send(
+      '${_requestPath(id)}cancel/',
+      _parseDetail,
+      body: const {'action': 'reject_quote'},
+    );
+  }
+
   Future<UpcyclingRequestDetail> saveFabricHandoff(
     String id,
     FabricHandoffMethod method,

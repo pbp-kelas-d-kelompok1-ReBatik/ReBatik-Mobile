@@ -77,7 +77,8 @@ void main() {
       MaterialApp(
         home: PaymentInstructionPage(
           order: BatikOrder.fromJson(_orderJson()),
-          now: () => DateTime.utc(2026, 12, 7, 10, 30),
+          // Satu detik setelah pesanan dibuat: sisa waktu 24 jam - 1 detik.
+          now: () => DateTime.utc(2026, 12, 7, 10, 30, 1),
         ),
       ),
     );

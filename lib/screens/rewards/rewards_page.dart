@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
-import '../../core/theme/app_gradients.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
+import '../../core/widgets/rebatik_backdrop.dart';
 import '../../widgets/left_drawer.dart';
 
 /// Halaman Points & Rewards dengan placeholder sebelum integrasi API.
@@ -23,11 +24,14 @@ class RewardsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const ReBatikBottomNav(
+        selected: ReBatikTab.rewards,
+        isTabRoot: true,
+      ),
       backgroundColor: Colors.transparent,
-      appBar: rebatikAppBar('Points & Rewards'),
+      appBar: rebatikAppBar('Points & Rewards', showMenu: true),
       drawer: const LeftDrawer(active: DrawerDestination.rewards),
-      body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: AppGradients.hero),
+      body: ReBatikBackdrop(
         child: SizedBox.expand(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 28, 20, 36),
@@ -161,17 +165,24 @@ class _PointsOverview extends StatelessWidget {
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text(
-                                  '0',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .displayLarge
-                                      ?.copyWith(
-                                        color: AppColors.brown,
-                                        fontSize: 72,
-                                        height: 1,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.bottomLeft,
+                                    child: Text(
+                                      '—',
+                                      semanticsLabel: 'Saldo poin belum tersedia',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .displayLarge
+                                          ?.copyWith(
+                                            color: AppColors.brown,
+                                            fontSize: 72,
+                                            height: 1,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                  ),
                                 ),
                                 const Padding(
                                   padding: EdgeInsets.only(left: 8, bottom: 9),
@@ -186,7 +197,7 @@ class _PointsOverview extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 8),
-                            const _TierPill(label: 'Penenun Pemula'),
+                            const _TierPill(label: 'Saldo sedang dikembangkan'),
                           ],
                         ),
                       ),
@@ -216,9 +227,9 @@ class _PointsOverview extends StatelessWidget {
                 final itemWidth =
                     (constraints.maxWidth - spacing * (columns - 1)) / columns;
                 final stats = const [
-                  _StatCard(value: '0', label: 'Kain didonasikan'),
-                  _StatCard(value: '0', label: 'Upcycling selesai'),
-                  _StatCard(value: '0 kg', label: 'Kain terselamatkan'),
+                  _StatCard(label: 'Kain didonasikan'),
+                  _StatCard(label: 'Upcycling selesai'),
+                  _StatCard(label: 'Kain terselamatkan'),
                 ];
                 return Wrap(
                   spacing: spacing,
@@ -292,7 +303,7 @@ class _LevelProgress extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'Menuju Penenun Mahir',
+            'Level Penenun',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -301,21 +312,11 @@ class _LevelProgress extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           const Text(
-            '0 dari 2.000 poin',
+            'Progres poin sedang dikembangkan.',
             style: TextStyle(
               fontFamily: AppFonts.plusJakartaSans,
               fontSize: 13,
               color: AppColors.brownMuted,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: const LinearProgressIndicator(
-              value: 0,
-              minHeight: 6,
-              backgroundColor: AppColors.border,
-              color: AppColors.actionAccent,
             ),
           ),
           const SizedBox(height: 18),
@@ -367,9 +368,8 @@ class _TierLabel extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({required this.value, required this.label});
+  const _StatCard({required this.label});
 
-  final String value;
   final String label;
 
   @override
@@ -384,7 +384,8 @@ class _StatCard extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            value,
+            '—',
+            semanticsLabel: 'Data belum tersedia',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   color: AppColors.brown,
                   fontWeight: FontWeight.bold,

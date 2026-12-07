@@ -45,8 +45,6 @@ class _ExploreColorsPageState extends State<ExploreColorsPage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Batik Custom',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: FutureBuilder<List<ColorPaletteOption>>(
         future: _future,
         builder: (context, snapshot) {

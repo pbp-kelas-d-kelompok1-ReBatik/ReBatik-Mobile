@@ -3,11 +3,16 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 
 void main() {
-  setUp(AuthSession.clear);
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    AuthSession.clear();
+  });
 
   test('login memakai username dan menyimpan sesi web', () async {
     late http.Request sent;

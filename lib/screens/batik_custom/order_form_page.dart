@@ -7,11 +7,14 @@ import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_scaffold.dart';
 import '../../core/constants/app_assets.dart';
 import 'models/custom_models.dart';
+import 'models/voice_voucher.dart';
 import '../notifications/notification_store.dart';
-import 'order_confirmation_page.dart';
+import 'payment_instruction_page.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/custom_decor.dart';
 import 'widgets/custom_widgets.dart';
+import 'widgets/payment_method_selector.dart';
+import 'widgets/voice_voucher_card.dart';
 
 final RegExp _phonePattern = RegExp(r'^\+?[0-9\s\-]{8,30}$');
 final RegExp _postalPattern = RegExp(r'^\d{4,10}$');
@@ -77,6 +80,7 @@ class _OrderFormPageState extends State<OrderFormPage> {
   String _fit = '';
   String _placement = '';
   String? _payment;
+  String? _paymentError;
 
   List<ProductOption> _options = const [];
   ProductOption? _selectedOption;
@@ -87,10 +91,24 @@ class _OrderFormPageState extends State<OrderFormPage> {
   Map<String, String> _serverErrors = {};
   bool _submitting = false;
 
+  // Voucher suara yang dibagikan acak ke pengguna ini.
+  VoiceVoucher? _voucher;
+  bool _voucherClaimed = false;
+
   @override
   void initState() {
     super.initState();
     _loadOptions();
+    _loadVoucher();
+  }
+
+  Future<void> _loadVoucher() async {
+    try {
+      final voucher = await loadAssignedVoucher();
+      if (mounted) setState(() => _voucher = voucher);
+    } catch (_) {
+      // Tanpa voucher, form tetap bisa dipakai.
+    }
   }
 
   @override
@@ -117,6 +135,33 @@ class _OrderFormPageState extends State<OrderFormPage> {
   int? get _unitPrice {
     if (_options.isEmpty) return null;
     return _selectedOption?.price ?? _options.first.price;
+  }
+
+  // Voucher berhasil diklaim: tandai dan kirim notifikasi ke lonceng.
+  void _onVoucherClaimed() {
+    final voucher = _voucher;
+    if (_voucherClaimed || voucher == null) return;
+    setState(() => _voucherClaimed = true);
+    NotificationStore.add(
+      AppNotification(
+        key: 'voucher-${voucher.code}-${DateTime.now().millisecondsSinceEpoch}',
+        kind: NotificationKind.promo,
+        icon: Icons.local_offer_outlined,
+        title: 'Voucher Berhasil Diklaim 🎉',
+        message:
+            'Voucher "${voucher.phrase}" aktif: diskon ${voucher.percent}% '
+            'untuk pesanan Batik Custom kamu.',
+        createdAt: DateTime.now(),
+      ),
+    );
+  }
+
+  // Potongan harga dari voucher yang sudah diklaim.
+  int get _discount {
+    final voucher = _voucher;
+    final price = _unitPrice;
+    if (!_voucherClaimed || voucher == null || price == null) return 0;
+    return voucher.discountFor(price * (_quantityValue < 1 ? 1 : _quantityValue));
   }
 
   Future<void> _loadOptions() async {
@@ -224,9 +269,10 @@ class _OrderFormPageState extends State<OrderFormPage> {
       _optionRequiredError = _selectedOption == null
           ? 'Pilih model produk.'
           : null;
+      _paymentError = _payment == null ? 'Pilih metode pembayaran.' : null;
     });
     final formValid = _formKey.currentState!.validate();
-    if (!formValid || _selectedOption == null) {
+    if (!formValid || _selectedOption == null || _payment == null) {
       showCustomSnack(context, 'Periksa kembali kolom yang ditandai.');
       return;
     }
@@ -259,13 +305,15 @@ class _OrderFormPageState extends State<OrderFormPage> {
           district: _district.text.trim(),
           postalCode: _postal.text.trim(),
           paymentMethod: _payment!,
+          voucherCode: _voucherClaimed ? _voucher?.code : null,
         ),
       );
       // Pesanan baru langsung jadi notifikasi.
       NotificationStore.recordOrder(order, fresh: true);
+      if (_voucherClaimed) clearAssignedVoucher();
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => OrderConfirmationPage(order: order)),
+        MaterialPageRoute(builder: (_) => PaymentInstructionPage(order: order)),
       );
     } on BatikCustomException catch (e) {
       if (!mounted) return;
@@ -398,8 +446,6 @@ class _OrderFormPageState extends State<OrderFormPage> {
 
     return ReBatikScaffold(
       title: 'Pemesanan',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: OrnamentBackdrop(
         child: Form(
           key: _formKey,
@@ -541,8 +587,16 @@ class _OrderFormPageState extends State<OrderFormPage> {
                           children: [
                             Text('Harga satuan ${rupiah(unitPrice)}'),
                             const SizedBox(height: 2),
+                            if (_discount > 0)
+                              Text(
+                                'Voucher ${_voucher!.percent}%: -${rupiah(_discount)}',
+                                style: const TextStyle(
+                                  color: AppColors.statusCompletedText,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             Text(
-                              'Estimasi total ${rupiah(unitPrice * (quantity < 1 ? 1 : quantity))}',
+                              'Estimasi total ${rupiah(unitPrice * (quantity < 1 ? 1 : quantity) - _discount)}',
                               style: const TextStyle(
                                 color: AppColors.brownDark,
                                 fontWeight: FontWeight.bold,
@@ -670,37 +724,22 @@ class _OrderFormPageState extends State<OrderFormPage> {
                   ],
                 ),
               ),
-              SectionCard(
-                title: '05. Metode Pembayaran',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DropdownButtonFormField<String>(
-                      initialValue: _payment,
-                      isExpanded: true,
-                      decoration: customInputDecoration('Metode Pembayaran *'),
-                      items: [
-                        for (final e in kPayments.entries)
-                          DropdownMenuItem(value: e.key, child: Text(e.value)),
-                      ],
-                      onChanged: (v) {
-                        setState(() => _payment = v);
-                        _clearServer('payment_method');
-                      },
-                      validator: (v) => v == null
-                          ? 'Pilih metode pembayaran.'
-                          : _server('payment_method'),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Metode pembayaran dicatat pada pesanan. Pembayaran otomatis belum diaktifkan.',
-                      style: TextStyle(
-                        color: AppColors.brownMuted,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
+              if (_voucher != null)
+                VoiceVoucherCard(
+                  voucher: _voucher!,
+                  claimed: _voucherClaimed,
+                  onClaimed: _onVoucherClaimed,
                 ),
+              PaymentMethodSelector(
+                selected: _payment,
+                errorText: _paymentError ?? _server('payment_method'),
+                onChanged: (key) {
+                  setState(() {
+                    _payment = key;
+                    _paymentError = null;
+                  });
+                  _clearServer('payment_method');
+                },
               ),
               PrimaryActionButton(
                 label: _submitting ? 'Mengirim...' : 'Lanjut ke Konfirmasi',

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
+
 // Kartu informasi ringkas (judul + isi), dipakai di bagian atas halaman utama.
 class InfoCard extends StatelessWidget {
   final String title;
@@ -22,7 +24,7 @@ class InfoCard extends StatelessWidget {
               title,
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF5D4037),
+                color: AppColors.marketplaceBrownDark,
               ),
             ),
             const SizedBox(height: 8.0),

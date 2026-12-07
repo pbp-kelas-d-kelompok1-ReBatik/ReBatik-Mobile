@@ -71,8 +71,6 @@ class _SavedDesignListPageState extends State<SavedDesignListPage> {
   Widget build(BuildContext context) {
     return ReBatikScaffold(
       title: 'Desain Tersimpan',
-      useGradientBackground: false,
-      backgroundColor: AppColors.homeCreamLight,
       body: OrnamentBackdrop(
         child: Column(
           children: [

@@ -123,7 +123,7 @@ class DesignCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8EAD4),
+              color: AppColors.customDesignSurface,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text.rich(

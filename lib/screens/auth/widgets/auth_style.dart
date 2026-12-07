@@ -1,27 +1,29 @@
 import 'package:flutter/material.dart';
 
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
+
 import '../../../core/theme/app_fonts.dart';
 
 // Warna dan gaya khusus halaman autentikasi.
 class AuthStyle {
   AuthStyle._();
 
-  static const Color ink = Color(0xFF4A2412);
-  static const Color accent = Color(0xFFB35A12);
-  static const Color border = Color(0xFFE6BC92);
-  static const Color fieldFill = Color(0xD9FFF9F0);
-  static const Color error = Color(0xFFA32A1D);
+  static const Color ink = AppColors.warmInk;
+  static const Color accent = AppColors.authAccent;
+  static const Color border = AppColors.authOutline;
+  static const Color fieldFill = AppColors.authFieldFill;
+  static const Color error = AppColors.authError;
 
   static const LinearGradient darkButton = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF93511F), Color(0xFF5A2D12)],
+    colors: [AppColors.authPrimaryStart, AppColors.authPrimaryEnd],
   );
 
   static const LinearGradient orangeButton = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFFDC8A30), Color(0xFFB8621A)],
+    colors: [AppColors.authAccentStart, AppColors.authAccentEnd],
   );
 
   static const TextStyle title = TextStyle(

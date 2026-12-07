@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
+
 import 'auth_style.dart';
 
 // Kolom input berbentuk kapsul dengan ikon di kiri (dan tombol lihat password).
@@ -131,7 +133,7 @@ class AuthButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x40502810),
+              color: AppColors.authButtonShadow,
               blurRadius: 10,
               offset: Offset(0, 5),
             ),
@@ -152,7 +154,7 @@ class AuthButton extends StatelessWidget {
                         height: 24,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.6,
-                          color: Color(0xFFFFF4E2),
+                          color: AppColors.navbarCream,
                         ),
                       )
                     : Row(
@@ -164,14 +166,14 @@ class AuthButton extends StatelessWidget {
                               fontFamily: 'ReBatikGaramond',
                               fontSize: 25,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFFFFF4E2),
+                              color: AppColors.navbarCream,
                             ),
                           ),
                           if (showArrow) ...[
                             const SizedBox(width: 18),
                             const Icon(
                               Icons.arrow_right_alt_rounded,
-                              color: Color(0xFFFFF4E2),
+                              color: AppColors.navbarCream,
                               size: 34,
                             ),
                           ],
@@ -232,11 +234,11 @@ class GoogleButton extends StatelessWidget {
                 blendMode: BlendMode.srcIn,
                 shaderCallback: (rect) => const SweepGradient(
                   colors: [
-                    Color(0xFF4285F4),
-                    Color(0xFF34A853),
-                    Color(0xFFFBBC05),
-                    Color(0xFFEA4335),
-                    Color(0xFF4285F4),
+                    AppColors.googleBlue,
+                    AppColors.googleGreen,
+                    AppColors.googleYellow,
+                    AppColors.googleRed,
+                    AppColors.googleBlue,
                   ],
                   stops: [0.0, 0.3, 0.5, 0.75, 1.0],
                 ).createShader(rect),
@@ -278,7 +280,7 @@ void showAuthSnack(BuildContext context, String message) {
           message,
           style: const TextStyle(
             fontFamily: 'PlusJakartaSans',
-            color: Color(0xFFFFF4E2),
+            color: AppColors.navbarCream,
           ),
         ),
       ),

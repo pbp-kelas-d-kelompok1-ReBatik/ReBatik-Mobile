@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
+import '../../core/widgets/rebatik_backdrop.dart';
 import '../../core/widgets/rebatik_home_app_bar.dart';
 import '../auth/services/auth_service.dart';
 import '../batik_custom/services/batik_custom_service.dart';
 import '../orders/my_orders_page.dart';
 import 'notification_store.dart';
 
-const Color _cream = Color(0xFFFFF4E2);
-const Color _card = Color(0xFFFFF9F0);
-const Color _ink = Color(0xFF4A2412);
-const Color _redDot = Color(0xFFE8262E);
+const Color _cream = AppColors.navbarCream;
+const Color _card = AppColors.warmSurface;
+const Color _ink = AppColors.warmInk;
+const Color _redDot = AppColors.unreadBadge;
 
 enum _Tab { all, order, points, info }
 
@@ -86,66 +88,68 @@ class _NotificationsPageState extends State<NotificationsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.homeCream,
+      bottomNavigationBar: const ReBatikBottomNav(),
       // Sudah di halaman ini, lonceng gak pindah.
       appBar: RebatikHomeAppBar(subtitle: 'Notifikasi', onBellTap: () {}),
-      body: ValueListenableBuilder<List<AppNotification>>(
-        valueListenable: NotificationStore.items,
-        builder: (context, all, _) {
-          final shown = all.where(_inTab).toList();
-          final unread = all.where((n) => !n.read).length;
+      body: ReBatikBackdrop(
+        child: ValueListenableBuilder<List<AppNotification>>(
+          valueListenable: NotificationStore.items,
+          builder: (context, all, _) {
+            final shown = all.where(_inTab).toList();
+            final unread = all.where((n) => !n.read).length;
 
-          final children = <Widget>[];
-          String? lastGroup;
-          for (final n in shown) {
-            final g = _group(n.createdAt);
-            if (g != lastGroup) {
-              children.add(_GroupHeader(label: g));
-              lastGroup = g;
+            final children = <Widget>[];
+            String? lastGroup;
+            for (final n in shown) {
+              final g = _group(n.createdAt);
+              if (g != lastGroup) {
+                children.add(_GroupHeader(label: g));
+                lastGroup = g;
+              }
+              children.add(_NotificationTile(item: n, onTap: () => _open(n)));
             }
-            children.add(_NotificationTile(item: n, onTap: () => _open(n)));
-          }
 
-          return Column(
-            children: [
-              _TabBar(
-                tab: _tab,
-                count: (t) => _count(all, t),
-                onChanged: (t) => setState(() => _tab = t),
-              ),
-              if (unread > 0)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: TextButton(
-                      onPressed: NotificationStore.markAllRead,
-                      child: Text(
-                        'Tandai semua dibaca ($unread)',
-                        style: const TextStyle(
-                          fontFamily: AppFonts.garamond,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.button,
+            return Column(
+              children: [
+                _TabBar(
+                  tab: _tab,
+                  count: (t) => _count(all, t),
+                  onChanged: (t) => setState(() => _tab = t),
+                ),
+                if (unread > 0)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: TextButton(
+                        onPressed: NotificationStore.markAllRead,
+                        child: Text(
+                          'Tandai semua dibaca ($unread)',
+                          style: const TextStyle(
+                            fontFamily: AppFonts.garamond,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.button,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              Expanded(
-                child: shown.isEmpty
-                    ? const _EmptyNotifications()
-                    : RefreshIndicator(
-                        onRefresh: _syncOrders,
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-                          children: children,
+                Expanded(
+                  child: shown.isEmpty
+                      ? const _EmptyNotifications()
+                      : RefreshIndicator(
+                          onRefresh: _syncOrders,
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                            children: children,
+                          ),
                         ),
-                      ),
-              ),
-            ],
-          );
-        },
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -214,7 +218,7 @@ class _TabChip extends StatelessWidget {
         ),
       ),
       elevation: selected ? 2 : 0,
-      shadowColor: const Color(0x555A2512),
+      shadowColor: AppColors.warmActiveShadow,
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
@@ -291,10 +295,10 @@ class _NotificationTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: item.read ? const Color(0xFFFCF3E6) : _card,
+        color: item.read ? AppColors.notificationReadSurface : _card,
         borderRadius: BorderRadius.circular(18),
         elevation: item.read ? 0 : 2,
-        shadowColor: const Color(0x335A2512),
+        shadowColor: AppColors.warmCardShadow,
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
           onTap: onTap,
@@ -306,7 +310,7 @@ class _NotificationTile extends StatelessWidget {
                   width: 62,
                   height: 62,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFBE5C0),
+                    color: AppColors.orderIconSurface,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
@@ -346,7 +350,7 @@ class _NotificationTile extends StatelessWidget {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFBE5C0),
+                          color: AppColors.orderIconSurface,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(

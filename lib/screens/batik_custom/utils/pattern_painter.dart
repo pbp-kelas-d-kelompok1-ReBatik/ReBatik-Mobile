@@ -97,7 +97,7 @@ class PatternPainter extends CustomPainter {
     );
 
     final img = image;
-    if (img != null && !img.debugDisposed) {
+    if (img != null) {
       final iw = img.width.toDouble();
       final ih = img.height.toDouble();
       final s = settings.scale / 100;

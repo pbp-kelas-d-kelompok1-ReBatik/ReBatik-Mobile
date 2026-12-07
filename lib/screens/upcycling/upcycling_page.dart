@@ -11,6 +11,7 @@ import '../../widgets/rebatik_bottom_nav.dart';
 import '../auth/services/auth_service.dart';
 import '../marketplace/widgets/async_states.dart';
 import 'upcycling_hero.dart';
+import 'upcycling_form_page.dart';
 import 'upcycling_request.dart';
 import 'upcycling_request_card.dart';
 import 'upcycling_request_filters.dart';
@@ -64,12 +65,19 @@ class _UpcyclingPageState extends State<UpcyclingPage> {
     }
   }
 
-  void _showComingSoon() {
+  Future<void> _createRequest() async {
+    final created = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const UpcyclingFormPage()));
+    if (!mounted || created != true) return;
+    setState(() {
+      _tab = _RequestTab.all;
+      _filters = defaultRequestFilters;
+    });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Form permintaan Upcycling sedang dikembangkan.'),
-      ),
+      const SnackBar(content: Text('Permintaan Upcycling berhasil diajukan.')),
     );
+    await _refresh();
   }
 
   Future<void> _openFilters(List<UpcyclingRequest> requests) async {
@@ -208,7 +216,7 @@ class _UpcyclingPageState extends State<UpcyclingPage> {
                               _ListHeading(
                                 onCreate: requests == null
                                     ? null
-                                    : _showComingSoon,
+                                    : _createRequest,
                               ),
                               const SizedBox(height: 16),
                               if (requests == null)

@@ -379,4 +379,103 @@ void main() {
       }, () => client);
     },
   );
+  for (final approve in [true, false]) {
+    testWidgets(
+      approve
+          ? 'Eco-Member menyetujui penawaran harga'
+          : 'Eco-Member menolak penawaran harga',
+      (tester) async {
+        AuthSession.current = const AuthUser(username: 'rani');
+        AuthSession.sessionId = 'test-session';
+        AuthSession.csrfToken = 'test-csrf';
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 700);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+
+        const id = '972ae928-c36c-4c8b-89aa-071d9a2a3bed';
+        const route = '/api/v1/upcycling/requests/$id/';
+        http.Request? sent;
+        final client = MockClient((request) async {
+          if (request.method == 'POST') sent = request;
+          final finished = sent != null;
+          return http.Response(
+            jsonEncode({
+              'id': id,
+              'reference_code': 'UPC-001',
+              'product_name': 'Pouch',
+              'fabric_label': 'Denim/jeans',
+              'quantity': 1,
+              'created_at': '2026-12-07T06:34:00Z',
+              'status': !finished
+                  ? 'AWAITING_APPROVAL'
+                  : approve
+                  ? 'AWAITING_DELIVERY_DETAILS'
+                  : 'CANCELLED',
+              'status_label': !finished
+                  ? 'Menunggu persetujuan harga'
+                  : approve
+                  ? 'Menunggu detail penerimaan produk'
+                  : 'Dibatalkan',
+              'status_timeline': [],
+              'quoted_price': '125000.50',
+              'work_price': '100000.00',
+              'wants_batik_accent': true,
+              'batik_material_price': '20000.00',
+              'additional_fee_type': 'Penguat kain',
+              'additional_fee_amount': '5000.50',
+              'quotation_notes': 'Sudah termasuk penguat.',
+              if (finished && !approve) ...{
+                'return_status': 'PENDING_RETURN',
+                'return_status_label': 'Menunggu pengembalian kain',
+              },
+            }),
+            200,
+          );
+        });
+        await http.runWithClient(() async {
+          await tester.pumpWidget(
+            const MaterialApp(home: UpcyclingRequestPage(requestId: id)),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text('Rp125.000,50'), findsOneWidget);
+          expect(find.text('Rp100.000'), findsOneWidget);
+          expect(find.text('Rp20.000'), findsOneWidget);
+          expect(find.text('Penguat kain'), findsOneWidget);
+          final button = find.text(
+            approve ? 'Setujui harga' : 'Tolak penawaran',
+          );
+          await tester.ensureVisible(button);
+          await tester.pumpAndSettle();
+          await tester.tap(button);
+          await tester.pumpAndSettle();
+          expect(sent, isNull);
+          await tester.tap(find.text(approve ? 'Ya, setujui' : 'Ya, tolak'));
+          await tester.pumpAndSettle();
+
+          expect(
+            sent?.url.path,
+            '$route${approve ? 'approve-quote' : 'cancel'}/',
+          );
+          expect(sent?.headers['x-csrftoken'], 'test-csrf');
+          expect(
+            jsonDecode(sent!.body),
+            approve ? <String, String>{} : {'action': 'reject_quote'},
+          );
+          expect(find.text('Setujui harga'), findsNothing);
+          expect(find.text('Tolak penawaran'), findsNothing);
+          expect(
+            find.text(
+              approve ? 'Menunggu detail penerimaan produk' : 'Dibatalkan',
+            ),
+            findsOneWidget,
+          );
+          if (!approve) {
+            expect(find.text('Menunggu pengembalian kain'), findsOneWidget);
+          }
+          expect(tester.takeException(), isNull);
+        }, () => client);
+      },
+    );
+  }
 }

@@ -2,10 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>ReBatik memakai mikrofon agar kamu bisa mengucapkan kalimat voucher.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>ReBatik memakai pengenalan suara untuk memeriksa kalimat voucher yang kamu ucapkan.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

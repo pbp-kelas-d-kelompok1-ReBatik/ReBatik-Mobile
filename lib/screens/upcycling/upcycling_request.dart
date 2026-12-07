@@ -8,6 +8,16 @@ enum FabricHandoffMethod {
   final String label;
 }
 
+enum ProductDeliveryMethod {
+  dropOff('DROP_OFF', 'Ambil di lokasi drop-off'),
+  courier('KURIR', 'Dikirim kurir');
+
+  const ProductDeliveryMethod(this.code, this.label);
+
+  final String code;
+  final String label;
+}
+
 class UpcyclingRequest {
   const UpcyclingRequest({
     required this.id,
@@ -71,6 +81,8 @@ class UpcyclingRequestDetail {
     this.handoffLocation,
     this.handoffMethod,
     this.fabricDeadline,
+    this.deliveryMethod,
+    this.deliveryAddress,
     this.notes,
     this.cancellationReason,
     this.returnStatus,
@@ -104,6 +116,10 @@ class UpcyclingRequestDetail {
         final String deadline => DateTime.tryParse(deadline),
         _ => null,
       },
+      deliveryMethod: ProductDeliveryMethod.values
+          .where((method) => method.code == json['delivery_method'])
+          .firstOrNull,
+      deliveryAddress: _optionalText(json['address']),
       notes: _optionalText(json['notes']),
       cancellationReason: _optionalText(json['cancellation_reason']),
       returnStatus: json['return_status'] == 'PENDING_RETURN'
@@ -131,6 +147,8 @@ class UpcyclingRequestDetail {
   final String? handoffLocation;
   final FabricHandoffMethod? handoffMethod;
   final DateTime? fabricDeadline;
+  final ProductDeliveryMethod? deliveryMethod;
+  final String? deliveryAddress;
   final String? notes;
   final String? cancellationReason;
   final String? returnStatus;
@@ -161,6 +179,11 @@ class UpcyclingRequestDetail {
 
   bool get canReviewQuote =>
       request.statusCode == 'AWAITING_APPROVAL' && quote != null;
+
+  bool get awaitsDeliveryDetails =>
+      request.statusCode == 'AWAITING_DELIVERY_DETAILS';
+
+  bool get canConfirmReceipt => request.statusCode == 'READY';
 
   bool get canCancel => switch (request.statusCode) {
     'PENDING_ASSIGNMENT' ||

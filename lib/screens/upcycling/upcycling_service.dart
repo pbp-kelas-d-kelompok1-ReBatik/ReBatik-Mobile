@@ -66,6 +66,26 @@ class UpcyclingService {
     );
   }
 
+  Future<UpcyclingRequestDetail> saveProductDelivery(
+    String id,
+    ProductDeliveryMethod method,
+    String address,
+  ) {
+    return _send(
+      '${_requestPath(id)}product-delivery/',
+      _parseDetail,
+      body: {'delivery_method': method.code, 'address': address.trim()},
+    );
+  }
+
+  Future<UpcyclingRequestDetail> confirmCompletion(String id) {
+    return _send(
+      '${_requestPath(id)}confirm-completion/',
+      _parseDetail,
+      body: const {},
+    );
+  }
+
   Future<UpcyclingRequestDetail> saveRequest(UpcyclingDraft draft) async {
     final id = draft.requestId;
     final path = id == null ? _requests : _requestPath(id);

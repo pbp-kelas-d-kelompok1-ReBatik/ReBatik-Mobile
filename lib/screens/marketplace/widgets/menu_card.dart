@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../marketplace_style.dart';
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
 
 /// Kartu menu di halaman utama ReBatik (gaya sama dengan kartu Donasi).
 class MenuCard extends StatelessWidget {

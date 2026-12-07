@@ -5,6 +5,8 @@ import '../models/product.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/async_states.dart';
 import '../widgets/product_card.dart';
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_app_bar.dart';
 
 class ProductDetailPage extends StatefulWidget {
   const ProductDetailPage({super.key, required this.productId});
@@ -28,8 +30,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: marketplaceAppBar('Detail Produk'),
+      appBar: rebatikAppBar('Detail Produk'),
       body: FutureBuilder<Product>(
         future: _future,
         builder: (context, snapshot) {
@@ -148,7 +149,7 @@ class _InfoRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 130,
-            child: Text(label, style: const TextStyle(color: AppColors.brownLight)),
+            child: Text(label, style: const TextStyle(color: AppColors.brownMuted)),
           ),
           Expanded(child: Text(value.isEmpty ? '-' : value)),
         ],

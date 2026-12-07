@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
-import '../marketplace_style.dart';
 import '../models/dropoff_point.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/async_states.dart';
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 
 class DropOffListPage extends StatefulWidget {
   const DropOffListPage({super.key, this.showDrawer = false});
@@ -43,14 +44,17 @@ class _DropOffListPageState extends State<DropOffListPage> {
         city: _city,
       );
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() {
+    setState(() {
+      _future = _load();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       drawer: widget.showDrawer ? const LeftDrawer(active: DrawerDestination.dropOff) : null,
-      backgroundColor: AppColors.background,
-      appBar: marketplaceAppBar('Drop-Off Point'),
+      appBar: const RebatikHomeAppBar(subtitle: 'Drop-Off Point'),
       body: Column(
         children: [
           Padding(
@@ -174,7 +178,7 @@ class _DropOffCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 16, color: AppColors.brownLight),
+            Icon(icon, size: 16, color: AppColors.brownMuted),
             const SizedBox(width: 6),
             Expanded(child: Text(text)),
           ],

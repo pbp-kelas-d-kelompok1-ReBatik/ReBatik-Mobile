@@ -35,12 +35,16 @@ class UpcyclingService {
     );
   }
 
-  Future<UpcyclingRequestDetail> createRequest(UpcyclingDraft draft) async {
+  Future<UpcyclingRequestDetail> saveRequest(UpcyclingDraft draft) async {
+    final id = draft.requestId;
+    final path = id == null ? _requests : _requestPath(id);
     final fields = draft.toFields();
     final fabricPhotos = List.of(draft.fabricPhotos);
     final referencePhotos = List.of(draft.referencePhotos);
-    final multipart = http.MultipartRequest('POST', ApiConfig.uri(_requests))
-      ..fields.addAll(fields);
+    final multipart = http.MultipartRequest(
+      id == null ? 'POST' : 'PATCH',
+      ApiConfig.uri(path),
+    )..fields.addAll(fields);
     try {
       for (final (field, photos) in [
         ('fabric_photos', fabricPhotos),
@@ -62,7 +66,7 @@ class UpcyclingService {
         'Foto tidak bisa dibaca. Pilih kembali foto dan coba lagi.',
       );
     }
-    return _send(_requests, _parseDetail, multipart: multipart);
+    return _send(path, _parseDetail, multipart: multipart);
   }
 
   String _requestPath(String id) => '$_requests${Uri.encodeComponent(id)}/';
@@ -85,7 +89,7 @@ class UpcyclingService {
       request.headers.addAll({
         'Accept': 'application/json',
         'Cookie': ?cookie,
-        if (request.method == 'POST') ...{
+        if (request.method != 'GET') ...{
           'X-CSRFToken': ?AuthSession.csrfToken,
           'Origin': ApiConfig.baseUrl,
           'Referer': '${ApiConfig.baseUrl}/',
@@ -120,7 +124,7 @@ class UpcyclingService {
           );
         case 429:
           throw const UpcyclingException(
-            'Terlalu banyak pengajuan. Coba lagi nanti.',
+            'Terlalu banyak percobaan. Coba lagi nanti.',
           );
         default:
           throw const UpcyclingException(

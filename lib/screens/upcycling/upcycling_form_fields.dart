@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import 'upcycling_draft.dart';
+import 'upcycling_fabric_image.dart';
 
 const upcyclingFieldLabel = TextStyle(
   fontFamily: AppFonts.garamond,
@@ -180,6 +181,7 @@ class UpcyclingPhotosField extends StatefulWidget {
     required this.onChanged,
     required this.pickPhotos,
     this.isRequired = false,
+    this.savedPhotos = const [],
     super.key,
   });
 
@@ -189,6 +191,7 @@ class UpcyclingPhotosField extends StatefulWidget {
   final ValueChanged<List<XFile>> onChanged;
   final Future<List<XFile>> Function() pickPhotos;
   final bool isRequired;
+  final List<String> savedPhotos;
 
   @override
   State<UpcyclingPhotosField> createState() => _UpcyclingPhotosFieldState();
@@ -207,7 +210,8 @@ class _UpcyclingPhotosFieldState extends State<UpcyclingPhotosField> {
       final selected = await widget.pickPhotos();
       if (!mounted || selected.isEmpty) return;
       final current = field.value ?? const <XFile>[];
-      if (current.length + selected.length > upcyclingPhotoLimit) {
+      if (widget.savedPhotos.length + current.length + selected.length >
+          upcyclingPhotoLimit) {
         setState(() => _error = 'Maksimal 3 foto untuk bagian ini.');
         return;
       }
@@ -245,16 +249,39 @@ class _UpcyclingPhotosFieldState extends State<UpcyclingPhotosField> {
   Widget build(BuildContext context) => FormField<List<XFile>>(
     initialValue: widget.initialPhotos,
     validator: (photos) =>
-        widget.isRequired && (photos == null || photos.isEmpty)
+        widget.isRequired &&
+            widget.savedPhotos.isEmpty &&
+            (photos == null || photos.isEmpty)
         ? 'Tambahkan minimal satu foto.'
         : null,
     builder: (field) {
       final photos = field.value ?? const <XFile>[];
+      final limitReached =
+          widget.savedPhotos.length + photos.length >= upcyclingPhotoLimit;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(widget.label, style: upcyclingFieldLabel),
           const SizedBox(height: 8),
+          if (widget.savedPhotos.isNotEmpty) ...[
+            Text('Foto tersimpan', style: upcyclingFieldText),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final photo in widget.savedPhotos)
+                  SizedBox.square(
+                    dimension: 58,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: UpcyclingFabricImage(path: photo),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
           Material(
             color: AppColors.upcyclingSurface,
             borderRadius: BorderRadius.circular(12),
@@ -262,9 +289,7 @@ class _UpcyclingPhotosFieldState extends State<UpcyclingPhotosField> {
               foregroundPainter: const _UploadBorder(),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: _picking || photos.length == upcyclingPhotoLimit
-                    ? null
-                    : () => _pick(field),
+                onTap: _picking || limitReached ? null : () => _pick(field),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(
@@ -275,7 +300,11 @@ class _UpcyclingPhotosFieldState extends State<UpcyclingPhotosField> {
                         color: AppColors.brownDark,
                       ),
                       Text(
-                        _picking ? 'Membuka foto…' : 'Tambah foto',
+                        _picking
+                            ? 'Membuka foto…'
+                            : limitReached
+                            ? 'Batas foto tercapai'
+                            : 'Tambah foto',
                         style: upcyclingFieldLabel,
                       ),
                       const SizedBox(height: 4),

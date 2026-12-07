@@ -9,6 +9,7 @@ import '../../core/widgets/rebatik_backdrop.dart';
 import '../../widgets/rebatik_bottom_nav.dart';
 import '../marketplace/widgets/async_states.dart';
 import 'upcycling_fabric_image.dart';
+import 'upcycling_form_page.dart';
 import 'upcycling_hero.dart';
 import 'upcycling_request.dart';
 import 'upcycling_service.dart';
@@ -33,6 +34,18 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
     widget.requestId,
   );
   bool _cancelling = false;
+
+  Future<void> _edit(UpcyclingRequestDetail detail) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => UpcyclingFormPage.edit(detail: detail)),
+    );
+    if (!mounted || saved != true) return;
+    _reload();
+    widget.onChanged?.call();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Perubahan permintaan berhasil disimpan.')),
+    );
+  }
 
   Future<void> _confirmCancellation() async {
     final confirmed = await showDialog<bool>(
@@ -156,6 +169,7 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
                                 return _RequestDetails(
                                   detail: snapshot.requireData,
                                   cancelling: _cancelling,
+                                  onEdit: () => _edit(snapshot.requireData),
                                   onCancel: _confirmCancellation,
                                 );
                               },
@@ -186,11 +200,13 @@ class _RequestDetails extends StatelessWidget {
   const _RequestDetails({
     required this.detail,
     required this.cancelling,
+    required this.onEdit,
     required this.onCancel,
   });
 
   final UpcyclingRequestDetail detail;
   final bool cancelling;
+  final VoidCallback onEdit;
   final VoidCallback onCancel;
 
   @override
@@ -245,12 +261,9 @@ class _RequestDetails extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         if (detail.canEdit) ...[
-          const Tooltip(
-            message: 'Form edit sedang dikembangkan',
-            child: OutlinedButton(
-              onPressed: null,
-              child: Text('Edit permintaan'),
-            ),
+          OutlinedButton(
+            onPressed: cancelling ? null : onEdit,
+            child: const Text('Edit permintaan'),
           ),
           const SizedBox(height: 8),
         ],

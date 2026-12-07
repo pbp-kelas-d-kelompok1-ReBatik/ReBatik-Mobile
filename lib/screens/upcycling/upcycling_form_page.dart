@@ -9,6 +9,7 @@ import '../../core/widgets/rebatik_scaffold.dart';
 import '../../widgets/rebatik_bottom_nav.dart';
 import 'upcycling_draft.dart';
 import 'upcycling_form_fields.dart';
+import 'upcycling_request.dart';
 import 'upcycling_service.dart';
 
 enum _FormStep {
@@ -26,6 +27,13 @@ class UpcyclingFormPage extends StatefulWidget {
   const UpcyclingFormPage({super.key, this.pickPhotos = pickUpcyclingPhotos})
     : _step = _FormStep.fabric,
       _draft = null;
+
+  UpcyclingFormPage.edit({
+    required UpcyclingRequestDetail detail,
+    super.key,
+    this.pickPhotos = pickUpcyclingPhotos,
+  }) : _step = _FormStep.fabric,
+       _draft = UpcyclingDraft.edit(detail);
 
   const UpcyclingFormPage._(this._step, this._draft, this.pickPhotos);
 
@@ -80,7 +88,7 @@ class _UpcyclingFormPageState extends State<UpcyclingFormPage> {
   Future<void> _submit() async {
     setState(() => _submitting = true);
     try {
-      await const UpcyclingService().createRequest(_draft);
+      await const UpcyclingService().saveRequest(_draft);
       if (mounted) Navigator.of(context).pop(true);
     } on UpcyclingException catch (error) {
       _showError(error.message);
@@ -88,7 +96,7 @@ class _UpcyclingFormPageState extends State<UpcyclingFormPage> {
       _showError(error.toString());
     } on Exception {
       _showError(
-        'Pengajuan belum bisa dikirim. Periksa kembali foto dan koneksi internetmu.',
+        'Permintaan belum bisa disimpan. Periksa kembali foto dan koneksi internetmu.',
       );
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -145,7 +153,9 @@ class _UpcyclingFormPageState extends State<UpcyclingFormPage> {
                             label: _submitting
                                 ? 'Mengirim…'
                                 : step == _FormStep.review
-                                ? 'Ajukan Upcycling →'
+                                ? (_draft.isEditing
+                                      ? 'Simpan Perubahan'
+                                      : 'Ajukan Upcycling →')
                                 : 'Lanjut →',
                             expand: true,
                             fontSize: 14,
@@ -181,7 +191,7 @@ class _UpcyclingFormPageState extends State<UpcyclingFormPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _StepProgress(step: step),
+                      _StepProgress(step: step, isEditing: _draft.isEditing),
                       const SizedBox(height: 16),
                       _FormPanel(
                         child: Column(
@@ -265,6 +275,7 @@ class _UpcyclingFormPageState extends State<UpcyclingFormPage> {
       label: 'Foto barang atau kain *',
       help: 'Unggah 1–3 foto barang atau kain yang ingin diolah.',
       initialPhotos: _draft.fabricPhotos,
+      savedPhotos: _draft.savedFabricPhotos,
       onChanged: (photos) => _draft.fabricPhotos = photos,
       pickPhotos: widget.pickPhotos,
       isRequired: true,
@@ -396,6 +407,7 @@ class _UpcyclingFormPageState extends State<UpcyclingFormPage> {
       label: 'Foto contoh hasil yang Anda inginkan (opsional)',
       help: 'Tambahkan contoh produk, model, atau detail desain.',
       initialPhotos: _draft.referencePhotos,
+      savedPhotos: _draft.savedReferencePhotos,
       onChanged: (photos) => _draft.referencePhotos = photos,
       pickPhotos: widget.pickPhotos,
     ),
@@ -491,9 +503,10 @@ class _UpcyclingFormPageState extends State<UpcyclingFormPage> {
 }
 
 class _StepProgress extends StatelessWidget {
-  const _StepProgress({required this.step});
+  const _StepProgress({required this.step, required this.isEditing});
 
   final _FormStep step;
+  final bool isEditing;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -506,9 +519,9 @@ class _StepProgress extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Upcycling Request',
-            style: TextStyle(
+          Text(
+            isEditing ? 'Edit Permintaan' : 'Upcycling Request',
+            style: const TextStyle(
               fontFamily: AppFonts.plusJakartaSans,
               fontWeight: FontWeight.bold,
               fontSize: 19,

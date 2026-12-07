@@ -79,7 +79,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     final textPad = (width * 0.15).clamp(40.0, 80.0);
 
     return AuthScaffold(
-      mascot: AppAssets.thinkingMascot,
+      background: AppAssets.bgSignUp,
       showBack: true,
       child: AuthFitContent(
         maxFraction: 0.60,

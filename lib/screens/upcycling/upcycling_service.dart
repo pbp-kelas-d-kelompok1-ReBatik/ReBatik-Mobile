@@ -35,6 +35,21 @@ class UpcyclingService {
     );
   }
 
+  Future<UpcyclingRequestDetail> saveFabricHandoff(
+    String id,
+    FabricHandoffMethod method,
+    String note,
+  ) {
+    return _send(
+      '${_requestPath(id)}fabric-handoff/',
+      _parseDetail,
+      body: {
+        'fabric_delivery_method': method.code,
+        'fabric_delivery_location': note.trim(),
+      },
+    );
+  }
+
   Future<UpcyclingRequestDetail> saveRequest(UpcyclingDraft draft) async {
     final id = draft.requestId;
     final path = id == null ? _requests : _requestPath(id);

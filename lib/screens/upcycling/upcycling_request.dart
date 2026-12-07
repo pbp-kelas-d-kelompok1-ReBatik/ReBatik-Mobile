@@ -1,3 +1,13 @@
+enum FabricHandoffMethod {
+  dropOff('DROP_OFF', 'Drop-off kain'),
+  selfShip('SELF_SHIP', 'Kirim kain sendiri');
+
+  const FabricHandoffMethod(this.code, this.label);
+
+  final String code;
+  final String label;
+}
+
 class UpcyclingRequest {
   const UpcyclingRequest({
     required this.id,
@@ -59,6 +69,8 @@ class UpcyclingRequestDetail {
     this.fabricDimensions,
     this.handoff,
     this.handoffLocation,
+    this.handoffMethod,
+    this.fabricDeadline,
     this.notes,
     this.cancellationReason,
     this.formValues = const {},
@@ -83,6 +95,13 @@ class UpcyclingRequestDetail {
       fabricDimensions: _optionalText(json['fabric_dimensions']),
       handoff: _optionalText(json['fabric_delivery_method_label']),
       handoffLocation: _optionalText(json['fabric_delivery_location']),
+      handoffMethod: FabricHandoffMethod.values
+          .where((method) => method.code == json['fabric_delivery_method'])
+          .firstOrNull,
+      fabricDeadline: switch (json['fabric_deadline']) {
+        final String deadline => DateTime.tryParse(deadline),
+        _ => null,
+      },
       notes: _optionalText(json['notes']),
       cancellationReason: _optionalText(json['cancellation_reason']),
       formValues: {
@@ -104,6 +123,8 @@ class UpcyclingRequestDetail {
   final String? fabricDimensions;
   final String? handoff;
   final String? handoffLocation;
+  final FabricHandoffMethod? handoffMethod;
+  final DateTime? fabricDeadline;
   final String? notes;
   final String? cancellationReason;
   final Map<String, String> formValues;
@@ -127,6 +148,8 @@ class UpcyclingRequestDetail {
   ];
 
   bool get canEdit => request.statusCode == 'PENDING_ASSIGNMENT';
+
+  bool get awaitsFabric => request.statusCode == 'AWAITING_FABRIC';
 
   bool get canCancel => switch (request.statusCode) {
     'PENDING_ASSIGNMENT' ||

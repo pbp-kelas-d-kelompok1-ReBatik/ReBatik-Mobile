@@ -478,4 +478,125 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'Eco-Member mengisi penerimaan lalu mengonfirmasi produk diterima',
+    (tester) async {
+      AuthSession.current = const AuthUser(username: 'rani');
+      AuthSession.sessionId = 'test-session';
+      AuthSession.csrfToken = 'test-csrf';
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 740);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      const id = '972ae928-c36c-4c8b-89aa-071d9a2a3bed';
+      const path = '/api/v1/upcycling/requests/$id/';
+      const address = 'Jalan Batik 12, Jakarta';
+      var status = 'AWAITING_DELIVERY_DETAILS';
+      final writes = <http.Request>[];
+      var refreshes = 0;
+      final client = MockClient((request) async {
+        if (request.method == 'POST') {
+          writes.add(request);
+          status = switch ((status, request.url.path)) {
+            ('AWAITING_DELIVERY_DETAILS', '${path}product-delivery/') =>
+              'IN_PROGRESS',
+            ('READY', '${path}confirm-completion/') => 'COMPLETED',
+            _ => status,
+          };
+        }
+        return http.Response(
+          jsonEncode({
+            'id': id,
+            'reference_code': 'UPC-001',
+            'product_name': 'Pouch',
+            'fabric_label': 'Denim/jeans',
+            'quantity': 1,
+            'created_at': '2026-12-07T06:34:00Z',
+            'status': status,
+            'status_label': switch (status) {
+              'AWAITING_DELIVERY_DETAILS' =>
+                'Menunggu detail penerimaan produk',
+              'IN_PROGRESS' => 'Sedang diproduksi',
+              'READY' => 'Siap diserahkan',
+              _ => 'Selesai',
+            },
+            'status_timeline': [],
+            if (writes.isNotEmpty) ...{
+              'delivery_method': 'KURIR',
+              'address': address,
+            },
+          }),
+          200,
+        );
+      });
+
+      Future<void> openDetail(String route) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(route),
+            home: UpcyclingRequestPage(
+              requestId: id,
+              onChanged: () => refreshes++,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tapVisible(Finder finder) async {
+        await tester.ensureVisible(finder);
+        await tester.pumpAndSettle();
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      await http.runWithClient(() async {
+        await openDetail('delivery');
+        expect(find.text('Konfirmasi produk diterima'), findsNothing);
+        final save = find.text('Simpan detail penerimaan');
+        await tapVisible(save);
+        expect(writes, isEmpty);
+        expect(find.text('Pilih cara menerima produk.'), findsOneWidget);
+
+        await tapVisible(
+          find.byType(DropdownButtonFormField<ProductDeliveryMethod>),
+        );
+        await tester.tap(find.text('Dikirim kurir').hitTestable().last);
+        await tester.pumpAndSettle();
+        await tapVisible(save);
+        expect(writes, isEmpty);
+        expect(find.text('Alamat pengiriman wajib diisi.'), findsOneWidget);
+        final addressField = find.byType(TextFormField);
+        await tester.ensureVisible(addressField);
+        await tester.enterText(addressField, ' $address ');
+        await tapVisible(save);
+        expect(writes.single.url.path, '${path}product-delivery/');
+        expect(writes.single.headers['x-csrftoken'], 'test-csrf');
+        expect(jsonDecode(writes.single.body), {
+          'delivery_method': 'KURIR',
+          'address': address,
+        });
+        expect(find.text('Sedang diproduksi'), findsOneWidget);
+        expect(find.text('Dikirim kurir'), findsOneWidget);
+        expect(find.text(address), findsOneWidget);
+        expect(save, findsNothing);
+
+        status = 'READY';
+        await openDetail('ready');
+        final confirm = find.text('Konfirmasi produk diterima');
+        await tapVisible(confirm);
+        expect(writes, hasLength(1));
+        await tester.tap(find.text('Ya, sudah diterima'));
+        await tester.pumpAndSettle();
+        expect(writes.last.url.path, '${path}confirm-completion/');
+        expect(writes.last.headers['x-csrftoken'], 'test-csrf');
+        expect(find.text('Selesai'), findsOneWidget);
+        expect(confirm, findsNothing);
+        expect(refreshes, 2);
+        expect(tester.takeException(), isNull);
+      }, () => client);
+    },
+  );
 }

@@ -7,6 +7,7 @@ import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
 import '../../core/widgets/rebatik_backdrop.dart';
 import '../../widgets/rebatik_bottom_nav.dart';
+import '../marketplace/marketplace_style.dart' show formatRupiah;
 import '../marketplace/widgets/async_states.dart';
 import 'upcycling_fabric_image.dart';
 import 'upcycling_form_page.dart';
@@ -50,24 +51,10 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
 
   Future<void> _confirmCancellation() async {
     if (_activeAction != null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Batalkan permintaan?'),
-        content: const Text(
-          'Permintaan yang dibatalkan tetap tersimpan di riwayat.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Kembali'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ya, batalkan'),
-          ),
-        ],
-      ),
+    final confirmed = await _confirmAction(
+      title: 'Batalkan permintaan?',
+      message: 'Permintaan yang dibatalkan tetap tersimpan di riwayat.',
+      actionLabel: 'Ya, batalkan',
     );
     if (!mounted || confirmed != true) return;
 
@@ -77,6 +64,49 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
       'Permintaan berhasil dibatalkan.',
     );
   }
+
+  Future<void> _reviewQuote(UpcyclingQuote quote, bool approve) async {
+    if (_activeAction != null) return;
+    final confirmed = await _confirmAction(
+      title: approve ? 'Setujui harga?' : 'Tolak penawaran?',
+      message: approve
+          ? 'Setujui total ${_formatQuoteAmount(quote.total)}? Status akan berubah menjadi Menunggu detail penerimaan produk.'
+          : 'Menolak penawaran akan membatalkan permintaan. Jika kain sudah diterima, admin akan mengatur pengembaliannya.',
+      actionLabel: approve ? 'Ya, setujui' : 'Ya, tolak',
+    );
+    if (!mounted || confirmed != true) return;
+    await _runAction(
+      approve ? _DetailAction.approveQuote : _DetailAction.rejectQuote,
+      () => approve
+          ? _service.approveQuote(widget.requestId)
+          : _service.rejectQuote(widget.requestId),
+      approve
+          ? 'Penawaran harga disetujui.'
+          : 'Penawaran ditolak dan permintaan dibatalkan.',
+    );
+  }
+
+  Future<bool?> _confirmAction({
+    required String title,
+    required String message,
+    required String actionLabel,
+  }) => showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Kembali'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(actionLabel),
+        ),
+      ],
+    ),
+  );
 
   Future<void> _saveHandoff(FabricHandoffMethod method, String note) {
     return _runAction(
@@ -194,6 +224,7 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
                                   onEdit: () => _edit(snapshot.requireData),
                                   onCancel: _confirmCancellation,
                                   onSaveHandoff: _saveHandoff,
+                                  onReviewQuote: _reviewQuote,
                                 );
                               },
                             ),
@@ -212,7 +243,16 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
   }
 }
 
-enum _DetailAction { cancel, saveHandoff }
+enum _DetailAction { cancel, saveHandoff, approveQuote, rejectQuote }
+
+String _formatQuoteAmount(double amount) {
+  final hundredths = (amount * 100).round();
+  final whole = formatRupiah(hundredths ~/ 100);
+  final fraction = hundredths % 100;
+  return fraction == 0
+      ? whole
+      : '$whole,${fraction.toString().padLeft(2, '0')}';
+}
 
 const _sectionStyle = TextStyle(
   fontFamily: AppFonts.garamond,
@@ -228,6 +268,7 @@ class _RequestDetails extends StatelessWidget {
     required this.onEdit,
     required this.onCancel,
     required this.onSaveHandoff,
+    required this.onReviewQuote,
   });
 
   final UpcyclingRequestDetail detail;
@@ -235,6 +276,7 @@ class _RequestDetails extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onCancel;
   final void Function(FabricHandoffMethod method, String note) onSaveHandoff;
+  final void Function(UpcyclingQuote quote, bool approve) onReviewQuote;
 
   @override
   Widget build(BuildContext context) {
@@ -286,6 +328,16 @@ class _RequestDetails extends StatelessWidget {
             ),
           ],
         ),
+        if (detail.quote case final quote?) ...[
+          const SizedBox(height: 14),
+          _QuoteSection(
+            quote: quote,
+            showActions: detail.canReviewQuote,
+            showBatik: detail.wantsBatikAccent,
+            activeAction: activeAction,
+            onReview: (approve) => onReviewQuote(quote, approve),
+          ),
+        ],
         const SizedBox(height: 14),
         _RequestSummary(detail: detail),
         const Divider(height: 28, color: AppColors.upcyclingCardBorder),
@@ -328,6 +380,74 @@ class _RequestDetails extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _QuoteSection extends StatelessWidget {
+  const _QuoteSection({
+    required this.quote,
+    required this.showActions,
+    required this.showBatik,
+    required this.activeAction,
+    required this.onReview,
+  });
+
+  final UpcyclingQuote quote;
+  final bool showActions;
+  final bool showBatik;
+  final _DetailAction? activeAction;
+  final ValueChanged<bool> onReview;
+
+  @override
+  Widget build(BuildContext context) {
+    final components = [
+      if (quote.work case final work?) ('Harga pengerjaan', work),
+      if (showBatik && quote.batik != null)
+        ('Biaya kain batik tambahan', quote.batik!),
+      if (quote.additionalFee case final extra? when extra > 0)
+        (quote.additionalFeeLabel ?? 'Biaya tambahan', extra),
+    ];
+    return _DetailSection(
+      title: 'Penawaran Harga',
+      children: [
+        for (final (label, amount) in components)
+          _SummaryRow(label: label, value: _formatQuoteAmount(amount)),
+        if (components.isNotEmpty)
+          const Divider(color: AppColors.upcyclingCardBorder),
+        _SummaryRow(
+          label: 'Total penawaran',
+          value: _formatQuoteAmount(quote.total),
+        ),
+        if (quote.notes case final notes?) ...[
+          const SizedBox(height: 8),
+          _SummaryRow(label: 'Catatan penawaran', value: notes),
+        ],
+        if (showActions) ...[
+          const SizedBox(height: 12),
+          PrimaryActionButton(
+            label: activeAction == _DetailAction.approveQuote
+                ? 'Menyetujui…'
+                : 'Setujui harga',
+            onPressed: activeAction == null ? () => onReview(true) : null,
+            expand: true,
+            fontSize: 14,
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: activeAction == null ? () => onReview(false) : null,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.statusCancelledText,
+              side: const BorderSide(color: AppColors.statusCancelledText),
+            ),
+            child: Text(
+              activeAction == _DetailAction.rejectQuote
+                  ? 'Menolak…'
+                  : 'Tolak penawaran',
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -444,6 +564,7 @@ class _RequestSummary extends StatelessWidget {
       'Jumlah produk': '${request.quantity} produk',
       'Catatan': detail.notes,
       'Alasan pembatalan': detail.cancellationReason,
+      'Pengembalian kain': detail.returnStatus,
     };
     return _DetailSection(
       title: 'Ringkasan',

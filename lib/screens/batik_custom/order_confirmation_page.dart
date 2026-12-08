@@ -9,6 +9,7 @@ import '../orders/my_orders_page.dart';
 import 'services/batik_custom_service.dart';
 import 'widgets/cancel_order.dart';
 import 'widgets/custom_widgets.dart';
+import 'widgets/order_summary.dart';
 
 // Ringkasan pesanan.
 class OrderConfirmationPage extends StatefulWidget {
@@ -50,7 +51,6 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
   @override
   Widget build(BuildContext context) {
     final order = _order;
-    final district = order.district.isEmpty ? '' : '${order.district}, ';
 
     return ReBatikScaffold(
       title: fromHistory ? 'Detail Pesanan' : 'Ringkasan Pesanan',
@@ -70,8 +70,13 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 Center(
                   child: Column(
                     children: [
-                      if (!fromHistory)
-                        Image.asset(AppAssets.happyMascot, height: 110),
+                      // Maskot tersenyum: transaksi sudah tercatat.
+                      if (!order.isCancelled)
+                        Image.asset(
+                          AppAssets.happyMascot,
+                          height: 110,
+                          semanticLabel: 'Maskot ReBatik tersenyum',
+                        ),
                       const SizedBox(height: 8),
                       const Text(
                         'NOMOR PESANAN',
@@ -118,20 +123,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 InfoRow('Jumlah', '${order.quantity} ${order.unit}'),
                 InfoRow('Pembayaran', order.paymentMethodDisplay),
                 const Divider(height: 28),
-                const Text(
-                  'Pengiriman',
-                  style: TextStyle(
-                    color: AppColors.brownDark,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(order.recipientName),
-                Text(order.phone),
-                Text(order.address),
-                Text(
-                  '$district${order.city}, ${order.province} ${order.postalCode}',
-                ),
+                OrderDeliveryInfo(order: order),
                 const Divider(height: 28),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

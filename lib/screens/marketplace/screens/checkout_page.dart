@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/widgets/primary_action_button.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
 
 import '../marketplace_style.dart';
 import '../models/cart_item.dart';
@@ -320,7 +320,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           ],
         ),
       ),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         // SingleChildScrollView (bukan ListView) supaya semua field langsung
         // dibangun dan ikut divalidasi walau belum di-scroll.
         child: Form(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
-import '../../../core/widgets/rebatik_backdrop.dart';
+import '../../../core/widgets/rebatik_page_background.dart';
 import '../models/dropoff_point.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/async_states.dart';
@@ -66,7 +66,7 @@ class _DropOffListPageState extends State<DropOffListPage> {
           ? const LeftDrawer(active: DrawerDestination.dropOff)
           : null,
       appBar: const RebatikHomeAppBar(subtitle: 'Drop-Off Point'),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: Column(
           children: [
             Padding(

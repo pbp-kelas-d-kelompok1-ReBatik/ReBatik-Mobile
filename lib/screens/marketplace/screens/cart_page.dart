@@ -4,8 +4,8 @@ import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/widgets/primary_action_button.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../marketplace_style.dart';
@@ -128,7 +128,7 @@ class _CartPageState extends State<CartPage> {
                   ),
                 )
               : const ReBatikBottomNav(selected: ReBatikTab.marketplace),
-          body: ReBatikBackdrop(
+          body: ReBatikPageBackground(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : items.isEmpty

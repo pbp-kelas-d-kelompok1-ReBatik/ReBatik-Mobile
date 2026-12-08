@@ -5,8 +5,8 @@ import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/widgets/primary_action_button.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
 
 import '../marketplace_style.dart';
 import '../models/cart_item.dart';
@@ -65,7 +65,7 @@ class OrderSuccessPage extends StatelessWidget {
           ],
         ),
       ),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
           children: [
@@ -335,7 +335,7 @@ class MultiOrderSuccessPage extends StatelessWidget {
           ],
         ),
       ),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
           children: [

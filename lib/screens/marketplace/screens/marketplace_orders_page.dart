@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
 import 'package:rebatik_mobile/screens/orders/my_orders_page.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
@@ -81,7 +81,7 @@ class _MarketplaceOrdersPageState extends State<MarketplaceOrdersPage> {
         selected: ReBatikTab.marketplace,
       ),
       appBar: const RebatikHomeAppBar(subtitle: 'Pesanan Saya'),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: Column(
           children: [
             _TypeTabs(onBatikCustom: _openBatikCustom),

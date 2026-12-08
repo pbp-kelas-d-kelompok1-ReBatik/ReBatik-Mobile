@@ -9,8 +9,8 @@ import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/theme/app_gradients.dart';
 import 'package:rebatik_mobile/core/widgets/login_guard.dart';
 import 'package:rebatik_mobile/core/widgets/primary_action_button.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
@@ -210,7 +210,7 @@ class _ProductListPageState extends State<ProductListPage> {
       floatingActionButton: _showBackToTop
           ? _BackToTopButton(onPressed: _scrollToTop)
           : null,
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: RefreshIndicator(
           color: AppColors.brown,
           onRefresh: () async {

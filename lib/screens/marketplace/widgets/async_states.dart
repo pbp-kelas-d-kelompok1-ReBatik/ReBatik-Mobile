@@ -83,7 +83,8 @@ class _StateLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      // Bisa di-scroll bila ruangnya sempit (HP kecil, layar landscape).
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 320),

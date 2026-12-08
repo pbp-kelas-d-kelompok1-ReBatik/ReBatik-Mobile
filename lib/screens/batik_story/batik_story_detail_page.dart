@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
@@ -11,6 +13,7 @@ import 'utils/story_text.dart';
 import 'widgets/story_app_bar.dart';
 import 'widgets/story_card.dart';
 import 'widgets/story_dialogs.dart';
+import 'widgets/story_reading_dialog.dart';
 import 'widgets/story_ornaments.dart';
 import 'widgets/story_share_sheet.dart';
 
@@ -34,16 +37,52 @@ class BatikStoryDetailPage extends StatefulWidget {
   State<BatikStoryDetailPage> createState() => _BatikStoryDetailPageState();
 }
 
-class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
+class _BatikStoryDetailPageState extends State<BatikStoryDetailPage>
+    with WidgetsBindingObserver {
+  // Lama membaca sebelum pop up terima kasih muncul.
+  static const _readingGoal = Duration(minutes: 2);
   late final BatikStoryService _service = widget.service ?? BatikStoryService();
   late StoryMotif _motif = widget.motif;
   bool _busy = false;
   int _tab = 0;
 
+  Timer? _readingTimer;
+  Duration _readingTime = Duration.zero;
+  bool _readingShown = false;
+  bool _appActive = true;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _readingTimer = Timer.periodic(const Duration(seconds: 1), _tickReading);
     _refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _readingTimer?.cancel();
+    super.dispose();
+  }
+
+  // Waktu baca hanya dihitung saat aplikasi terbuka.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+  }
+
+  void _tickReading(Timer timer) {
+    if (!mounted || _readingShown || !_appActive) return;
+    // Jangan hitung saat halaman ini tertutup halaman lain atau dialog.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+
+    _readingTime += const Duration(seconds: 1);
+    if (_readingTime < _readingGoal) return;
+
+    _readingShown = true;
+    timer.cancel();
+    showStoryReadingDialog(context);
   }
 
   // Muat data terbaru, kalau gagal pakai data awal.
@@ -122,6 +161,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
         ],
       ),
       body: ReBatikPageBackground(
+        topPadding: 0,
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -129,7 +169,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
               ClipPath(
                 clipper: _WaveClipper(),
                 child: SizedBox(
-                  height: 190,
+                  height: 208,
                   child: StoryImage(url: motif.imageUrl),
                 ),
               ),

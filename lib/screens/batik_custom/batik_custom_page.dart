@@ -57,6 +57,7 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
       appBar: rebatikAppBar('Batik Custom', showMenu: true),
       drawer: const LeftDrawer(active: DrawerDestination.batikCustom),
       body: ReBatikPageBackground(
+        topPadding: 0,
         child: ListView(
           padding: EdgeInsets.zero,
           children: [

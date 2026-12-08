@@ -6,8 +6,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import '../../screens/batik_story/widgets/story_dialogs.dart'
     show showLoginRequired;
+import '../../screens/marketplace/screens/cart_page.dart';
 import '../../screens/notifications/notifications_page.dart';
-import 'coming_soon_page.dart';
 import 'rebatik_app_bar.dart';
 import 'rebatik_logo_badge.dart';
 
@@ -73,7 +73,7 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       MaterialPageRoute<void>(
         builder: (_) => title == 'Notifikasi'
             ? const NotificationsPage()
-            : ComingSoonPage(title: title),
+            : const CartPage(),
       ),
     );
   }

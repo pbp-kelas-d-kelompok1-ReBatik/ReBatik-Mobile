@@ -14,6 +14,10 @@ class Product {
   final bool isInStock;
   final String? imageUrl;
 
+  // Foto tambahan dari `image_urls`. API saat ini hanya mengirim
+  // `image_url`, jadi daftar ini kosong sampai backend menambahkannya.
+  final List<String> imageUrls;
+
   const Product({
     required this.id,
     required this.name,
@@ -28,7 +32,12 @@ class Product {
     required this.stock,
     required this.isInStock,
     required this.imageUrl,
+    this.imageUrls = const [],
   });
+
+  /// Foto untuk galeri Detail Produk: `image_urls` bila ada, jika tidak
+  /// cukup `image_url`.
+  List<String> get gallery => imageUrls.isNotEmpty ? imageUrls : [?imageUrl];
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
     id: json['id'] as int,
@@ -44,6 +53,10 @@ class Product {
     stock: json['stock'] as int? ?? 0,
     isInStock: json['is_in_stock'] as bool? ?? false,
     imageUrl: _nonEmpty(json['image_url'] as String?),
+    imageUrls: [
+      for (final url in json['image_urls'] as List? ?? const [])
+        ?_nonEmpty(url as String?),
+    ],
   );
 
   static String? _nonEmpty(String? value) =>

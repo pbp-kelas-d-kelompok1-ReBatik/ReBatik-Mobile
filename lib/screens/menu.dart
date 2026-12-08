@@ -22,6 +22,7 @@ import 'marketplace/models/product.dart';
 import 'marketplace/screens/dropoff_list_page.dart';
 import 'marketplace/screens/product_detail_page.dart';
 import 'marketplace/screens/product_list_page.dart';
+import 'marketplace/services/cart_store.dart';
 import 'marketplace/services/marketplace_service.dart';
 import 'marketplace/widgets/async_states.dart';
 import 'marketplace/widgets/product_card.dart' show ProductImage;
@@ -59,6 +60,14 @@ class ReBatikPage extends StatefulWidget {
 
 class _ReBatikPageState extends State<ReBatikPage> {
   final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Beranda dibuka saat app mulai dan setelah login, jadi di sini badge
+    // keranjang disesuaikan dengan akun yang sedang masuk.
+    CartStore.ensureLoaded();
+  }
 
   VoidCallback _homeAction(VoidCallback? action, String feature) =>
       action ??

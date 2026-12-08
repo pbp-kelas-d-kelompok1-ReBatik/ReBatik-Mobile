@@ -25,6 +25,7 @@ import 'package:rebatik_mobile/screens/marketplace/marketplace_style.dart'
     show formatRupiah;
 import 'package:rebatik_mobile/screens/marketplace/models/dropoff_point.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/product.dart';
+import 'package:rebatik_mobile/screens/marketplace/screens/cart_page.dart';
 import 'package:rebatik_mobile/screens/notifications/notifications_page.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
@@ -299,6 +300,13 @@ void main() {
       await openTab(tab);
     }
 
+    // Katalog diawali hero, jadi kartu produk perlu di-scroll ke tengah
+    // layar dulu (tidak tertutup header pencarian yang menempel).
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Produk 1').first),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Produk 1').hitTestable().first);
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Detail Produk'), findsOneWidget);
@@ -502,8 +510,9 @@ void main() {
 
       await tester.tap(find.byTooltip('Keranjang'));
       await tester.pumpAndSettle();
-      expect(find.text('Keranjang segera hadir'), findsOneWidget);
-      await tester.tap(find.byTooltip('Kembali'));
+      expect(find.byType(CartPage), findsOneWidget);
+      expect(find.text('Keranjangmu masih kosong'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Notifikasi'));

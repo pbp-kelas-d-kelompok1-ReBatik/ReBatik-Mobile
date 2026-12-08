@@ -8,10 +8,67 @@ import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
 import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/left_drawer.dart';
+import '../auth/login_page.dart';
+import '../auth/services/auth_service.dart';
+import '../marketplace/marketplace_style.dart' show formatRupiah;
+import 'rewards_overview.dart';
+import 'rewards_service.dart';
 
-/// Halaman Points & Rewards dengan placeholder sebelum integrasi API.
-class RewardsPage extends StatelessWidget {
+class RewardsPage extends StatefulWidget {
   const RewardsPage({super.key});
+
+  @override
+  State<RewardsPage> createState() => _RewardsPageState();
+}
+
+class _RewardsPageState extends State<RewardsPage> {
+  final _service = const RewardsService();
+  Future<RewardsOverview>? _overview;
+
+  @override
+  void initState() {
+    super.initState();
+    if (AuthSession.isLoggedIn) _overview = _service.fetchOverview();
+  }
+
+  void _signIn() =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const LoginPage()));
+
+  Widget? _overviewStatus(AsyncSnapshot<RewardsOverview> snapshot) {
+    if (snapshot.hasData) return null;
+    if (_overview == null) {
+      return TextButton(
+        onPressed: _signIn,
+        child: const Text('Masuk untuk melihat saldo dan level'),
+      );
+    }
+    if (snapshot.connectionState != ConnectionState.done) {
+      return const Text('Memuat saldo dan level…');
+    }
+    final error = snapshot.error;
+    final message = error is RewardsException
+        ? error.message
+        : 'Saldo dan level tidak dapat dimuat.';
+    final requiresLogin = error is RewardsException && error.requiresLogin;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(message),
+        TextButton(
+          onPressed: requiresLogin
+              ? _signIn
+              : () {
+                  final request = _service.fetchOverview();
+                  setState(() {
+                    _overview = request;
+                  });
+                },
+          child: Text(requiresLogin ? 'Masuk kembali' : 'Coba lagi'),
+        ),
+      ],
+    );
+  }
 
   void _showComingSoon(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -43,8 +100,13 @@ class RewardsPage extends StatelessWidget {
                   children: [
                     const _PageHeading(),
                     const SizedBox(height: 28),
-                    _PointsOverview(
-                      onDonateTap: () => _showComingSoon(context),
+                    FutureBuilder<RewardsOverview>(
+                      future: _overview,
+                      builder: (context, snapshot) => _PointsOverview(
+                        overview: snapshot.data,
+                        status: _overviewStatus(snapshot),
+                        onDonateTap: () => _showComingSoon(context),
+                      ),
                     ),
                     const SizedBox(height: 28),
                     const _SectionDivider(),
@@ -107,13 +169,23 @@ class _PageHeading extends StatelessWidget {
   }
 }
 
+String _formatPoints(int points) =>
+    '${points < 0 ? '−' : ''}${formatRupiah(points.abs()).substring(2)}';
+
 class _PointsOverview extends StatelessWidget {
-  const _PointsOverview({required this.onDonateTap});
+  const _PointsOverview({
+    required this.onDonateTap,
+    required this.overview,
+    required this.status,
+  });
 
   final VoidCallback onDonateTap;
+  final RewardsOverview? overview;
+  final Widget? status;
 
   @override
   Widget build(BuildContext context) {
+    final data = overview;
     return Card(
       color: AppColors.upcyclingPanel,
       child: Padding(
@@ -159,6 +231,7 @@ class _PointsOverview extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
+                        flex: 2,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -170,8 +243,12 @@ class _PointsOverview extends StatelessWidget {
                                     fit: BoxFit.scaleDown,
                                     alignment: Alignment.bottomLeft,
                                     child: Text(
-                                      '—',
-                                      semanticsLabel: 'Saldo poin belum tersedia',
+                                      data == null
+                                          ? '—'
+                                          : _formatPoints(data.availablePoints),
+                                      semanticsLabel: data == null
+                                          ? 'Saldo poin belum tersedia'
+                                          : null,
                                       style: Theme.of(context)
                                           .textTheme
                                           .displayLarge
@@ -196,22 +273,30 @@ class _PointsOverview extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 8),
-                            const _TierPill(label: 'Saldo sedang dikembangkan'),
+                            if (data != null) ...[
+                              const SizedBox(height: 8),
+                              _TierPill(label: data.currentLevel),
+                            ],
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Image.asset(
-                        AppAssets.happyMascot,
-                        width: 96,
-                        height: 112,
-                        fit: BoxFit.contain,
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Image.asset(
+                            AppAssets.happyMascot,
+                            width: 96,
+                            height: 112,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
                       ),
                     ],
                   ),
+                  ?status,
                   const SizedBox(height: 14),
-                  const _LevelProgress(),
+                  _LevelProgress(overview: data),
                 ],
               ),
             ),
@@ -287,10 +372,14 @@ class _TierPill extends StatelessWidget {
 }
 
 class _LevelProgress extends StatelessWidget {
-  const _LevelProgress();
+  const _LevelProgress({required this.overview});
+
+  final RewardsOverview? overview;
 
   @override
   Widget build(BuildContext context) {
+    final data = overview;
+    final nextLevel = data?.nextLevel;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -310,15 +399,33 @@ class _LevelProgress extends StatelessWidget {
               color: AppColors.brownDark,
             ),
           ),
-          const SizedBox(height: 4),
-          const Text(
-            'Progres poin sedang dikembangkan.',
-            style: TextStyle(
-              fontFamily: AppFonts.plusJakartaSans,
-              fontSize: 13,
-              color: AppColors.brownMuted,
+          if (data != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Total diperoleh ${_formatPoints(data.lifetimePoints)} poin',
+              style: const TextStyle(color: AppColors.brownMuted),
             ),
-          ),
+            const SizedBox(height: 6),
+            Text(
+              nextLevel == null
+                  ? 'Kamu sudah mencapai level tertinggi.'
+                  : 'Menuju $nextLevel · ${_formatPoints(data.levelProgress)} / '
+                        '${_formatPoints(data.levelTarget)} poin',
+              style: const TextStyle(
+                fontFamily: AppFonts.plusJakartaSans,
+                fontSize: 13,
+                color: AppColors.brownMuted,
+              ),
+            ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: (data.levelProgressPercent / 100).clamp(0.0, 1.0),
+              semanticsLabel: 'Progres level Penenun',
+              color: AppColors.actionAccent,
+              backgroundColor: AppColors.upcyclingCardBorder,
+              borderRadius: const BorderRadius.all(Radius.circular(4)),
+            ),
+          ],
           const SizedBox(height: 18),
           const _TierLabel(name: 'Penenun Pemula', range: '0–1.999'),
           const Divider(height: 20, color: AppColors.border),

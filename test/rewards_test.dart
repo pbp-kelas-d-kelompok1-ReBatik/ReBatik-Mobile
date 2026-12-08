@@ -1,0 +1,133 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:rebatik_mobile/core/theme/app_theme.dart';
+import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
+import 'package:rebatik_mobile/screens/rewards/rewards_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    AuthSession.clear();
+  });
+
+  testWidgets(
+    'Tamu dapat membuka Rewards tanpa meminta saldo',
+    (tester) => http.runWithClient(() async {
+      await _openRewards(tester);
+      expect(find.text('Masuk untuk melihat saldo dan level'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    }, () => MockClient((_) async => throw StateError('Unexpected request'))),
+  );
+
+  testWidgets('Saldo dan progres menggunakan data API yang berbeda', (tester) {
+    _signIn();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final response = Completer<http.Response>();
+    return http.runWithClient(
+      () async {
+        await _openRewards(tester);
+        expect(find.text('Memuat saldo dan level…'), findsOneWidget);
+        response.complete(_overviewResponse());
+        await tester.pumpAndSettle();
+
+        expect(find.text('1.600'), findsOneWidget);
+        expect(find.text('Total diperoleh 2.500 poin'), findsOneWidget);
+        expect(find.text('Penenun Mahir'), findsNWidgets(2));
+        expect(
+          find.text('Menuju Penenun Ahli · 500 / 3.000 poin'),
+          findsOneWidget,
+        );
+        final progress = tester.widget<LinearProgressIndicator>(
+          find.byType(LinearProgressIndicator),
+        );
+        expect(progress.value, 0.17);
+        expect(tester.takeException(), isNull);
+      },
+      () => MockClient((request) {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/rewards/overview/');
+        expect(request.headers['cookie'], 'sessionid=test-session');
+        return response.future;
+      }),
+    );
+  });
+
+  testWidgets('Saldo bisa dimuat ulang dan level tertinggi ditampilkan', (
+    tester,
+  ) {
+    _signIn();
+    var requests = 0;
+    return http.runWithClient(
+      () async {
+        await _openRewards(tester);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Saldo dan level tidak dapat dimuat.'),
+          findsOneWidget,
+        );
+        final retry = find.text('Coba lagi');
+        await tester.ensureVisible(retry);
+        await tester.pumpAndSettle();
+        await tester.tap(retry);
+        await tester.pumpAndSettle();
+
+        expect(requests, 2);
+        expect(
+          find.text('Kamu sudah mencapai level tertinggi.'),
+          findsOneWidget,
+        );
+        final progress = tester.widget<LinearProgressIndicator>(
+          find.byType(LinearProgressIndicator),
+        );
+        expect(progress.value, 1);
+      },
+      () => MockClient((_) async {
+        requests++;
+        if (requests == 1) return http.Response('', 503);
+        return _overviewResponse({
+          'lifetime_points': 5000,
+          'current_level': 'Penenun Ahli',
+          'next_level': null,
+          'level_progress': 0,
+          'level_target': 0,
+          'level_progress_percent': 100,
+        });
+      }),
+    );
+  });
+}
+
+Future<void> _openRewards(WidgetTester tester) => tester.pumpWidget(
+  MaterialApp(theme: AppTheme.light, home: const RewardsPage()),
+);
+
+void _signIn() {
+  AuthSession.current = const AuthUser(username: 'rani');
+  AuthSession.sessionId = 'test-session';
+}
+
+http.Response _overviewResponse([Map<String, Object?> overrides = const {}]) =>
+    http.Response(
+      jsonEncode({
+        'available_points': 1600,
+        'lifetime_points': 2500,
+        'current_level': 'Penenun Mahir',
+        'next_level': 'Penenun Ahli',
+        'level_progress': 500,
+        'level_target': 3000,
+        'level_progress_percent': 17,
+        ...overrides,
+      }),
+      200,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );

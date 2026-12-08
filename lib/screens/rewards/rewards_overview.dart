@@ -7,9 +7,15 @@ class RewardsOverview {
     required this.levelProgress,
     required this.levelTarget,
     required this.levelProgressPercent,
+    this.donatedCount,
+    this.upcyclingCount,
+    this.savedWeightKg,
   });
 
   factory RewardsOverview.fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw const FormatException('Invalid rewards overview');
+    }
     if (json case {
       'available_points': final int availablePoints,
       'lifetime_points': final int lifetimePoints,
@@ -27,6 +33,19 @@ class RewardsOverview {
         levelProgress: levelProgress,
         levelTarget: levelTarget,
         levelProgressPercent: levelProgressPercent,
+        donatedCount: switch (json['donated_count']) {
+          final int count => count,
+          _ => null,
+        },
+        upcyclingCount: switch (json['upcycling_count']) {
+          final int count => count,
+          _ => null,
+        },
+        savedWeightKg: switch (json['saved_weight_kg']) {
+          final num weight => weight,
+          final String weight => num.tryParse(weight),
+          _ => null,
+        },
       );
     }
     throw const FormatException('Invalid rewards overview');
@@ -39,4 +58,7 @@ class RewardsOverview {
   final int levelProgress;
   final int levelTarget;
   final int levelProgressPercent;
+  final int? donatedCount;
+  final int? upcyclingCount;
+  final num? savedWeightKg;
 }

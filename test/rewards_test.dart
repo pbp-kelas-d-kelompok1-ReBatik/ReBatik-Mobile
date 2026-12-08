@@ -40,9 +40,14 @@ void main() {
         response.complete(_overviewResponse());
         await tester.pumpAndSettle();
 
-        expect(find.text('1.600'), findsOneWidget);
-        expect(find.text('Total diperoleh 2.500 poin'), findsOneWidget);
-        expect(find.text('Penenun Mahir'), findsNWidgets(2));
+        expect(find.text('1.600 poin'), findsOneWidget);
+        expect(find.text('Penenun Mahir'), findsOneWidget);
+        expect(find.text('2 kg'), findsOneWidget);
+        expect(find.text('Cara Mendapatkan Poin'), findsOneWidget);
+        expect(
+          find.text('Poin masuk ke akun setelah donasi diverifikasi.'),
+          findsOneWidget,
+        );
         expect(
           find.text('Menuju Penenun Ahli · 500 / 3.000 poin'),
           findsOneWidget,
@@ -51,6 +56,16 @@ void main() {
           find.byType(LinearProgressIndicator),
         );
         expect(progress.value, 0.17);
+        expect(progress.semanticsLabel, contains('Total diperoleh 2.500 poin'));
+        final guide = find.text('Cara Mendapatkan Poin');
+        await tester.ensureVisible(guide);
+        await tester.pumpAndSettle();
+        await tester.tap(guide);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Poin masuk ke akun setelah donasi diverifikasi.'),
+          findsNothing,
+        );
         expect(tester.takeException(), isNull);
       },
       () => MockClient((request) {
@@ -126,6 +141,9 @@ http.Response _overviewResponse([Map<String, Object?> overrides = const {}]) =>
         'level_progress': 500,
         'level_target': 3000,
         'level_progress_percent': 17,
+        'donated_count': 1,
+        'upcycling_count': 1,
+        'saved_weight_kg': '2.000000',
         ...overrides,
       }),
       200,

@@ -50,12 +50,16 @@ class ProductListPage extends StatefulWidget {
     super.key,
     this.showDrawer = true,
     this.initialQuery = '',
+    this.initialCategory = '',
   });
 
   final bool showDrawer;
 
   // Kata kunci awal, mis. dari kolom "Cari di ReBatik" pada drawer.
   final String initialQuery;
+
+  // Kategori awal, mis. dari tombol "Lihat semua karya" di Detail Produk.
+  final String initialCategory;
 
   @override
   State<ProductListPage> createState() => _ProductListPageState();
@@ -77,6 +81,7 @@ class _ProductListPageState extends State<ProductListPage> {
   void initState() {
     super.initState();
     _searchController.text = widget.initialQuery;
+    _category = widget.initialCategory;
     _future = _load();
     _service
         .fetchCategories()

@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class VoiceVoucher {
   const VoiceVoucher({required this.phrase, required this.percent});
 
-  // Kalimat yang harus diucapkan, mis. "REBATIK MANIS".
+  // Kalimat yang harus diucapkan "REBATIK MANIS".
   final String phrase;
 
   // Potongan harga dalam persen.

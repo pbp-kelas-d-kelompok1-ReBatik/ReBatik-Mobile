@@ -191,7 +191,9 @@ void main() {
       });
       final photo = XFile.fromData(
         Uint8List.fromList([1, 2, 3]),
+        // Di Android/desktop/CI, nama file diambil dari `path`, bukan `name`.
         name: 'kemeja.jpg',
+        path: 'kemeja.jpg',
       );
 
       await _withServer(

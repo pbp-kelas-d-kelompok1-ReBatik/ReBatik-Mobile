@@ -33,6 +33,7 @@ enum DrawerDestination {
   marketplace,
   dropOff,
   myOrders,
+  impactTracker,
   none,
 }
 
@@ -187,8 +188,8 @@ class LeftDrawer extends StatelessWidget {
       context,
       'Impact Tracker',
       Icons.bar_chart_rounded,
-      DrawerDestination.none,
-      (_) => const ComingSoonPage(title: 'Impact Tracker'),
+      DrawerDestination.impactTracker,
+      (_) => const ImpactTrackerPage(),
     ),
   ];
 
@@ -269,8 +270,8 @@ class LeftDrawer extends StatelessWidget {
       context,
       'Impact Tracker',
       Icons.bar_chart_rounded,
-      DrawerDestination.none,
-      (_) => const ComingSoonPage(title: 'Impact Tracker'),
+      DrawerDestination.impactTracker,
+      (_) => const ImpactTrackerPage(),
     ),
   ];
 

@@ -4,7 +4,7 @@ import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
-import '../../core/widgets/rebatik_backdrop.dart';
+import '../../core/widgets/rebatik_page_background.dart';
 import '../../core/widgets/rebatik_home_app_bar.dart';
 import '../auth/services/auth_service.dart';
 import '../batik_custom/services/batik_custom_service.dart';
@@ -91,7 +91,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       bottomNavigationBar: const ReBatikBottomNav(),
       // Sudah di halaman ini, lonceng gak pindah.
       appBar: RebatikHomeAppBar(subtitle: 'Notifikasi', onBellTap: () {}),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: ValueListenableBuilder<List<AppNotification>>(
           valueListenable: NotificationStore.items,
           builder: (context, all, _) {

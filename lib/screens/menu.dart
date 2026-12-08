@@ -9,8 +9,8 @@ import '../core/constants/app_assets.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_fonts.dart';
 import '../core/theme/app_gradients.dart';
-import '../core/widgets/rebatik_app_bar.dart';
-import '../core/widgets/rebatik_backdrop.dart';
+import '../core/widgets/rebatik_home_app_bar.dart';
+import '../core/widgets/rebatik_page_background.dart';
 import '../widgets/left_drawer.dart';
 import '../widgets/rebatik_bottom_nav.dart';
 import 'auth/services/auth_service.dart';
@@ -22,6 +22,7 @@ import 'marketplace/models/product.dart';
 import 'marketplace/screens/dropoff_list_page.dart';
 import 'marketplace/screens/product_detail_page.dart';
 import 'marketplace/screens/product_list_page.dart';
+import 'marketplace/services/cart_store.dart';
 import 'marketplace/services/marketplace_service.dart';
 import 'marketplace/widgets/async_states.dart';
 import 'marketplace/widgets/product_card.dart' show ProductImage;
@@ -60,6 +61,14 @@ class ReBatikPage extends StatefulWidget {
 class _ReBatikPageState extends State<ReBatikPage> {
   final _scroll = ScrollController();
 
+  @override
+  void initState() {
+    super.initState();
+    // Beranda dibuka saat app mulai dan setelah login, jadi di sini badge
+    // keranjang disesuaikan dengan akun yang sedang masuk.
+    CartStore.ensureLoaded();
+  }
+
   VoidCallback _homeAction(VoidCallback? action, String feature) =>
       action ??
       () => ScaffoldMessenger.of(
@@ -82,52 +91,14 @@ class _ReBatikPageState extends State<ReBatikPage> {
     return Scaffold(
       drawer: const LeftDrawer(active: DrawerDestination.beranda),
       backgroundColor: Colors.transparent,
-      appBar: rebatikAppBar(
-        'ReBatik',
-        toolbarHeight: 64,
-        showMenu: true,
-        titleWidget: Row(
-          children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                _art('logo-frame', width: 50, height: 50),
-                Image.asset('$_asset/logo.png', width: 38, height: 38),
-              ],
-            ),
-            const SizedBox(width: 12),
-            const Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  'ReBatik',
-                  style: TextStyle(
-                    fontSize: 29,
-                    fontStyle: FontStyle.italic,
-                    fontWeight: FontWeight.normal,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Notifikasi',
-            padding: EdgeInsets.zero,
-            onPressed:
-                widget.onNotifications ??
-                (username == null
-                    ? signIn
-                    : () => _openPage(context, const NotificationsPage())),
-            icon: _art('notifications', width: 44, height: 44),
-          ),
-          const SizedBox(width: 12),
-        ],
+      appBar: RebatikHomeAppBar(
+        onBellTap: widget.onNotifications,
+        onGuestBellTap: widget.onNotifications ??
+            (username == null
+                ? signIn
+                : () => _openPage(context, const NotificationsPage())),
       ),
-      body: SafeArea(
-        top: false,
-        bottom: false,
+      body: ReBatikPageBackground(
         child: LayoutBuilder(
           builder: (context, viewport) => ScrollConfiguration(
             behavior: ScrollConfiguration.of(context).copyWith(
@@ -141,18 +112,24 @@ class _ReBatikPageState extends State<ReBatikPage> {
               controller: _scroll,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: viewport.maxHeight),
-                child: ReBatikBackdrop(
-                  expand: false,
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 540),
-                      child: username == null
-                          ? _GuestHome(onSignIn: signIn, onSignUp: signUp)
-                          : _MemberHome(
-                              username: username,
-                              points: widget.points,
-                            ),
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: AppGradients.storySheet,
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    bottom: false,
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 540),
+                        child: username == null
+                            ? _GuestHome(onSignIn: signIn, onSignUp: signUp)
+                            : _MemberHome(
+                                username: username,
+                                points: widget.points,
+                              ),
+                      ),
                     ),
                   ),
                 ),

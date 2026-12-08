@@ -8,7 +8,7 @@ import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/primary_action_button.dart';
-import '../../core/widgets/rebatik_backdrop.dart';
+import '../../core/widgets/rebatik_page_background.dart';
 import '../../core/widgets/rebatik_home_app_bar.dart';
 import '../../widgets/left_drawer.dart';
 import '../batik_custom/fashion_preference_page.dart';
@@ -120,11 +120,14 @@ class _MyOrdersPageState extends State<MyOrdersPage>
   Widget build(BuildContext context) {
     return Scaffold(
       bottomNavigationBar: const ReBatikBottomNav(),
-      appBar: const RebatikHomeAppBar(subtitle: 'Pesanan Saya'),
+      appBar: const RebatikHomeAppBar(
+        subtitle: 'Pesanan Saya',
+        showBrand: false,
+      ),
       drawer: widget.showDrawer
           ? const LeftDrawer(active: DrawerDestination.myOrders)
           : null,
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: FutureBuilder<List<BatikOrder>>(
           future: _future,
           builder: (context, snapshot) {

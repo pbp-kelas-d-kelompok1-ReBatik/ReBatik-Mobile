@@ -4,8 +4,9 @@ import '../../widgets/rebatik_bottom_nav.dart';
 import '../constants/app_assets.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
-import '../theme/app_gradients.dart';
-import 'rebatik_backdrop.dart';
+import 'rebatik_app_bar.dart';
+import 'rebatik_logo_badge.dart';
+import 'rebatik_page_background.dart';
 
 // Template halaman bersama yang berperan seperti `base.html` pada web ReBatik.
 class ReBatikScaffold extends StatelessWidget {
@@ -58,7 +59,8 @@ class ReBatikScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaffold = Scaffold(
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-      appBar: AppBar(
+      appBar: rebatikAppBar(
+        title,
         automaticallyImplyLeading: false,
         leading: showBackButton
             ? IconButton(
@@ -68,23 +70,10 @@ class ReBatikScaffold extends StatelessWidget {
               )
             : null,
         titleSpacing: showBackButton ? 0 : 16,
-        flexibleSpace: const DecoratedBox(
-          decoration: BoxDecoration(gradient: AppGradients.navbar),
-        ),
-        title: Row(
+        titleWidget: Row(
           children: [
             if (showLogo) ...[
-              Container(
-                width: 36,
-                height: 36,
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  color: AppColors.navbarCream,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.navbarGold),
-                ),
-                child: Image.asset(AppAssets.logo),
-              ),
+              const RebatikLogoBadge(),
               const SizedBox(width: 10),
             ],
             Expanded(
@@ -93,12 +82,6 @@ class ReBatikScaffold extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.navbarText,
-                        fontFamily: AppFonts.garamond,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
                     )
                   : Column(
                       mainAxisSize: MainAxisSize.min,
@@ -109,7 +92,7 @@ class ReBatikScaffold extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: AppColors.navbarText,
+                          color: AppColors.navbarCream,
                             fontFamily: AppFonts.garamond,
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -122,7 +105,7 @@ class ReBatikScaffold extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: AppColors.navbarText,
+                          color: AppColors.storyGold,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -134,7 +117,7 @@ class ReBatikScaffold extends StatelessWidget {
         ),
         actions: actions,
       ),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: SafeArea(top: false, child: body),
       ),
       floatingActionButton: floatingActionButton,

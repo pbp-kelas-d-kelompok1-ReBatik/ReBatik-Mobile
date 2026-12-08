@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/rebatik_page_background.dart';
 import '../marketplace_style.dart';
 import '../models/dropoff_point.dart';
 import '../services/marketplace_service.dart';
@@ -47,72 +48,74 @@ class _DropOffListPageState extends State<DropOffListPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: marketplaceAppBar('Drop-Off Point'),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: TextField(
-              controller: _searchController,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _reload(),
-              decoration: InputDecoration(
-                hintText: 'Cari nama tempat atau alamat',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      body: ReBatikPageBackground(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: TextField(
+                controller: _searchController,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _reload(),
+                decoration: InputDecoration(
+                  hintText: 'Cari nama tempat atau alamat',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: DropdownButtonFormField<String>(
-              initialValue: _city,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: 'Kota',
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: DropdownButtonFormField<String>(
+                initialValue: _city,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: 'Kota',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('Semua kota')),
+                  for (final city in _cities)
+                    DropdownMenuItem(value: city, child: Text(city)),
+                ],
+                onChanged: (value) {
+                  _city = value ?? '';
+                  _reload();
+                },
               ),
-              items: [
-                const DropdownMenuItem(value: '', child: Text('Semua kota')),
-                for (final city in _cities)
-                  DropdownMenuItem(value: city, child: Text(city)),
-              ],
-              onChanged: (value) {
-                _city = value ?? '';
-                _reload();
-              },
             ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: FutureBuilder<List<DropOffPoint>>(
-              future: _future,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError) {
-                  return ErrorRetry(message: snapshot.error.toString(), onRetry: _reload);
-                }
-                final points = snapshot.data!;
-                if (points.isEmpty) {
-                  return const EmptyState(
-                    icon: Icons.location_off_outlined,
-                    message: 'Tidak ada Drop-Off Point yang cocok.',
+            const SizedBox(height: 8),
+            Expanded(
+              child: FutureBuilder<List<DropOffPoint>>(
+                future: _future,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return ErrorRetry(message: snapshot.error.toString(), onRetry: _reload);
+                  }
+                  final points = snapshot.data!;
+                  if (points.isEmpty) {
+                    return const EmptyState(
+                      icon: Icons.location_off_outlined,
+                      message: 'Tidak ada Drop-Off Point yang cocok.',
+                    );
+                  }
+                  return ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                    itemCount: points.length,
+                    itemBuilder: (context, index) => _DropOffCard(point: points[index]),
                   );
-                }
-                return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-                  itemCount: points.length,
-                  itemBuilder: (context, index) => _DropOffCard(point: points[index]),
-                );
-              },
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

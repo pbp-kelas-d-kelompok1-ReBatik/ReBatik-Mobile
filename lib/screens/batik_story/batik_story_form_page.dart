@@ -5,7 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
-import '../../core/widgets/rebatik_backdrop.dart';
+import '../../core/widgets/rebatik_page_background.dart';
 import 'models/story_motif.dart';
 import 'services/batik_story_service.dart';
 import 'widgets/story_card.dart';
@@ -192,7 +192,7 @@ class _BatikStoryFormPageState extends State<BatikStoryFormPage> {
         appBar: rebatikAppBar(
           _isEdit ? 'Edit Cerita Batik' : 'Tambah Motif Batik',
         ),
-        body: ReBatikBackdrop(
+        body: ReBatikPageBackground(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Container(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
-import '../../../core/widgets/rebatik_backdrop.dart';
+import '../../../core/widgets/rebatik_page_background.dart';
 import '../marketplace_style.dart';
 import '../models/product.dart';
 import '../services/marketplace_service.dart';
@@ -32,7 +32,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     return Scaffold(
       bottomNavigationBar: const ReBatikBottomNav(selected: ReBatikTab.marketplace),
       appBar: marketplaceAppBar('Detail Produk'),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: FutureBuilder<Product>(
           future: _future,
           builder: (context, snapshot) {

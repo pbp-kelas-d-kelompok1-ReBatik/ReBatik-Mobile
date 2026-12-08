@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart' as theme;
 import '../../core/widgets/rebatik_app_bar.dart';
-import '../../core/widgets/rebatik_logo_badge.dart';
 
 /// Warna modul Marketplace, mengikuti palet halaman ReBatik & Donasi.
 class AppColors {
@@ -19,27 +18,7 @@ AppBar marketplaceAppBar(
   String title, {
   List<Widget>? actions,
   bool showMenu = false,
-}) => AppBar(
-  leading: showMenu ? const ReBatikDrawerButton() : null,
-  toolbarHeight: kRebatikToolbarHeight,
-  title: Row(
-    children: [
-      const RebatikLogoBadge(),
-      const SizedBox(width: 10),
-      Flexible(
-        child: Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
-    ],
-  ),
-  backgroundColor: AppColors.brown,
-  foregroundColor: Colors.white,
-  actions: actions,
-);
+}) => rebatikAppBar(title, showMenu: showMenu, actions: actions);
 
 /// Format angka ke Rupiah, contoh: 150000 -> "Rp150.000".
 String formatRupiah(int value) {

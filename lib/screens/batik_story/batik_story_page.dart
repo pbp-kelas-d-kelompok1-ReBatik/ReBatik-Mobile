@@ -6,7 +6,7 @@ import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/widgets/login_guard.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/batik_custom/batik_custom_page.dart';
 import 'package:rebatik_mobile/screens/batik_story/batik_story_detail_page.dart';
@@ -279,13 +279,13 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
         ],
       ),
       drawer: const LeftDrawer(active: DrawerDestination.batikStory),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: RefreshIndicator(
           color: AppColors.storyMahogany,
           onRefresh: _refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
               StoryHero(onExplore: _scrollToCollection),
               const SizedBox(height: 14),

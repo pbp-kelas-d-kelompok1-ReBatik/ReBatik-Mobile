@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_app_bar.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_logo_badge.dart';
-import 'package:rebatik_mobile/screens/batik_story/widgets/story_ornaments.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
+import 'package:rebatik_mobile/screens/batik_story/widgets/story_ornaments.dart'
+    show StoryDivider;
 
 const Color _switchOn = AppColors.settingsSwitchOn;
 const Color _switchOff = AppColors.settingsSwitchOff;
@@ -13,26 +14,12 @@ const Color _tileIconBg = AppColors.settingsIconSurface;
 
 // App bar mahoni + logo.
 AppBar settingsAppBar({required Widget leading, Widget? action}) {
-  return AppBar(
+  return rebatikAppBar(
+    'ReBatik',
     automaticallyImplyLeading: false,
-    backgroundColor: AppColors.storyMahogany,
-    foregroundColor: AppColors.navbarCream,
-    elevation: 0,
-    scrolledUnderElevation: 0,
-    toolbarHeight: kRebatikToolbarHeight,
-    systemOverlayStyle: SystemUiOverlayStyle.light,
     leading: leading,
-    flexibleSpace: const Align(
-      alignment: Alignment.topRight,
-      child: StoryOrnament(
-        alignment: Alignment.topRight,
-        width: 190,
-        height: 80,
-        opacity: 0.85,
-      ),
-    ),
     titleSpacing: 0,
-    title: Row(
+    titleWidget: Row(
       children: [
         const RebatikLogoBadge(),
         const SizedBox(width: 8),
@@ -78,16 +65,8 @@ class SettingsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.storyMahogany,
-      child: ReBatikBackdrop(
-        child: Column(
-          children: [
-            Expanded(child: child),
-            ?bottom,
-          ],
-        ),
-      ),
+    return ReBatikPageBackground(
+      child: Column(children: [Expanded(child: child), ?bottom]),
     );
   }
 }

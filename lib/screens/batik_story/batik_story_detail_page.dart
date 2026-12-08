@@ -3,7 +3,7 @@ import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
-import '../../core/widgets/rebatik_backdrop.dart';
+import '../../core/widgets/rebatik_page_background.dart';
 import '../auth/services/auth_service.dart';
 import 'models/story_motif.dart';
 import 'services/batik_story_service.dart';
@@ -121,7 +121,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
           const SizedBox(width: 4),
         ],
       ),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

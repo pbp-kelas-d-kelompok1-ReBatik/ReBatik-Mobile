@@ -26,6 +26,7 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions = const [],
     this.onCartTap,
     this.onBellTap,
+    this.onGuestBellTap,
     super.key,
   });
 
@@ -43,6 +44,9 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onCartTap;
   final VoidCallback? onBellTap;
 
+  // Aksi khusus lonceng sebelum pengguna masuk, jika halaman menyediakannya.
+  final VoidCallback? onGuestBellTap;
+
   @override
   Size get preferredSize => const Size.fromHeight(kRebatikToolbarHeight);
 
@@ -50,10 +54,15 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     BuildContext context,
     String title,
     VoidCallback? override,
-    String guestMessage,
-  ) {
+    String guestMessage, {
+    VoidCallback? onGuestTap,
+  }) {
     if (!AuthSession.isLoggedIn) {
-      showLoginRequired(context, guestMessage);
+      if (onGuestTap != null) {
+        onGuestTap();
+      } else {
+        showLoginRequired(context, guestMessage);
+      }
       return;
     }
     if (override != null) {
@@ -71,13 +80,9 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppBar(
+    return rebatikAppBar(
+      'ReBatik',
       automaticallyImplyLeading: false,
-      backgroundColor: AppColors.storyMahogany,
-      foregroundColor: _cream,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      toolbarHeight: kRebatikToolbarHeight,
       titleSpacing: 0,
       leading: Builder(
         builder: (context) {
@@ -85,7 +90,7 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           return hasDrawer ? const ReBatikDrawerButton() : const BackButton();
         },
       ),
-      title: Row(
+      titleWidget: Row(
         children: [
           const RebatikLogoBadge(),
           const SizedBox(width: 10),
@@ -154,6 +159,7 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
             'Notifikasi',
             onBellTap,
             'Masuk dulu untuk melihat notifikasi.',
+            onGuestTap: onGuestBellTap,
           ),
         ),
         const SizedBox(width: 4),

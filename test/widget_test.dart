@@ -10,15 +10,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rebatik_mobile/main.dart';
 import 'package:rebatik_mobile/core/constants/app_assets.dart';
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/theme/app_gradients.dart';
 import 'package:rebatik_mobile/core/theme/app_theme.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_logo_badge.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
+import 'package:rebatik_mobile/core/widgets/story_ornament.dart';
 import 'package:rebatik_mobile/screens/menu.dart';
 import 'package:rebatik_mobile/screens/auth/login_page.dart';
 import 'package:rebatik_mobile/screens/auth/register_page.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
-import 'package:rebatik_mobile/screens/marketplace/marketplace_style.dart';
+import 'package:rebatik_mobile/screens/marketplace/marketplace_style.dart'
+    show formatRupiah;
 import 'package:rebatik_mobile/screens/marketplace/models/dropoff_point.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/product.dart';
 import 'package:rebatik_mobile/screens/notifications/notifications_page.dart';
@@ -110,8 +114,13 @@ void main() {
         expect(find.text('Selamat Datang di'), findsOneWidget);
         expect(find.text('Sign Up').hitTestable(), findsOneWidget);
         expect(find.bySemanticsLabel('Kapy, maskot ReBatik'), findsOneWidget);
+        expect(find.byTooltip('Keranjang').hitTestable(), findsOneWidget);
+        expect(find.byTooltip('Notifikasi').hitTestable(), findsOneWidget);
         final navigation = find.text('Marketplace');
         final navigationPosition = tester.getCenter(navigation);
+        final sheet = find.byType(ReBatikPageBackground);
+        final sheetTop = tester.getTopLeft(sheet).dy;
+        expect(sheetTop, tester.getBottomLeft(find.byType(AppBar)).dy);
         final homeScrollView = find.byWidgetPredicate(
           (widget) =>
               widget is SingleChildScrollView &&
@@ -126,10 +135,11 @@ void main() {
             (widget) =>
                 widget is DecoratedBox &&
                 widget.decoration ==
-                    const BoxDecoration(gradient: AppGradients.hero),
+                    const BoxDecoration(gradient: AppGradients.storySheet),
           ),
         );
         final guestBackdropTop = tester.getTopLeft(backdrop).dy;
+        expect(guestBackdropTop, sheetTop + 18);
         await tester.drag(
           find.text('Selamat Datang di'),
           const Offset(0, -180),
@@ -137,6 +147,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(scroll.offset, greaterThan(0));
+        expect(tester.getTopLeft(sheet).dy, sheetTop);
         expect(
           tester.getTopLeft(backdrop).dy,
           closeTo(guestBackdropTop - scroll.offset, 0.01),
@@ -333,8 +344,41 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(item);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, title), findsOneWidget);
-      expect(find.byType(ReBatikBackdrop), findsOneWidget);
+      final appBarFinder = find.widgetWithText(AppBar, title);
+      expect(appBarFinder, findsOneWidget);
+      final appBar = tester.widget<AppBar>(appBarFinder);
+      expect(appBar.toolbarHeight, kRebatikToolbarHeight);
+      expect(
+        find.descendant(of: appBarFinder, matching: find.byType(RebatikLogoBadge)),
+        findsOneWidget,
+      );
+      expect(appBar.backgroundColor, AppColors.storyMahogany);
+      expect(appBar.foregroundColor, AppColors.navbarCream);
+      expect(
+        find.descendant(of: appBarFinder, matching: find.byType(StoryOrnament)),
+        findsOneWidget,
+      );
+      final pageBackground = find.byType(ReBatikPageBackground);
+      expect(pageBackground, findsOneWidget);
+      expect(
+        tester.getTopLeft(pageBackground).dy,
+        tester.getBottomLeft(appBarFinder).dy,
+      );
+      final cornerBacking = find.descendant(
+        of: pageBackground,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is ColoredBox &&
+              widget.color == appBar.backgroundColor &&
+              widget.child is ClipRRect,
+        ),
+      );
+      expect(cornerBacking, findsOneWidget);
+      final clip = tester.widget<ColoredBox>(cornerBacking).child! as ClipRRect;
+      expect(
+        clip.borderRadius,
+        const BorderRadius.vertical(top: Radius.circular(30)),
+      );
     }
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
@@ -348,6 +392,7 @@ void main() {
   ) async {
     AuthSession.clear();
     await tester.pumpWidget(const MyApp(showSplash: false));
+    expect(find.byType(ReBatikPageBackground), findsNothing);
     final background = find.image(const AssetImage(AppAssets.bgSignIn));
     expect(tester.widget<Image>(background).fit, BoxFit.cover);
     expect(tester.widget<Image>(background).alignment, Alignment.topCenter);
@@ -437,6 +482,14 @@ void main() {
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byTooltip('Keranjang'));
+      await tester.pumpAndSettle();
+      expect(find.text('Masuk dulu untuk melihat keranjang.'), findsOneWidget);
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+          .hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byTooltip('Notifikasi'));
       await tester.pumpAndSettle();
       expect(find.byType(LoginPage), findsOneWidget);
@@ -446,6 +499,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(AuthSession.current?.username, 'rani');
       expect(find.text('Halo, rani!'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Keranjang'));
+      await tester.pumpAndSettle();
+      expect(find.text('Keranjang segera hadir'), findsOneWidget);
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Notifikasi'));
       await tester.pumpAndSettle();

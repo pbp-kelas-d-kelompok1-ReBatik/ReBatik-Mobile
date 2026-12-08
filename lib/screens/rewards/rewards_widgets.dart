@@ -43,12 +43,17 @@ class RewardsHeading extends StatelessWidget {
   );
 }
 
-enum RewardsSection { summary }
+enum RewardsSection { summary, history }
 
 class RewardsTabs extends StatelessWidget {
-  const RewardsTabs({required this.section, super.key});
+  const RewardsTabs({
+    required this.section,
+    required this.onChanged,
+    super.key,
+  });
 
   final RewardsSection section;
+  final ValueChanged<RewardsSection> onChanged;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -58,11 +63,18 @@ class RewardsTabs extends StatelessWidget {
         child: _RewardsTab(
           label: 'Ringkasan',
           selected: section == RewardsSection.summary,
+          onTap: () => onChanged(RewardsSection.summary),
         ),
       ),
       const Expanded(child: _RewardsTab(label: 'Katalog')),
       const Expanded(child: _RewardsTab(label: 'Voucher Saya')),
-      const Expanded(child: _RewardsTab(label: 'Riwayat')),
+      Expanded(
+        child: _RewardsTab(
+          label: 'Riwayat',
+          selected: section == RewardsSection.history,
+          onTap: () => onChanged(RewardsSection.history),
+        ),
+      ),
     ],
   );
 }

@@ -6,13 +6,16 @@ import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/left_drawer.dart';
 import '../auth/login_page.dart';
 import '../auth/services/auth_service.dart';
+import 'rewards_history_view.dart';
 import 'rewards_overview.dart';
 import 'rewards_service.dart';
 import 'rewards_summary.dart';
 import 'rewards_widgets.dart';
 
 class RewardsPage extends StatefulWidget {
-  const RewardsPage({super.key});
+  const RewardsPage({this.openHistory = false, super.key});
+
+  final bool openHistory;
 
   @override
   State<RewardsPage> createState() => _RewardsPageState();
@@ -21,10 +24,14 @@ class RewardsPage extends StatefulWidget {
 class _RewardsPageState extends State<RewardsPage> {
   final _service = const RewardsService();
   Future<RewardsOverview>? _overview;
+  late RewardsSection _section;
 
   @override
   void initState() {
     super.initState();
+    _section = widget.openHistory
+        ? RewardsSection.history
+        : RewardsSection.summary;
     if (AuthSession.isLoggedIn) _overview = _service.fetchOverview();
   }
 
@@ -67,6 +74,13 @@ class _RewardsPageState extends State<RewardsPage> {
     );
   }
 
+  void _openSection(RewardsSection section) {
+    if (_section == section) return;
+    setState(() {
+      _section = section;
+    });
+  }
+
   Widget _summary() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 14,
@@ -76,7 +90,7 @@ class _RewardsPageState extends State<RewardsPage> {
         description:
             'Tukar poin dari donasi dan upcycling dengan voucher Marketplace.',
       ),
-      const RewardsTabs(section: RewardsSection.summary),
+      RewardsTabs(section: _section, onChanged: _openSection),
       FutureBuilder<RewardsOverview>(
         future: _overview,
         builder: (context, snapshot) => RewardsSummary(
@@ -100,11 +114,24 @@ class _RewardsPageState extends State<RewardsPage> {
       body: ReBatikPageBackground(
         child: SizedBox.expand(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 2, 20, 24),
+            key: ValueKey(_section),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              _section == RewardsSection.history ? 20 : 2,
+              20,
+              24,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1000),
-                child: _summary(),
+                child: switch (_section) {
+                  RewardsSection.summary => _summary(),
+                  RewardsSection.history => RewardsHistoryView(
+                    overview: _overview,
+                    onSectionChanged: _openSection,
+                    onSignIn: _signIn,
+                  ),
+                },
               ),
             ),
           ),

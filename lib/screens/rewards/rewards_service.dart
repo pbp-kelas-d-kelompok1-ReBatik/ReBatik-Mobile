@@ -5,18 +5,35 @@ import 'package:http/http.dart' as http;
 
 import '../../core/api_config.dart';
 import '../auth/services/auth_service.dart';
+import 'rewards_history.dart';
 import 'rewards_overview.dart';
 
 class RewardsService {
   const RewardsService();
 
   static const _overviewPath = '/api/v1/rewards/overview/';
+  static const _historyPath = '/api/v1/rewards/history/';
 
-  Future<RewardsOverview> fetchOverview() async {
+  Future<RewardsOverview> fetchOverview() =>
+      _get(_overviewPath, RewardsOverview.fromJson, 'saldo dan level');
+
+  Future<RewardsHistoryPageData> fetchHistory({required int page}) => _get(
+    _historyPath,
+    RewardsHistoryPageData.fromJson,
+    'riwayat poin',
+    query: {'page': '$page'},
+  );
+
+  Future<T> _get<T>(
+    String path,
+    T Function(Object?) parse,
+    String subject, {
+    Map<String, String>? query,
+  }) async {
     try {
       final response = await http
           .get(
-            ApiConfig.uri(_overviewPath),
+            ApiConfig.uri(path, query),
             headers: {
               'Accept': 'application/json',
               'Cookie': ?AuthSession.cookieHeader,
@@ -24,16 +41,14 @@ class RewardsService {
           )
           .timeout(const Duration(seconds: 30));
       return switch (response.statusCode) {
-        200 => RewardsOverview.fromJson(
-          jsonDecode(utf8.decode(response.bodyBytes)),
-        ),
-        401 || 403 => throw const RewardsException(
-          'Masuk kembali untuk melihat saldo dan level.',
+        200 => parse(jsonDecode(utf8.decode(response.bodyBytes))),
+        401 || 403 => throw RewardsException(
+          'Masuk kembali untuk melihat $subject.',
           requiresLogin: true,
         ),
         429 => throw const RewardsException('Tunggu sebentar lalu coba lagi.'),
-        _ => throw const RewardsException(
-          'Saldo dan level tidak dapat dimuat.',
+        _ => throw RewardsException(
+          '${subject[0].toUpperCase()}${subject.substring(1)} tidak dapat dimuat.',
         ),
       };
     } on ApiConfigurationException {
@@ -43,7 +58,7 @@ class RewardsService {
     } on http.ClientException {
       throw const RewardsException('Periksa koneksi internetmu.');
     } on FormatException {
-      throw const RewardsException('Data saldo dan level tidak dapat dibaca.');
+      throw RewardsException('Data $subject tidak dapat dibaca.');
     }
   }
 }

@@ -120,6 +120,78 @@ void main() {
       }),
     );
   });
+
+  testWidgets(
+    'Riwayat menampilkan saldo dan memuat halaman transaksi berikutnya',
+    (tester) async {
+      _signIn();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final pages = <String?>[];
+      await http.runWithClient(
+        () async {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.light,
+              home: const RewardsPage(openHistory: true),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('Saldo tersedia · 1.600 poin'), findsOneWidget);
+          expect(find.text('Tukar voucher: Python'), findsOneWidget);
+          expect(find.text('21 Nov 2026'), findsOneWidget);
+          expect(find.text('−2'), findsOneWidget);
+
+          final more = find.text('Muat lagi');
+          await tester.ensureVisible(more);
+          await tester.pumpAndSettle();
+          await tester.tap(more);
+          await tester.pumpAndSettle();
+          expect(pages, ['1', '2']);
+          expect(find.text('Tukar voucher: Python'), findsOneWidget);
+          expect(find.text('Donasi kain terverifikasi'), findsOneWidget);
+          expect(find.text('+100'), findsOneWidget);
+          expect(more, findsNothing);
+          final summary = find.text('Ringkasan');
+          await tester.ensureVisible(summary);
+          await tester.pumpAndSettle();
+          await tester.tap(summary);
+          await tester.pumpAndSettle();
+          expect(find.text('Cara Mendapatkan Poin'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+        () => MockClient((request) async {
+          if (request.url.path.endsWith('/overview/')) {
+            return _overviewResponse();
+          }
+          expect(request.url.path, '/api/v1/rewards/history/');
+          expect(request.headers['cookie'], 'sessionid=test-session');
+          final page = request.url.queryParameters['page'];
+          pages.add(page);
+          final first = page == '1';
+          return http.Response(
+            jsonEncode({
+              'next': first
+                  ? 'https://rebatik.test/api/v1/rewards/history/?page=2'
+                  : null,
+              'results': [
+                {
+                  'kind': first ? 'redemption' : 'donation',
+                  'description': first ? 'Tukar voucher: Python' : '',
+                  'points': first ? -2 : 100,
+                  'created_at': '2026-11-21T12:00:00',
+                },
+              ],
+            }),
+            200,
+          );
+        }),
+      );
+    },
+  );
 }
 
 Future<void> _openRewards(WidgetTester tester) => tester.pumpWidget(

@@ -17,6 +17,7 @@ import 'auth/services/auth_service.dart';
 import 'batik_custom/batik_custom_page.dart';
 import 'batik_story/batik_story_page.dart';
 import 'donasi/donasi_page.dart';
+import 'impact_tracker/impact_tracker_page.dart';
 import 'marketplace/marketplace_style.dart' show formatRupiah;
 import 'marketplace/models/product.dart';
 import 'marketplace/screens/dropoff_list_page.dart';

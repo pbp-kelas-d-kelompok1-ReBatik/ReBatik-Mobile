@@ -576,23 +576,8 @@ class _ImpactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _HomeTile.card(
-    onTap: () => showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => const SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _HomeHeading('Impact Tracker'),
-              SizedBox(height: 8),
-              Text('Integrasi data dampak sedang dikembangkan.'),
-            ],
-          ),
-        ),
-      ),
+    onTap: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ImpactTrackerPage()),
     ),
     child: Padding(
       padding: const EdgeInsets.all(12),
@@ -629,7 +614,7 @@ class _ImpactCard extends StatelessWidget {
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  'Data dampak sedang dikembangkan',
+                  'Lihat jejak kebaikan komunitas',
                   style: TextStyle(fontSize: 15, color: AppColors.homeText),
                 ),
               ],

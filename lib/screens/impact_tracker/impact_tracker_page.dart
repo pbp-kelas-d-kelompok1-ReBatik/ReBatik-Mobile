@@ -129,14 +129,26 @@ class _ImpactTrackerPageState extends State<ImpactTrackerPage> {
     );
   }
 
-  Widget _statCard({
-    required IconData icon,
-    required String title,
-    required String value,
-    required String description,
-  }) {
+  static const _cardPadding = 16.0;
+  static const _valueStyle = TextStyle(
+    color: AppColors.brown,
+    fontSize: 27,
+    fontWeight: FontWeight.bold,
+  );
+  static const _titleStyle = TextStyle(
+    color: AppColors.brown,
+    fontWeight: FontWeight.bold,
+    fontSize: 13,
+  );
+  static const _descStyle = TextStyle(
+    color: AppColors.brownMuted,
+    fontSize: 11,
+    height: 1.4,
+  );
+
+  Widget _statCard(_StatSpec spec) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(_cardPadding),
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
@@ -145,37 +157,40 @@ class _ImpactTrackerPageState extends State<ImpactTrackerPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.button, size: 27),
+          Icon(spec.icon, color: AppColors.button, size: 27),
           const SizedBox(height: 14),
-          Text(
-            value,
-            style: const TextStyle(
-              color: AppColors.brown,
-              fontSize: 27,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          Text(spec.value, style: _valueStyle),
           const SizedBox(height: 4),
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.brown,
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
-          ),
+          Text(spec.title, style: _titleStyle),
           const SizedBox(height: 5),
-          Text(
-            description,
-            style: const TextStyle(
-              color: AppColors.brownMuted,
-              fontSize: 11,
-              height: 1.4,
-            ),
-          ),
+          Text(spec.description, style: _descStyle),
         ],
       ),
     );
+  }
+
+  // Tinggi isi kartu diukur langsung dengan TextPainter, sehingga ikut
+  // lebar layar dan ukuran font sistem dan tidak pernah overflow.
+  double _measureCard(BuildContext context, _StatSpec spec, double innerWidth) {
+    final base = DefaultTextStyle.of(context).style;
+    final scaler = MediaQuery.textScalerOf(context);
+
+    double textHeight(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: base.merge(style)),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      )..layout(maxWidth: innerWidth);
+      return painter.height;
+    }
+
+    return 27 +
+        14 +
+        textHeight(spec.value, _valueStyle) +
+        4 +
+        textHeight(spec.title, _titleStyle) +
+        5 +
+        textHeight(spec.description, _descStyle);
   }
 
   Widget _community(Map<String, dynamic> data) {
@@ -190,37 +205,37 @@ class _ImpactTrackerPageState extends State<ImpactTrackerPage> {
           'Lihat kontribusi seluruh komunitas ReBatik.',
         ),
         _statGrid([
-          _statCard(
+          _StatSpec(
             icon: Icons.volunteer_activism_rounded,
             title: 'Pengajuan Donasi',
             value: '${_number(donations['submissions'])}',
             description: 'Total pengajuan tercatat',
           ),
-          _statCard(
+          _StatSpec(
             icon: Icons.checkroom_rounded,
             title: 'Barang Donasi',
             value: '${_number(donations['items_recorded'])}',
             description: 'Seluruh barang yang diajukan',
           ),
-          _statCard(
+          _StatSpec(
             icon: Icons.check_circle_outline,
             title: 'Barang Selesai',
             value: '${_number(donations['items_completed'])}',
             description: 'Barang berstatus selesai',
           ),
-          _statCard(
+          _StatSpec(
             icon: Icons.people_alt_outlined,
             title: 'Donatur Unik',
             value: '${_number(donations['unique_donors'])}',
             description: 'Berdasarkan email berbeda',
           ),
-          _statCard(
+          _StatSpec(
             icon: Icons.autorenew_rounded,
             title: 'Permintaan Upcycling',
             value: '${_number(upcycling['requests'])}',
             description: 'Tidak termasuk dibatalkan',
           ),
-          _statCard(
+          _StatSpec(
             icon: Icons.recycling_rounded,
             title: 'Produk Upcycling',
             value: '${_number(upcycling['items_completed'])}',
@@ -231,33 +246,53 @@ class _ImpactTrackerPageState extends State<ImpactTrackerPage> {
     );
   }
 
-  // Menyusun kartu statistik dua per baris. Tinggi tiap baris mengikuti
-  // isi kartu tertinggi, jadi teks tidak terpotong di layar sempit.
-  Widget _statGrid(List<Widget> cards) {
+  // Menyusun kartu statistik dua per baris. Tinggi tiap baris dihitung dari
+  // kartu tertinggi, jadi teks tidak terpotong di layar sempit.
+  Widget _statGrid(List<_StatSpec> specs) {
     const gap = 12.0;
-    final rows = <Widget>[];
 
-    for (var i = 0; i < cards.length; i += 2) {
-      rows.add(
-        Padding(
-          padding: EdgeInsets.only(bottom: i + 2 < cards.length ? gap : 0),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: cards[i]),
-                const SizedBox(width: gap),
-                Expanded(
-                  child: i + 1 < cards.length ? cards[i + 1] : const SizedBox(),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth = (constraints.maxWidth - gap) / 2;
+        // Dikurangi padding kartu dan garis tepi (1px kiri dan kanan).
+        final innerWidth = cardWidth - (_cardPadding * 2) - 2;
+        final rows = <Widget>[];
+
+        for (var i = 0; i < specs.length; i += 2) {
+          final hasPair = i + 1 < specs.length;
+          var contentHeight = _measureCard(context, specs[i], innerWidth);
+          if (hasPair) {
+            final other = _measureCard(context, specs[i + 1], innerWidth);
+            if (other > contentHeight) contentHeight = other;
+          }
+          // Padding + garis tepi + cadangan 2px untuk pembulatan font.
+          final rowHeight = contentHeight + (_cardPadding * 2) + 2 + 2;
+
+          rows.add(
+            Padding(
+              padding: EdgeInsets.only(bottom: i + 2 < specs.length ? gap : 0),
+              child: SizedBox(
+                height: rowHeight,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: _statCard(specs[i])),
+                    const SizedBox(width: gap),
+                    Expanded(
+                      child: hasPair
+                          ? _statCard(specs[i + 1])
+                          : const SizedBox(),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
-      );
-    }
+          );
+        }
 
-    return Column(children: rows);
+        return Column(children: rows);
+      },
+    );
   }
 
   Widget _personal(Map<String, dynamic>? data) {
@@ -781,4 +816,18 @@ class _Legend extends StatelessWidget {
       ],
     );
   }
+}
+
+class _StatSpec {
+  const _StatSpec({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.description,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final String description;
 }

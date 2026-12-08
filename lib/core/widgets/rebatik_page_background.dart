@@ -4,9 +4,16 @@ import '../theme/app_colors.dart';
 import '../theme/app_gradients.dart';
 
 class ReBatikPageBackground extends StatelessWidget {
-  const ReBatikPageBackground({required this.child, super.key});
+  const ReBatikPageBackground({
+    required this.child,
+    this.topPadding = 18,
+    super.key,
+  });
 
   final Widget child;
+
+  // Jarak krem di atas isi. Isi 0 supaya gambar hero menempel penuh ke atas.
+  final double topPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +25,7 @@ class ReBatikPageBackground extends StatelessWidget {
           decoration: const BoxDecoration(gradient: AppGradients.storySheet),
           child: SizedBox.expand(
             child: Padding(
-              padding: const EdgeInsets.only(top: 18),
+              padding: EdgeInsets.only(top: topPadding),
               child: child,
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import '../models/payment_methods.dart';
+import 'order_form_widgets.dart';
 
 // Bagian "05. Metode Pembayaran": pilihan bergaya radio + petunjuk.
 class PaymentMethodSelector extends StatelessWidget {
@@ -24,14 +25,19 @@ class PaymentMethodSelector extends StatelessWidget {
       if (m.key == selected) current = m;
     }
 
+    final hasError = errorText != null;
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: hasError ? kAlertRedSoft : AppColors.card,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: hasError ? kAlertRed : AppColors.border,
+          width: hasError ? 1.8 : 1,
+        ),
         boxShadow: const [
           BoxShadow(
             color: AppColors.cardShadow,
@@ -85,11 +91,8 @@ class PaymentMethodSelector extends StatelessWidget {
             ),
           if (errorText != null)
             Padding(
-              padding: const EdgeInsets.only(top: 2, bottom: 6),
-              child: Text(
-                errorText!,
-                style: const TextStyle(color: AppColors.danger, fontSize: 12),
-              ),
+              padding: const EdgeInsets.only(bottom: 6),
+              child: FieldErrorText(errorText!),
             ),
           if (current != null) _HintPanel(method: current),
         ],

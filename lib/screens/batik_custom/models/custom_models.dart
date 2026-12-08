@@ -435,6 +435,10 @@ class BatikOrder {
     this.unitPrice = 0,
     this.voucherCode = '',
     this.discountPercent = 0,
+    this.deliveryMethod = '',
+    this.dropoffName = '',
+    this.dropoffAddress = '',
+    this.dropoffHours = '',
   });
 
   final int id;
@@ -464,6 +468,17 @@ class BatikOrder {
   final String voucherCode;
   final int discountPercent;
 
+  // 'KURIR' atau 'DROP_OFF'. Kosong untuk pesanan lama.
+  final String deliveryMethod;
+
+  // Titik drop-off pilihan
+  final String dropoffName;
+  final String dropoffAddress;
+  final String dropoffHours;
+
+  // Pesanan diambil di Drop-off Point, bukan dikirim kurir.
+  bool get isDropOff => deliveryMethod == 'DROP_OFF';
+
   // Subtotal sebelum potongan voucher.
   int get subtotal => unitPrice > 0 ? unitPrice * quantity : totalPrice;
 
@@ -488,8 +503,14 @@ class BatikOrder {
     return status == 'pending' || status == 'confirmed';
   }
 
-  // Salinan pesanan berstatus dibatalkan.
-  BatikOrder asCancelled() => BatikOrder(
+  BatikOrder _copy({
+    String? status,
+    String? statusDisplay,
+    String? deliveryMethod,
+    String? dropoffName,
+    String? dropoffAddress,
+    String? dropoffHours,
+  }) => BatikOrder(
     id: id,
     motifName: motifName,
     paletteName: paletteName,
@@ -507,41 +528,77 @@ class BatikOrder {
     postalCode: postalCode,
     paymentMethodDisplay: paymentMethodDisplay,
     totalPrice: totalPrice,
-    status: 'cancelled',
-    statusDisplay: 'Dibatalkan',
+    status: status ?? this.status,
+    statusDisplay: statusDisplay ?? this.statusDisplay,
     createdAt: createdAt,
     paymentMethod: paymentMethod,
     unitPrice: unitPrice,
     voucherCode: voucherCode,
     discountPercent: discountPercent,
+    deliveryMethod: deliveryMethod ?? this.deliveryMethod,
+    dropoffName: dropoffName ?? this.dropoffName,
+    dropoffAddress: dropoffAddress ?? this.dropoffAddress,
+    dropoffHours: dropoffHours ?? this.dropoffHours,
   );
 
-  factory BatikOrder.fromJson(Map<String, dynamic> json) => BatikOrder(
-    id: _int(json['id']),
-    motifName: _str(json['motif_name']),
-    paletteName: _str(json['palette_name']),
-    designOptionName: _str(json['design_option_name']),
-    productTypeDisplay: _str(json['product_type_display']),
-    material: _str(json['material']),
-    quantity: _int(json['quantity'], 1),
-    unit: _str(json['unit']),
-    recipientName: _str(json['recipient_name']),
-    phone: _str(json['phone']),
-    address: _str(json['address']),
-    province: _str(json['province']),
-    city: _str(json['city']),
-    district: _str(json['district']),
-    postalCode: _str(json['postal_code']),
-    paymentMethodDisplay: _str(json['payment_method_display']),
-    totalPrice: _int(json['total_price']),
-    status: _str(json['status']),
-    statusDisplay: _str(json['status_display']),
-    createdAt: DateTime.tryParse(_str(json['created_at']))?.toLocal(),
-    paymentMethod: _str(json['payment_method']),
-    unitPrice: _int(json['unit_price']),
-    voucherCode: _str(json['voucher_code']),
-    discountPercent: _int(json['discount_percent']),
-  );
+  // Salinan pesanan berstatus dibatalkan.
+  BatikOrder asCancelled() =>
+      _copy(status: 'cancelled', statusDisplay: 'Dibatalkan');
+
+  // Melengkapi info penerimaan dari pilihan pengguna bila server belum
+  // mengembalikannya (server lama belum mengenal drop-off).
+  BatikOrder withDelivery({
+    required String method,
+    String name = '',
+    String address = '',
+    String hours = '',
+  }) {
+    if (deliveryMethod.isNotEmpty) return this;
+    return _copy(
+      deliveryMethod: method,
+      dropoffName: name,
+      dropoffAddress: address,
+      dropoffHours: hours,
+    );
+  }
+
+  factory BatikOrder.fromJson(Map<String, dynamic> json) {
+    // `dropoff_point` bisa berupa objek (serializer bersarang) atau id.
+    final point = json['dropoff_point'];
+    final pointMap = point is Map<String, dynamic> ? point : null;
+    return BatikOrder(
+      id: _int(json['id']),
+      motifName: _str(json['motif_name']),
+      paletteName: _str(json['palette_name']),
+      designOptionName: _str(json['design_option_name']),
+      productTypeDisplay: _str(json['product_type_display']),
+      material: _str(json['material']),
+      quantity: _int(json['quantity'], 1),
+      unit: _str(json['unit']),
+      recipientName: _str(json['recipient_name']),
+      phone: _str(json['phone']),
+      address: _str(json['address']),
+      province: _str(json['province']),
+      city: _str(json['city']),
+      district: _str(json['district']),
+      postalCode: _str(json['postal_code']),
+      paymentMethodDisplay: _str(json['payment_method_display']),
+      totalPrice: _int(json['total_price']),
+      status: _str(json['status']),
+      statusDisplay: _str(json['status_display']),
+      createdAt: DateTime.tryParse(_str(json['created_at']))?.toLocal(),
+      paymentMethod: _str(json['payment_method']),
+      unitPrice: _int(json['unit_price']),
+      voucherCode: _str(json['voucher_code']),
+      discountPercent: _int(json['discount_percent']),
+      deliveryMethod: _str(json['delivery_method']),
+      dropoffName: pointMap != null
+          ? _str(pointMap['name'])
+          : _str(json['dropoff_point_name']),
+      dropoffAddress: pointMap != null ? _str(pointMap['address']) : '',
+      dropoffHours: pointMap != null ? _str(pointMap['operating_hours']) : '',
+    );
+  }
 }
 
 // Data form pesanan (harga & status dari server).
@@ -571,6 +628,8 @@ class OrderDraft {
     required this.postalCode,
     required this.paymentMethod,
     this.voucherCode,
+    this.deliveryMethod,
+    this.dropoffPointId,
   });
 
   final int motifId;
@@ -600,6 +659,11 @@ class OrderDraft {
   // Kode voucher suara yang sudah diklaim (opsional).
   final String? voucherCode;
 
+  // 'KURIR' atau 'DROP_OFF' (sama dengan Marketplace) dan id titik drop-off.
+  // Null = tidak dikirim, mengikuti perilaku server lama.
+  final String? deliveryMethod;
+  final int? dropoffPointId;
+
   Map<String, dynamic> toJson() => {
     'motif': motifId,
     'palette': paletteId,
@@ -625,6 +689,8 @@ class OrderDraft {
     'postal_code': postalCode,
     'payment_method': paymentMethod,
     if (voucherCode != null) 'voucher_code': voucherCode,
+    if (deliveryMethod != null) 'delivery_method': deliveryMethod,
+    if (dropoffPointId != null) 'dropoff_point': dropoffPointId,
   };
 }
 

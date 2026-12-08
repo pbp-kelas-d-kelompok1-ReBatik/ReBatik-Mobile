@@ -167,7 +167,7 @@ menyimpan cache agar aplikasi tidak bergantung langsung pada layanan eksternal.
 
 Alamat dasar PWS adalah `https://alisa-selvia-rebatik.pws.cs.ui.ac.id`. Rute yang sudah terdaftar dapat dilihat di [konfigurasi URL backend](https://github.com/pbp-kelas-d-kelompok1-ReBatik/ReBatik/blob/ee3fb86cd41a3159f45d68a66600938919ef62b0/config/urls.py).
 
-Label *Sedang dikembangkan* menandai rancangan metode dan rute untuk aplikasi mobile. Ganti parameter seperti `<int:pk>` dengan ID angka dan `<uuid:pk>` dengan UUID.
+Label  menandai rancangan metode dan rute untuk aplikasi mobile. Ganti parameter seperti `<int:pk>` dengan ID angka dan `<uuid:pk>` dengan UUID.
 
 ### Modul 1 — Landing Page & Profil (Ausy Dhafa Adhitama)
 
@@ -175,14 +175,14 @@ Label *Sedang dikembangkan* menandai rancangan metode dan rute untuk aplikasi mo
 
 | Metode | Endpoint | Fungsi |
 |---|---|---|
-| GET | `/api/v1/landing/` *(Sedang dikembangkan)* | Mengambil konten pengenalan ReBatik dan informasi limbah tekstil untuk beranda. |
+| GET | `/api/v1/landing/`  | Mengambil konten pengenalan ReBatik dan informasi limbah tekstil untuk beranda. |
 
 **Profil pengguna**
 
 | Metode | Endpoint | Fungsi |
 |---|---|---|
 | GET, POST, PATCH | `/api/v1/profile/` | Melihat profil sendiri (`GET`), membuat profil (`POST`), atau memperbarui sebagian datanya (`PATCH`). |
-| GET | `/api/v1/profile/overview/` *(Sedang dikembangkan)* | Melihat ringkasan donasi dan upcycling pribadi, berat kain terverifikasi, saldo poin, transaksi poin terbaru, dan pesanan batik custom terbaru. |
+| GET | `/api/v1/profile/overview/`  | Melihat ringkasan donasi dan upcycling pribadi, berat kain terverifikasi, saldo poin, transaksi poin terbaru, dan pesanan batik custom terbaru. |
 
 Dari profil, riwayat lengkap pesanan batik custom memakai `GET /api/v1/batik-custom/orders/`, aktivitas upcycling memakai `GET /api/v1/upcycling/requests/`, dan transaksi poin memakai `GET /api/v1/rewards/history/`. Pengaturan notifikasi memakai `GET` dan `PATCH` pada `/api/v1/profile/settings/`. [Alur halaman profil](https://github.com/pbp-kelas-d-kelompok1-ReBatik/ReBatik/blob/ee3fb86cd41a3159f45d68a66600938919ef62b0/profiles/views.py)
 
@@ -208,7 +208,7 @@ Dari profil, riwayat lengkap pesanan batik custom memakai `GET /api/v1/batik-cus
 | GET | `/api/v1/batik-custom/product-options/` | Melihat pilihan produk untuk desain custom. |
 | GET, POST | `/api/v1/batik-custom/designs/` | Mencari desain sendiri dengan `q`, menyaringnya dengan `layout`, atau menyimpan desain baru. |
 | GET, PUT, PATCH, DELETE | `/api/v1/batik-custom/designs/<int:design_id>/` | Membaca, mengubah, atau menghapus satu desain sendiri. |
-| GET, POST | `/api/v1/batik-custom/orders/` | Melihat riwayat pesanan sendiri atau membuat pesanan batik custom. |
+| GET, POST | `/api/v1/batik-custom/orders/` | Melihat riwayat pesanan sendiri atau membuat pesanan batik custom. Pesanan membawa `delivery_method` (`KURIR` atau `DROP_OFF`) dan `dropoff_point` (id titik dari `/api/v1/marketplace/dropoff-points/`). |
 | GET | `/api/v1/batik-custom/orders/<int:order_id>/` | Melihat rincian satu pesanan custom milik pengguna. |
 
 ### Modul 3 — Marketplace & Drop-Off Point (Ahyan Timuardi)
@@ -246,16 +246,16 @@ Layanan wilayah Django di `/marketplace/api/regions/` saat ini memanggil dua end
 
 | Metode | Endpoint | Fungsi |
 |---|---|---|
-| GET | `/api/v1/donasi/` *(Sedang dikembangkan)* | Melihat riwayat donasi sendiri dan mencari dengan parameter `q`, misalnya menurut nama barang atau kota. |
-| POST | `/api/v1/donasi/` *(Sedang dikembangkan)* | Mengajukan donasi beserta foto melalui `multipart/form-data`. |
-| GET | `/api/v1/donasi/options/` *(Sedang dikembangkan)* | Mengambil pilihan jenis donasi, kategori pakaian, kondisi barang, dan metode penyerahan untuk formulir. |
-| GET | `/api/v1/donasi/<int:pk>/` *(Sedang dikembangkan)* | Membuka satu donasi milik pengguna untuk melihat barang, jumlah, dan status konfirmasinya. |
+| GET | `/api/v1/donasi/`  | Melihat riwayat donasi sendiri dan mencari dengan parameter `q`, misalnya menurut nama barang atau kota. |
+| POST | `/api/v1/donasi/`  | Mengajukan donasi beserta foto melalui `multipart/form-data`. |
+| GET | `/api/v1/donasi/options/`  | Mengambil pilihan jenis donasi, kategori pakaian, kondisi barang, dan metode penyerahan untuk formulir. |
+| GET | `/api/v1/donasi/<int:pk>/`  | Membuka satu donasi milik pengguna untuk melihat barang, jumlah, dan status konfirmasinya. |
 
 **Impact Tracker**
 
 | Metode | Endpoint | Fungsi |
 |---|---|---|
-| GET | `/api/v1/impact-tracker/` *(Sedang dikembangkan)* | Melihat statistik komunitas, jumlah pengajuan per tahap donasi dan upcycling, grafik donasi bulanan, serta aktivitas terbaru. Pengguna yang masuk juga mendapat ringkasan upcycling pribadi. |
+| GET | `/api/v1/impact-tracker/`  | Melihat statistik komunitas, jumlah pengajuan per tahap donasi dan upcycling, grafik donasi bulanan, serta aktivitas terbaru. Pengguna yang masuk juga mendapat ringkasan upcycling pribadi. |
 
 Parameter `period` mengatur rentang grafik donasi. Pilih `6` atau `12` bulan, atau `all` untuk seluruh riwayat. Periode bawaan adalah 12 bulan. [Perhitungan Impact Tracker](https://github.com/pbp-kelas-d-kelompok1-ReBatik/ReBatik/blob/ee3fb86cd41a3159f45d68a66600938919ef62b0/impact_tracker/services.py)
 
@@ -266,7 +266,7 @@ Parameter `period` mengatur rentang grafik donasi. Pilih `6` atau `12` bulan, at
 | Metode | Endpoint | Fungsi |
 |---|---|---|
 | GET, POST | `/api/v1/upcycling/requests/` | Melihat daftar permintaan sendiri atau mengajukan pengolahan kain. |
-| GET | `/api/v1/upcycling/requests/?q=...` *(Sedang dikembangkan)* | Menambahkan pencarian dan filter pada daftar yang sudah ada. Filter mengikuti web: `status`, `category`, rentang tanggal `from` dan `to`, serta urutan `order`. |
+| GET | `/api/v1/upcycling/requests/?q=...`  | Menambahkan pencarian dan filter pada daftar yang sudah ada. Filter mengikuti web: `status`, `category`, rentang tanggal `from` dan `to`, serta urutan `order`. |
 | GET, PATCH | `/api/v1/upcycling/requests/<uuid:pk>/` | Melihat detail permintaan sendiri atau mengubahnya selama menunggu penugasan pengrajin. |
 | POST | `/api/v1/upcycling/requests/<uuid:pk>/fabric-handoff/` | Mengirim rencana penyerahan kain kepada pengrajin. |
 | POST | `/api/v1/upcycling/requests/<uuid:pk>/approve-quote/` | Menyetujui penawaran harga pengolahan. |

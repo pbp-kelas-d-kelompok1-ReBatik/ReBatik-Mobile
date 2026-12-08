@@ -6,10 +6,13 @@ import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/left_drawer.dart';
 import '../auth/login_page.dart';
 import '../auth/services/auth_service.dart';
+import 'rewards_history.dart';
 import 'rewards_history_view.dart';
 import 'rewards_overview.dart';
 import 'rewards_service.dart';
 import 'rewards_summary.dart';
+import 'rewards_voucher.dart';
+import 'rewards_voucher_grid.dart';
 import 'rewards_widgets.dart';
 
 class RewardsPage extends StatefulWidget {
@@ -24,6 +27,7 @@ class RewardsPage extends StatefulWidget {
 class _RewardsPageState extends State<RewardsPage> {
   final _service = const RewardsService();
   Future<RewardsOverview>? _overview;
+  Future<List<RewardsVoucher>>? _catalog;
   late RewardsSection _section;
 
   @override
@@ -78,6 +82,9 @@ class _RewardsPageState extends State<RewardsPage> {
     if (_section == section) return;
     setState(() {
       _section = section;
+      if (section == RewardsSection.catalog && AuthSession.isLoggedIn) {
+        _catalog ??= _service.fetchCatalog();
+      }
     });
   }
 
@@ -93,10 +100,116 @@ class _RewardsPageState extends State<RewardsPage> {
       RewardsTabs(section: _section, onChanged: _openSection),
       FutureBuilder<RewardsOverview>(
         future: _overview,
-        builder: (context, snapshot) => RewardsSummary(
-          overview: snapshot.data,
-          status: _overviewStatus(snapshot),
-        ),
+        builder: (context, snapshot) {
+          final overview = snapshot.data;
+          final vouchers =
+              overview?.featuredVouchers.take(2).toList() ??
+              const <RewardsVoucher>[];
+          final transactions =
+              overview?.recentTransactions.take(3) ??
+              const <RewardPointTransaction>[];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              RewardsSummary(
+                overview: overview,
+                status: _overviewStatus(snapshot),
+              ),
+              const RewardsSectionTitle('Katalog Voucher'),
+              if (vouchers.isNotEmpty)
+                RewardsVoucherGrid(vouchers: vouchers)
+              else
+                RewardsCard(child: Text(_previewMessage(snapshot, 'voucher'))),
+              RewardsSectionButton(
+                label: 'Lihat semua voucher',
+                onPressed: () => _openSection(RewardsSection.catalog),
+              ),
+              const RewardsSectionTitle('Riwayat Poin'),
+              if (transactions.isNotEmpty)
+                RewardsTransactionList(transactions: transactions)
+              else
+                RewardsCard(
+                  child: Text(_previewMessage(snapshot, 'transaksi poin')),
+                ),
+              RewardsSectionButton(
+                label: 'Lihat riwayat',
+                onPressed: () => _openSection(RewardsSection.history),
+              ),
+            ],
+          );
+        },
+      ),
+    ],
+  );
+
+  String _previewMessage(AsyncSnapshot<RewardsOverview> snapshot, String data) {
+    if (_overview == null) return 'Masuk untuk melihat $data.';
+    if (snapshot.connectionState != ConnectionState.done) {
+      return 'Memuat $data…';
+    }
+    if (snapshot.hasError) return 'Gagal memuat $data.';
+    return 'Belum ada $data.';
+  }
+
+  Widget _catalogContent() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      const RewardsHeading(
+        title: 'Katalog Voucher',
+        description: 'Tukar poin dengan voucher Marketplace.',
+      ),
+      RewardsTabs(section: _section, onChanged: _openSection),
+      FutureBuilder<List<RewardsVoucher>>(
+        future: _catalog,
+        builder: (context, snapshot) {
+          if (_catalog == null) {
+            return RewardsCard(
+              child: TextButton(
+                onPressed: _signIn,
+                child: const Text('Masuk untuk melihat katalog voucher'),
+              ),
+            );
+          }
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const RewardsCard(child: Text('Memuat katalog voucher?'));
+          }
+          if (snapshot.hasError) {
+            final error = snapshot.error;
+            final requiresLogin =
+                error is RewardsException && error.requiresLogin;
+            return RewardsCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    error is RewardsException
+                        ? error.message
+                        : 'Katalog voucher tidak dapat dimuat.',
+                  ),
+                  TextButton(
+                    onPressed: requiresLogin
+                        ? _signIn
+                        : () {
+                            final request = _service.fetchCatalog();
+                            setState(() {
+                              _catalog = request;
+                            });
+                          },
+                    child: Text(requiresLogin ? 'Masuk kembali' : 'Coba lagi'),
+                  ),
+                ],
+              ),
+            );
+          }
+          final vouchers = snapshot.data ?? const <RewardsVoucher>[];
+          return vouchers.isEmpty
+              ? const RewardsCard(
+                  child: Text('Belum ada voucher yang dapat ditukar.'),
+                )
+              : RewardsVoucherGrid(vouchers: vouchers);
+        },
       ),
     ],
   );
@@ -126,6 +239,7 @@ class _RewardsPageState extends State<RewardsPage> {
                 constraints: const BoxConstraints(maxWidth: 1000),
                 child: switch (_section) {
                   RewardsSection.summary => _summary(),
+                  RewardsSection.catalog => _catalogContent(),
                   RewardsSection.history => RewardsHistoryView(
                     overview: _overview,
                     onSectionChanged: _openSection,

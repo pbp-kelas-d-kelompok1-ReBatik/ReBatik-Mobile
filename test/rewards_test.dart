@@ -16,6 +16,91 @@ void main() {
     AuthSession.clear();
   });
 
+  testWidgets('Ringkasan mempratinjau voucher dan transaksi dari API', (
+    tester,
+  ) {
+    _signIn();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final vouchers = [
+      _voucher(1, 'Belanja Hemat'),
+      _voucher(2, 'Pilihan Perca'),
+      _voucher(3, 'Voucher Ketiga'),
+    ];
+    final transactions = [
+      _transaction('Tukar voucher: Python', -2),
+      _transaction('Upcycling selesai', 60),
+      _transaction('Donasi kain terverifikasi', 100),
+      _transaction('Transaksi keempat', 25),
+    ];
+    return http.runWithClient(
+      () async {
+        await _openRewards(tester);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Belanja Hemat'), findsOneWidget);
+        expect(find.text('Pilihan Perca'), findsOneWidget);
+        expect(find.text('Diskon Rp8.000'), findsNWidgets(2));
+        expect(find.text('2 poin · Kuota 63'), findsNWidgets(2));
+        expect(find.text('Voucher Ketiga'), findsNothing);
+        expect(find.text('Tukar voucher: Python'), findsOneWidget);
+        expect(find.text('−2'), findsOneWidget);
+        expect(find.text('Donasi kain terverifikasi'), findsOneWidget);
+        expect(find.text('Transaksi keempat'), findsNothing);
+
+        final redeem = find.text('Tukar poin').first;
+        await tester.ensureVisible(redeem);
+        await tester.pumpAndSettle();
+        await tester.tap(redeem);
+        await tester.pumpAndSettle();
+        expect(find.text('Penukaran poin sedang dikembangkan.'), findsOneWidget);
+        tester
+            .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+            .hideCurrentSnackBar();
+        await tester.pumpAndSettle();
+
+        final catalog = find.text('Lihat semua voucher →');
+        await tester.ensureVisible(catalog);
+        await tester.pumpAndSettle();
+        await tester.tap(catalog);
+        await tester.pumpAndSettle();
+        expect(find.text('Voucher Ketiga'), findsOneWidget);
+
+        await tester.tap(find.text('Ringkasan'));
+        await tester.pumpAndSettle();
+        final history = find.text('Lihat riwayat →');
+        await tester.ensureVisible(history);
+        await tester.pumpAndSettle();
+        await tester.tap(history);
+        await tester.pumpAndSettle();
+        expect(find.text('Saldo tersedia · 1.600 poin'), findsOneWidget);
+        expect(find.text('Transaksi keempat'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+      () => MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.headers['cookie'], 'sessionid=test-session');
+        return switch (request.url.path) {
+          '/api/v1/rewards/overview/' => _overviewResponse({
+            'featured_vouchers': vouchers,
+            'recent_transactions': transactions,
+          }),
+          '/api/v1/rewards/catalog/' => http.Response(
+            jsonEncode(vouchers),
+            200,
+          ),
+          '/api/v1/rewards/history/' => http.Response(
+            jsonEncode({'next': null, 'results': transactions}),
+            200,
+          ),
+          _ => throw StateError('Unexpected request ${request.url.path}'),
+        };
+      }),
+    );
+  });
+
   testWidgets(
     'Tamu dapat membuka Rewards tanpa meminta saldo',
     (tester) => http.runWithClient(() async {
@@ -221,3 +306,19 @@ http.Response _overviewResponse([Map<String, Object?> overrides = const {}]) =>
       200,
       headers: {'content-type': 'application/json; charset=utf-8'},
     );
+
+Map<String, Object?> _voucher(int id, String name) => {
+  'id': id,
+  'name': name,
+  'points_required': 2,
+  'stock': 63,
+  'discount_value': '8000.00',
+  'image': null,
+};
+
+Map<String, Object?> _transaction(String description, int points) => {
+  'kind': points < 0 ? 'redemption' : 'donation',
+  'description': description,
+  'points': points,
+  'created_at': '2026-11-21T12:00:00',
+};

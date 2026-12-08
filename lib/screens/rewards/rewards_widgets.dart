@@ -43,7 +43,7 @@ class RewardsHeading extends StatelessWidget {
   );
 }
 
-enum RewardsSection { summary, history }
+enum RewardsSection { summary, catalog, history }
 
 class RewardsTabs extends StatelessWidget {
   const RewardsTabs({
@@ -66,7 +66,13 @@ class RewardsTabs extends StatelessWidget {
           onTap: () => onChanged(RewardsSection.summary),
         ),
       ),
-      const Expanded(child: _RewardsTab(label: 'Katalog')),
+      Expanded(
+        child: _RewardsTab(
+          label: 'Katalog',
+          selected: section == RewardsSection.catalog,
+          onTap: () => onChanged(RewardsSection.catalog),
+        ),
+      ),
       const Expanded(child: _RewardsTab(label: 'Voucher Saya')),
       Expanded(
         child: _RewardsTab(
@@ -76,6 +82,53 @@ class RewardsTabs extends StatelessWidget {
         ),
       ),
     ],
+  );
+}
+
+class RewardsSectionTitle extends StatelessWidget {
+  const RewardsSectionTitle(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    label,
+    style: const TextStyle(
+      color: AppColors.navbarInk,
+      fontSize: 24,
+      fontWeight: FontWeight.bold,
+    ),
+  );
+}
+
+class RewardsSectionButton extends StatelessWidget {
+  const RewardsSectionButton({
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: TextButton(
+      style: TextButton.styleFrom(
+        backgroundColor: AppColors.homeCream,
+        foregroundColor: AppColors.navbarInk,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        minimumSize: const Size(0, 44),
+        textStyle: const TextStyle(
+          fontFamily: AppFonts.plusJakartaSans,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      onPressed: onPressed,
+      child: Text('$label →'),
+    ),
   );
 }
 

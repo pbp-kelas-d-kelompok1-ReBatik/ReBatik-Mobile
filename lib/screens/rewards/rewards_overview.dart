@@ -1,3 +1,6 @@
+import 'rewards_history.dart';
+import 'rewards_voucher.dart';
+
 class RewardsOverview {
   const RewardsOverview({
     required this.availablePoints,
@@ -10,6 +13,8 @@ class RewardsOverview {
     this.donatedCount,
     this.upcyclingCount,
     this.savedWeightKg,
+    this.featuredVouchers = const [],
+    this.recentTransactions = const [],
   });
 
   factory RewardsOverview.fromJson(Object? json) {
@@ -46,6 +51,16 @@ class RewardsOverview {
           final String weight => num.tryParse(weight),
           _ => null,
         },
+        featuredVouchers: switch (json['featured_vouchers']) {
+          final List<dynamic> vouchers =>
+            vouchers.map(RewardsVoucher.fromJson).toList(),
+          _ => const [],
+        },
+        recentTransactions: switch (json['recent_transactions']) {
+          final List<dynamic> transactions =>
+            transactions.map(RewardPointTransaction.fromJson).toList(),
+          _ => const [],
+        },
       );
     }
     throw const FormatException('Invalid rewards overview');
@@ -61,4 +76,6 @@ class RewardsOverview {
   final int? donatedCount;
   final int? upcyclingCount;
   final num? savedWeightKg;
+  final List<RewardsVoucher> featuredVouchers;
+  final List<RewardPointTransaction> recentTransactions;
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/rebatik_scaffold.dart';
-import '../auth/services/auth_service.dart';
 import 'models/impact_summary.dart';
 import 'services/impact_tracker_service.dart';
 
@@ -392,8 +391,6 @@ class _ImpactTrackerPageState extends State<ImpactTrackerPage> {
                   final progress = _number(bar['in_progress']);
 
                   final ratio = peak == 0 ? 0.0 : total / peak;
-
-                  final doneRatio = total == 0 ? 0.0 : done / total;
 
                   return SizedBox(
                     width: 40,

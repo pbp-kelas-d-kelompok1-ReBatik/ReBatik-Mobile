@@ -90,7 +90,7 @@ class _PageHeading extends StatelessWidget {
           style: TextStyle(
             color: AppColors.brownDark,
             fontFamily: AppFonts.garamond,
-            fontSize: 38,
+            fontSize: AppFonts.pageHeroTitleSize,
             fontWeight: FontWeight.bold,
             fontStyle: FontStyle.italic,
           ),

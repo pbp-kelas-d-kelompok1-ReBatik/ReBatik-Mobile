@@ -85,7 +85,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage>
     showStoryReadingDialog(context);
   }
 
-  // Muat data terbaru, kalau gagal pakai data awal.
+  // Muatttt data terbaru, kalau gagal pakai data awal.
   Future<void> _refresh() async {
     try {
       final fresh = await _service.fetchMotif(widget.motif.id);

@@ -11,6 +11,7 @@ import '../screens/batik_custom/batik_custom_page.dart';
 import '../screens/batik_story/batik_story_page.dart';
 import '../screens/batik_story/widgets/story_ornaments.dart';
 import '../screens/donasi/donasi_page.dart';
+import '../screens/marketplace/screens/cart_page.dart';
 import '../screens/marketplace/screens/dropoff_list_page.dart';
 import '../screens/marketplace/screens/product_list_page.dart';
 import '../screens/menu.dart';
@@ -205,7 +206,7 @@ class LeftDrawer extends StatelessWidget {
       'Keranjang',
       Icons.shopping_cart_rounded,
       DrawerDestination.none,
-      (_) => const ComingSoonPage(title: 'Keranjang'),
+      (_) => const CartPage(),
       counter: DrawerCounters.cart,
     ),
     _item(

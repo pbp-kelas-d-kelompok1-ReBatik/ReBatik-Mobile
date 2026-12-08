@@ -15,13 +15,13 @@ class ImpactSummary {
 
   factory ImpactSummary.fromJson(Map<String, dynamic> json) {
     return ImpactSummary(
-      community: json['community'] as Map<String, dynamic>,
+      community: Map<String, dynamic>.from(json['community'] as Map),
       personal: json['personal'] == null
           ? null
-          : json['personal'] as Map<String, dynamic>,
-      journeys: json['journeys'] as List<dynamic>,
-      chart: json['chart'] as Map<String, dynamic>,
-      recentActivity: json['recent_activity'] as List<dynamic>,
+          : Map<String, dynamic>.from(json['personal'] as Map),
+      journeys: List<dynamic>.from(json['journeys'] as List),
+      chart: Map<String, dynamic>.from(json['chart'] as Map),
+      recentActivity: List<dynamic>.from(json['recent_activity'] as List),
     );
   }
 }

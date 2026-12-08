@@ -33,6 +33,13 @@ class AppGradients {
     stops: [0, 0.52, 1],
   );
 
+  // Gradient latar daftar dan detail Batik Story.
+  static const LinearGradient storySheet = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [AppColors.storySheetTop, AppColors.storySheetBottom],
+  );
+
   // Gradient untuk aksi destruktif seperti membatalkan permintaan.
   static const LinearGradient dangerAction = LinearGradient(
     begin: Alignment.topCenter,

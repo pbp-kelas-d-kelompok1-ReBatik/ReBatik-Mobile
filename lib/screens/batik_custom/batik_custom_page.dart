@@ -7,7 +7,7 @@ import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/login_guard.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
-import '../../core/widgets/rebatik_backdrop.dart';
+import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/left_drawer.dart';
 import 'fashion_preference_page.dart';
 import '../orders/my_orders_page.dart';
@@ -56,7 +56,7 @@ class _BatikCustomPageState extends State<BatikCustomPage> {
       bottomNavigationBar: const ReBatikBottomNav(),
       appBar: rebatikAppBar('Batik Custom', showMenu: true),
       drawer: const LeftDrawer(active: DrawerDestination.batikCustom),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: ListView(
           padding: EdgeInsets.zero,
           children: [

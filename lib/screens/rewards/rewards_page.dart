@@ -6,7 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
-import '../../core/widgets/rebatik_backdrop.dart';
+import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/left_drawer.dart';
 
 /// Halaman Points & Rewards dengan placeholder sebelum integrasi API.
@@ -31,7 +31,7 @@ class RewardsPage extends StatelessWidget {
       backgroundColor: Colors.transparent,
       appBar: rebatikAppBar('Points & Rewards', showMenu: true),
       drawer: const LeftDrawer(active: DrawerDestination.rewards),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: SizedBox.expand(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 28, 20, 36),
@@ -90,7 +90,7 @@ class _PageHeading extends StatelessWidget {
           style: TextStyle(
             color: AppColors.brownDark,
             fontFamily: AppFonts.garamond,
-            fontSize: 38,
+            fontSize: AppFonts.pageHeroTitleSize,
             fontWeight: FontWeight.bold,
             fontStyle: FontStyle.italic,
           ),

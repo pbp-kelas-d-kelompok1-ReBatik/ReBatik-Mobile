@@ -25,18 +25,18 @@ class DropOffPoint {
   });
 
   factory DropOffPoint.fromJson(Map<String, dynamic> json) => DropOffPoint(
-        id: json['id'] as int,
-        code: json['code'] as String?,
-        name: json['name'] as String,
-        address: json['address'] as String? ?? '',
-        city: json['city'] as String? ?? '',
-        province: json['province'] as String? ?? '',
-        operatingHours: json['operating_hours'] as String? ?? '',
-        phone: json['phone'] as String? ?? '',
-        acceptedItems: [
-          for (final item in (json['accepted_items'] as List? ?? const []))
-            item.toString(),
-        ],
-        mapsUrl: json['maps_url'] as String?,
-      );
+    id: json['id'] as int,
+    code: json['code'] as String?,
+    name: json['name'] as String,
+    address: json['address'] as String? ?? '',
+    city: json['city'] as String? ?? '',
+    province: json['province'] as String? ?? '',
+    operatingHours: json['operating_hours'] as String? ?? '',
+    phone: json['phone'] as String? ?? '',
+    acceptedItems: [
+      for (final item in (json['accepted_items'] as List? ?? const []))
+        item.toString(),
+    ],
+    mapsUrl: json['maps_url'] as String?,
+  );
 }

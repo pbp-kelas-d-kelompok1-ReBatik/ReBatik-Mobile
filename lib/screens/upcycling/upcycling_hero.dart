@@ -27,21 +27,19 @@ class UpcyclingHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          LayoutBuilder(
-            builder: (context, constraints) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.brownDark,
-                  fontFamily: AppFonts.garamond,
-                  fontSize: (constraints.maxWidth * 0.103).clamp(32.0, 54.0),
-                  fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.bold,
-                  fontVariations: const [FontVariation.weight(700)],
-                  height: 1.05,
-                ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.brownDark,
+                fontFamily: AppFonts.garamond,
+                fontSize: AppFonts.pageHeroTitleSize,
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.bold,
+                fontVariations: [FontVariation.weight(700)],
+                height: 1.05,
               ),
             ),
           ),

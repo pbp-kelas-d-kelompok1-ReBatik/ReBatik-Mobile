@@ -13,10 +13,12 @@ import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 import '../marketplace_style.dart';
 import '../models/order.dart';
 import '../models/product.dart';
+import '../services/cart_store.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/async_states.dart';
 import '../widgets/order_widgets.dart';
 import '../widgets/product_card.dart';
+import 'cart_page.dart';
 import 'checkout_page.dart';
 import 'order_success_page.dart';
 import 'product_list_page.dart';
@@ -62,6 +64,44 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     );
   }
 
+  // Simpan karya ke keranjang dengan jumlah di stepper. Tamu diminta login.
+  Future<void> _addToCart(Product product) async {
+    if (!requireLogin(
+      context,
+      'Masuk dulu untuk menyimpan karya ke keranjang.',
+    )) {
+      return;
+    }
+    await CartStore.ensureLoaded();
+    final inCart = CartStore.items.value.any(
+      (item) => item.productId == product.id,
+    );
+    final added = await CartStore.add(product, quantity: _quantity);
+    if (!mounted) return;
+    final message = added == 0
+        ? 'Jumlah di keranjang sudah maksimal'
+        : inCart
+        ? 'Jumlah di keranjang ditambah'
+        : 'Ditambahkan ke keranjang';
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: SnackBarAction(
+            label: 'Lihat',
+            onPressed: () {
+              if (!mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CartPage()),
+              );
+            },
+          ),
+        ),
+      );
+  }
+
   Widget _buyBar(Product product) {
     if (!product.isInStock) {
       return const MarketplaceBottomBar(
@@ -83,12 +123,29 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             onChanged: (value) => setState(() => _quantity = value),
           ),
           const SizedBox(width: 10),
+          IconButton.outlined(
+            onPressed: () => _addToCart(product),
+            tooltip: 'Masukkan Keranjang',
+            icon: const Icon(Icons.add_shopping_cart),
+            iconSize: 26,
+            color: AppColors.brown,
+            style: IconButton.styleFrom(
+              fixedSize: const Size.square(52),
+              backgroundColor: MarketplaceColors.summary,
+              side: const BorderSide(color: AppColors.brown, width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: PrimaryActionButton(
               label: 'Beli Sekarang',
-              trailingIcon: Icons.arrow_forward,
               expand: true,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+              // Teks 15 dan padding 8 supaya tetap muat di layar 360dp.
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+              fontSize: 15,
               onPressed: () => _buy(product),
             ),
           ),

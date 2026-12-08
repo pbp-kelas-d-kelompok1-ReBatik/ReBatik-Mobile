@@ -204,14 +204,6 @@ class LeftDrawer extends StatelessWidget {
     ),
     _item(
       context,
-      'Keranjang',
-      Icons.shopping_cart_rounded,
-      DrawerDestination.none,
-      (_) => const CartPage(),
-      counter: DrawerCounters.cart,
-    ),
-    _item(
-      context,
       'Pesanan Saya',
       Icons.inventory_2_outlined,
       DrawerDestination.myOrders,

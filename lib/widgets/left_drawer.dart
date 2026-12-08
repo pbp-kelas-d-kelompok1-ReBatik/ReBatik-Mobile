@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_assets.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_fonts.dart';
-import '../core/widgets/coming_soon_page.dart';
 import '../screens/auth/login_page.dart';
 import '../screens/auth/register_page.dart';
 import '../screens/auth/services/auth_service.dart';
@@ -201,14 +200,6 @@ class LeftDrawer extends StatelessWidget {
       Icons.home_rounded,
       DrawerDestination.beranda,
       (_) => const ReBatikPage(),
-    ),
-    _item(
-      context,
-      'Keranjang',
-      Icons.shopping_cart_rounded,
-      DrawerDestination.none,
-      (_) => const ComingSoonPage(title: 'Keranjang'),
-      counter: DrawerCounters.cart,
     ),
     _item(
       context,

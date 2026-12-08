@@ -6,6 +6,7 @@ import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/screens/auth/login_page.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/settings/notification_settings_page.dart';
+import 'package:rebatik_mobile/screens/settings/privacy_policy_page.dart';
 import 'package:rebatik_mobile/screens/settings/widgets/delete_account_dialog.dart';
 import 'package:rebatik_mobile/screens/settings/widgets/settings_widgets.dart';
 
@@ -29,6 +30,12 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
   void _openNotificationSettings() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const NotificationSettingsPage()),
+    );
+  }
+
+  void _openPrivacyPolicy() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyPage()),
     );
   }
 
@@ -171,6 +178,13 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
               title: 'Pengaturan Notifikasi',
               subtitle: 'Atur informasi yang ingin kamu terima dari ReBatik.',
               onTap: _openNotificationSettings,
+            ),
+            const SizedBox(height: 12),
+            SettingsTile(
+              icon: Icons.privacy_tip_outlined,
+              title: 'Kebijakan dan Privasi',
+              subtitle: 'Pelajari data apa yang kami simpan dan cara kami menjaganya.',
+              onTap: _openPrivacyPolicy,
             ),
             const SizedBox(height: 12),
             SettingsTile(

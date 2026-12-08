@@ -5,7 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
-import '../../core/widgets/rebatik_backdrop.dart';
+import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/left_drawer.dart';
 import '../../widgets/rebatik_bottom_nav.dart';
 import '../auth/services/auth_service.dart';
@@ -176,7 +176,7 @@ class _UpcyclingPageState extends State<UpcyclingPage> {
       backgroundColor: Colors.transparent,
       appBar: rebatikAppBar('Upcycling', showMenu: true),
       drawer: const LeftDrawer(active: DrawerDestination.upcycling),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: RefreshIndicator(
           notificationPredicate: (notification) =>
               requests != null &&

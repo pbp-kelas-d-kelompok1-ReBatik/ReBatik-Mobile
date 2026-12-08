@@ -24,6 +24,7 @@ class AppTheme {
       // Transparan agar gradient global pada MaterialApp terlihat di tiap route.
       scaffoldBackgroundColor: Colors.transparent,
       appBarTheme: const AppBarTheme(
+        toolbarHeight: 72,
         backgroundColor: AppColors.navbarStart,
         foregroundColor: AppColors.navbarText,
         elevation: 0,

@@ -41,6 +41,9 @@ class AppAssets {
   // Maskot baju untuk ringkasan produk Upcycling.
   static const String shirtMascot = 'assets/images/mascot/shirt.webp';
 
+  // Maskot berbatik dengan balon hati (halaman Kebijakan dan Privasi).
+  static const String loveMascot = 'assets/images/mascot/love.png';
+
   // Maskot tersenyum dengan aksen merah.
   static const String smileRedMascot = 'assets/images/mascot/smile-red.webp';
 

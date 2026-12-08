@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_fonts.dart';
 import '../../../core/widgets/rebatik_app_bar.dart';
-import 'story_ornaments.dart';
 
 // App bar cokelat buat halaman daftar & detail.
 AppBar storyAppBar({
@@ -13,45 +10,11 @@ AppBar storyAppBar({
   bool showMenu = false,
   List<Widget>? actions,
 }) {
-  return AppBar(
-    leading: showMenu ? const ReBatikDrawerButton() : null,
-    backgroundColor: AppColors.storyMahogany,
-    foregroundColor: AppColors.navbarCream,
-    elevation: 0,
-    scrolledUnderElevation: 0,
-    systemOverlayStyle: SystemUiOverlayStyle.light,
-    titleSpacing: showFlowerMark ? 4 : 0,
-    flexibleSpace: const Align(
-      alignment: Alignment.topRight,
-      child: StoryOrnament(
-        alignment: Alignment.topRight,
-        width: 150,
-        height: 70,
-        opacity: 0.75,
-      ),
-    ),
-    title: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (showFlowerMark) ...[
-          const StoryFlowerMark(size: 36),
-          const SizedBox(width: 10),
-        ],
-        Flexible(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: AppFonts.garamond,
-              fontSize: 26,
-              fontWeight: FontWeight.w600,
-              color: AppColors.navbarCream,
-            ),
-          ),
-        ),
-      ],
-    ),
+  return rebatikAppBar(
+    title,
+    showMenu: showMenu,
+    showLogo: showFlowerMark,
+    titleSpacing: showFlowerMark ? 8 : 0,
     actions: actions,
   );
 }

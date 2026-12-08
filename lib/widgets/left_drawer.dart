@@ -20,6 +20,7 @@ import '../screens/orders/my_orders_page.dart';
 import '../screens/rewards/rewards_page.dart';
 import '../screens/settings/account_settings_page.dart';
 import '../screens/upcycling/upcycling_page.dart';
+import '../screens/impact_tracker/impact_tracker_page.dart';
 
 // Halaman yang sedang aktif, supaya itemnya disorot di drawer.
 enum DrawerDestination {
@@ -883,7 +884,10 @@ class _AuthPill extends StatelessWidget {
             ? const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [AppColors.drawerButtonStart, AppColors.drawerButtonEnd],
+                colors: [
+                  AppColors.drawerButtonStart,
+                  AppColors.drawerButtonEnd,
+                ],
               )
             : null,
         color: filled ? null : AppColors.raisedSurface,

@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import '../theme/app_gradients.dart';
 import 'rebatik_backdrop.dart';
+import 'rebatik_logo_badge.dart';
 
 // Template halaman bersama yang berperan seperti `base.html` pada web ReBatik.
 class ReBatikScaffold extends StatelessWidget {
@@ -59,6 +60,7 @@ class ReBatikScaffold extends StatelessWidget {
     final scaffold = Scaffold(
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       appBar: AppBar(
+        toolbarHeight: kRebatikToolbarHeight,
         automaticallyImplyLeading: false,
         leading: showBackButton
             ? IconButton(
@@ -74,17 +76,7 @@ class ReBatikScaffold extends StatelessWidget {
         title: Row(
           children: [
             if (showLogo) ...[
-              Container(
-                width: 36,
-                height: 36,
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  color: AppColors.navbarCream,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.navbarGold),
-                ),
-                child: Image.asset(AppAssets.logo),
-              ),
+              const RebatikLogoBadge(),
               const SizedBox(width: 10),
             ],
             Expanded(
@@ -134,9 +126,7 @@ class ReBatikScaffold extends StatelessWidget {
         ),
         actions: actions,
       ),
-      body: ReBatikBackdrop(
-        child: SafeArea(top: false, child: body),
-      ),
+      body: ReBatikBackdrop(child: SafeArea(top: false, child: body)),
       floatingActionButton: floatingActionButton,
       bottomNavigationBar: bottomNavigationBar ?? const ReBatikBottomNav(),
     );

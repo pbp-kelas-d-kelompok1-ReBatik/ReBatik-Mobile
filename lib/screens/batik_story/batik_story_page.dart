@@ -28,11 +28,7 @@ import 'package:rebatik_mobile/widgets/left_drawer.dart';
 /// pencarian + filter daerah + urutan (semuanya lewat API), kartu cerita,
 /// favorit, dan pengelolaan motif untuk staff.
 class BatikStoryPage extends StatefulWidget {
-  const BatikStoryPage({
-    super.key,
-    this.service,
-    this.notificationCount,
-  });
+  const BatikStoryPage({super.key, this.service, this.notificationCount});
 
   /// Bisa diganti saat testing.
   final BatikStoryService? service;
@@ -147,8 +143,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
     _load();
   }
 
-  bool get _hasActiveFilter =>
-      _appliedQuery.isNotEmpty || _origin.isNotEmpty;
+  bool get _hasActiveFilter => _appliedQuery.isNotEmpty || _origin.isNotEmpty;
 
   void _replace(StoryMotif updated) {
     if (!mounted) return;
@@ -284,71 +279,68 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
         ],
       ),
       drawer: const LeftDrawer(active: DrawerDestination.batikStory),
-      body: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-        child: ReBatikBackdrop(
-          child: RefreshIndicator(
-            color: AppColors.storyMahogany,
-            onRefresh: _refresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-              children: [
-                StoryHero(onExplore: _scrollToCollection),
-                const SizedBox(height: 14),
-                StoryFeatureCards(
-                  onExplore: _scrollToCollection,
-                  onCustom: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const BatikCustomPage(),
-                    ),
+      body: ReBatikBackdrop(
+        child: RefreshIndicator(
+          color: AppColors.storyMahogany,
+          onRefresh: _refresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+            children: [
+              StoryHero(onExplore: _scrollToCollection),
+              const SizedBox(height: 14),
+              StoryFeatureCards(
+                onExplore: _scrollToCollection,
+                onCustom: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const BatikCustomPage(),
                   ),
-                  onMarketplace: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ProductListPage(),
+                ),
+                onMarketplace: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProductListPage(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 26),
+              const _SectionHeading(),
+              const SizedBox(height: 18),
+              StoryFilterBar(
+                controller: _searchController,
+                originLabel: _originLabel,
+                sort: _sort,
+                hasOrigins: _origins.isNotEmpty,
+                onQueryChanged: _onQueryChanged,
+                onPickOrigin: _pickOrigin,
+                onSortChanged: _onSortChanged,
+                onReset: _reset,
+              ),
+              const SizedBox(height: 22),
+              _CollectionHeader(key: _collectionKey, count: _motifs.length),
+              const SizedBox(height: 14),
+              if (_loading && _motifs.isNotEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: LinearProgressIndicator(minHeight: 3),
+                ),
+              if (!_loading && _error == null && _hasActiveFilter)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    _statusText,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.storyBody,
                     ),
                   ),
                 ),
-                const SizedBox(height: 26),
-                const _SectionHeading(),
-                const SizedBox(height: 18),
-                StoryFilterBar(
-                  controller: _searchController,
-                  originLabel: _originLabel,
-                  sort: _sort,
-                  hasOrigins: _origins.isNotEmpty,
-                  onQueryChanged: _onQueryChanged,
-                  onPickOrigin: _pickOrigin,
-                  onSortChanged: _onSortChanged,
-                  onReset: _reset,
-                ),
-                const SizedBox(height: 22),
-                _CollectionHeader(key: _collectionKey, count: _motifs.length),
-                const SizedBox(height: 14),
-                if (_loading && _motifs.isNotEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 8),
-                    child: LinearProgressIndicator(minHeight: 3),
-                  ),
-                if (!_loading && _error == null && _hasActiveFilter)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      _statusText,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.storyBody,
-                      ),
-                    ),
-                  ),
-                ..._buildStories(isStaff),
-                if (isStaff) ...[
-                  const SizedBox(height: 16),
-                  _AddMotifCard(onAdd: () => _openForm()),
-                ],
-                const _BottomOrnament(),
+              ..._buildStories(isStaff),
+              if (isStaff) ...[
+                const SizedBox(height: 16),
+                _AddMotifCard(onAdd: () => _openForm()),
               ],
-            ),
+              const _BottomOrnament(),
+            ],
           ),
         ),
       ),
@@ -381,12 +373,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       ];
     }
     if (_motifs.isEmpty) {
-      return [
-        _EmptyStories(
-          searching: _hasActiveFilter,
-          onReset: _reset,
-        ),
-      ];
+      return [_EmptyStories(searching: _hasActiveFilter, onReset: _reset)];
     }
     return _cards(isStaff);
   }
@@ -456,7 +443,11 @@ class _SectionHeading extends StatelessWidget {
           'Setiap goresan memiliki makna, setiap motif menyimpan warisan. '
           'Kenali cerita yang menjadikan batik lebih dari sekadar kain.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, height: 1.35, color: AppColors.storyInk),
+          style: TextStyle(
+            fontSize: 15,
+            height: 1.35,
+            color: AppColors.storyInk,
+          ),
         ),
       ],
     );

@@ -120,7 +120,10 @@ class _MyOrdersPageState extends State<MyOrdersPage>
   Widget build(BuildContext context) {
     return Scaffold(
       bottomNavigationBar: const ReBatikBottomNav(),
-      appBar: const RebatikHomeAppBar(subtitle: 'Pesanan Saya'),
+      appBar: const RebatikHomeAppBar(
+        subtitle: 'Pesanan Saya',
+        showBrand: false,
+      ),
       drawer: widget.showDrawer
           ? const LeftDrawer(active: DrawerDestination.myOrders)
           : null,

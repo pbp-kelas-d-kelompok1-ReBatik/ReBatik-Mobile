@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_logo_badge.dart';
 import 'package:rebatik_mobile/screens/batik_story/widgets/story_ornaments.dart';
 
 const Color _switchOn = AppColors.settingsSwitchOn;
@@ -19,7 +19,7 @@ AppBar settingsAppBar({required Widget leading, Widget? action}) {
     foregroundColor: AppColors.navbarCream,
     elevation: 0,
     scrolledUnderElevation: 0,
-    toolbarHeight: 72,
+    toolbarHeight: kRebatikToolbarHeight,
     systemOverlayStyle: SystemUiOverlayStyle.light,
     leading: leading,
     flexibleSpace: const Align(
@@ -34,7 +34,7 @@ AppBar settingsAppBar({required Widget leading, Widget? action}) {
     titleSpacing: 0,
     title: Row(
       children: [
-        Image.asset(AppAssets.logo, width: 44, height: 44),
+        const RebatikLogoBadge(),
         const SizedBox(width: 8),
         const Column(
           mainAxisSize: MainAxisSize.min,
@@ -67,7 +67,7 @@ AppBar settingsAppBar({required Widget leading, Widget? action}) {
   );
 }
 
-// Lembar konten dengan sudut atas melengkung.
+// Lembar konten halaman pengaturan (sudut atas lurus, menempel ke app bar).
 class SettingsSheet extends StatelessWidget {
   const SettingsSheet({super.key, required this.child, this.bottom});
 
@@ -80,10 +80,12 @@ class SettingsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return ColoredBox(
       color: AppColors.storyMahogany,
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
-        child: ReBatikBackdrop(
-          child: Column(children: [Expanded(child: child), ?bottom]),
+      child: ReBatikBackdrop(
+        child: Column(
+          children: [
+            Expanded(child: child),
+            ?bottom,
+          ],
         ),
       ),
     );
@@ -205,8 +207,12 @@ class SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = danger ? AppColors.settingsDangerText : AppColors.storyInk;
-    final iconColor = danger ? AppColors.settingsDangerIcon : AppColors.storyInk;
+    final titleColor = danger
+        ? AppColors.settingsDangerText
+        : AppColors.storyInk;
+    final iconColor = danger
+        ? AppColors.settingsDangerIcon
+        : AppColors.storyInk;
     final end =
         trailing ??
         (onTap != null
@@ -242,7 +248,9 @@ class SettingsTile extends StatelessWidget {
                   width: 54,
                   height: 54,
                   decoration: BoxDecoration(
-                    color: danger ? AppColors.settingsDangerIconSurface : _tileIconBg,
+                    color: danger
+                        ? AppColors.settingsDangerIconSurface
+                        : _tileIconBg,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(icon, size: 30, color: iconColor),

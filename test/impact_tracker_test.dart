@@ -1,8 +1,3 @@
-
-dien andriyani <dienandriyani@gmail.com>
-23.53 (0 menit yang lalu)
-kepada saya
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -115,25 +110,28 @@ void main() {
   });
 
   group('ImpactTrackerService', () {
-    test('memanggil endpoint yang benar dengan period dan tanpa cookie', () async {
-      late http.Request sent;
-      final client = MockClient((request) async {
-        sent = request;
-        return _json(_summaryJson());
-      });
+    test(
+      'memanggil endpoint yang benar dengan period dan tanpa cookie',
+      () async {
+        late http.Request sent;
+        final client = MockClient((request) async {
+          sent = request;
+          return _json(_summaryJson());
+        });
 
-      final summary = await _withServer(
-        client,
-        () => ImpactTrackerService().fetchSummary(period: '6'),
-      );
+        final summary = await _withServer(
+          client,
+          () => ImpactTrackerService().fetchSummary(period: '6'),
+        );
 
-      expect(sent.method, 'GET');
-      expect(sent.url.path, _path);
-      expect(sent.url.queryParameters['period'], '6');
-      expect(sent.headers['Accept'], 'application/json');
-      expect(sent.headers.containsKey('Cookie'), isFalse);
-      expect(summary.community['upcycling']['requests'], 705);
-    });
+        expect(sent.method, 'GET');
+        expect(sent.url.path, _path);
+        expect(sent.url.queryParameters['period'], '6');
+        expect(sent.headers['Accept'], 'application/json');
+        expect(sent.headers.containsKey('Cookie'), isFalse);
+        expect(summary.community['upcycling']['requests'], 705);
+      },
+    );
 
     test('mengirim cookie sesi saat sudah login', () async {
       AuthSession.current = const AuthUser(username: 'budi');
@@ -156,25 +154,28 @@ void main() {
       expect(summary.personal?['requests'], 2);
     });
 
-    test('memakai alamat PWS cadangan bila API_BASE_URL kosong', () async {
-      ApiConfig.useTestBase(null);
-      addTearDown(() => ApiConfig.useTestBase('https://rebatik.test'));
+    test(
+      'memakai alamat PWS cadangan bila API_BASE_URL kosong',
+      () async {
+        ApiConfig.useTestBase(null);
+        addTearDown(() => ApiConfig.useTestBase('https://rebatik.test'));
 
-      late http.Request sent;
-      final client = MockClient((request) async {
-        sent = request;
-        return _json(_summaryJson());
-      });
+        late http.Request sent;
+        final client = MockClient((request) async {
+          sent = request;
+          return _json(_summaryJson());
+        });
 
-      await _withServer(client, () => ImpactTrackerService().fetchSummary());
+        await _withServer(client, () => ImpactTrackerService().fetchSummary());
 
-      expect(sent.url.host, 'alisa-selvia-rebatik.pws.cs.ui.ac.id');
-      expect(sent.url.scheme, 'https');
-      expect(sent.url.path, _path);
-    },
-        skip: const String.fromEnvironment('API_BASE_URL').isNotEmpty
-            ? 'API_BASE_URL diisi lewat --dart-define, jadi cadangan tidak dipakai'
-            : false);
+        expect(sent.url.host, 'alisa-selvia-rebatik.pws.cs.ui.ac.id');
+        expect(sent.url.scheme, 'https');
+        expect(sent.url.path, _path);
+      },
+      skip: const String.fromEnvironment('API_BASE_URL').isNotEmpty
+          ? 'API_BASE_URL diisi lewat --dart-define, jadi cadangan tidak dipakai'
+          : false,
+    );
 
     test('401 → pesan sesi login tidak valid', () async {
       final client = MockClient((_) async => _json({'detail': 'x'}, 401));
@@ -290,9 +291,7 @@ void main() {
       var calls = 0;
       final client = MockClient((_) async {
         calls++;
-        return calls == 1
-            ? http.Response('error', 500)
-            : _json(_summaryJson());
+        return calls == 1 ? http.Response('error', 500) : _json(_summaryJson());
       });
 
       await _withServer(client, () async {

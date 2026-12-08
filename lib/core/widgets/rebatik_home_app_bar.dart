@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../screens/auth/services/auth_service.dart';
 import '../../widgets/left_drawer.dart';
-import '../constants/app_assets.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import '../../screens/batik_story/widgets/story_dialogs.dart'
@@ -13,7 +12,6 @@ import 'rebatik_app_bar.dart';
 import 'rebatik_logo_badge.dart';
 
 const Color _cream = AppColors.navbarCream;
-const Color _gold = AppColors.brandOutline;
 const Color _badgeRed = AppColors.unreadBadge;
 
 // App bar utama ReBatik: hamburger (atau panah kembali bila halaman tidak

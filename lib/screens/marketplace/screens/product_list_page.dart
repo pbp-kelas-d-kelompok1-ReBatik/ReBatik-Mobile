@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 import 'package:rebatik_mobile/widgets/left_drawer.dart';
 
-import '../../../core/widgets/rebatik_backdrop.dart';
+import '../../../core/widgets/rebatik_page_background.dart';
 import '../marketplace_style.dart';
 import '../models/product.dart';
 import '../services/marketplace_service.dart';
@@ -106,7 +106,7 @@ class _ProductListPageState extends State<ProductListPage> {
           ),
         ],
       ),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: Column(
           children: [
             Padding(

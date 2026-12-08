@@ -160,6 +160,7 @@ class _MemberHomeState extends State<_MemberHome> {
                 final cardWidth = (constraints.maxWidth - gap + overflow) / 2;
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     spacing: gap,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,27 +207,43 @@ class _HomeTile extends StatelessWidget {
   const _HomeTile({
     required this.onTap,
     required this.child,
-    this.color = AppColors.homeCream,
-    this.borderColor,
-  });
+    required this.color,
+    required this.borderColor,
+  }) : shadows = null;
+
+  const _HomeTile.card({required this.onTap, required this.child})
+    : color = AppColors.storyCard,
+      borderColor = AppColors.navbarCopper,
+      shadows = const [
+        BoxShadow(
+          color: AppColors.storyCardShadow,
+          blurRadius: 14,
+          offset: Offset(0, 6),
+        ),
+      ];
 
   final VoidCallback onTap;
   final Widget child;
   final Color color;
-  final Color? borderColor;
+  final Color borderColor;
+  final List<BoxShadow>? shadows;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: color,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(13),
-      side: borderColor == null
-          ? BorderSide.none
-          : BorderSide(color: borderColor!),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(onTap: onTap, child: child),
-  );
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(13);
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: shadows),
+      child: Material(
+        color: color,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: borderColor),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(onTap: onTap, child: child),
+      ),
+    );
+  }
 }
 
 class _HomeCarousel extends StatefulWidget {
@@ -518,8 +535,7 @@ class _Shortcuts extends StatelessWidget {
           for (final (label, icon, page) in _items)
             SizedBox(
               width: width,
-              child: _HomeTile(
-                color: AppColors.navbarCream,
+              child: _HomeTile.card(
                 onTap: () => _openPage(context, page),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 76),
@@ -559,8 +575,7 @@ class _ImpactCard extends StatelessWidget {
   const _ImpactCard();
 
   @override
-  Widget build(BuildContext context) => _HomeTile(
-    borderColor: AppColors.upcyclingCardBorder,
+  Widget build(BuildContext context) => _HomeTile.card(
     onTap: () => showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -642,8 +657,7 @@ class _HomeProduct extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imageUrl = product.imageUrl;
-    return _HomeTile(
-      borderColor: AppColors.upcyclingCardBorder,
+    return _HomeTile.card(
       onTap: () => _openPage(context, ProductDetailPage(productId: product.id)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

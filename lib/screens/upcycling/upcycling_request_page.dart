@@ -5,7 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/primary_action_button.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
-import '../../core/widgets/rebatik_backdrop.dart';
+import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/rebatik_bottom_nav.dart';
 import '../marketplace/marketplace_style.dart' show formatRupiah;
 import '../marketplace/widgets/async_states.dart';
@@ -185,7 +185,7 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
     return Scaffold(
       appBar: rebatikAppBar('Upcycling'),
       bottomNavigationBar: const ReBatikBottomNav(),
-      body: ReBatikBackdrop(
+      body: ReBatikPageBackground(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [

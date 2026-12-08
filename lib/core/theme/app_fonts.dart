@@ -1,4 +1,4 @@
-// Nama font family bersama yang didaftarkan melalui `pubspec.yaml`.
+// Keluarga font dan ukuran tipografi yang dipakai bersama.
 class AppFonts {
   AppFonts._();
 
@@ -7,4 +7,6 @@ class AppFonts {
 
   // Font sans-serif untuk tombol, label, form, dan informasi ringkas.
   static const String plusJakartaSans = 'PlusJakartaSans';
+
+  static const double pageHeroTitleSize = 38;
 }

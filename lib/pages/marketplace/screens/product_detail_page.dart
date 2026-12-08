@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/rebatik_page_background.dart';
 import '../marketplace_style.dart';
 import '../models/product.dart';
 import '../services/marketplace_service.dart';
@@ -30,22 +31,24 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: marketplaceAppBar('Detail Produk'),
-      body: FutureBuilder<Product>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return ErrorRetry(
-              message: snapshot.error.toString(),
-              onRetry: () => setState(
-                () => _future = _service.fetchProduct(widget.productId),
-              ),
-            );
-          }
-          return _ProductDetailBody(product: snapshot.data!);
-        },
+      body: ReBatikPageBackground(
+        child: FutureBuilder<Product>(
+          future: _future,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return ErrorRetry(
+                message: snapshot.error.toString(),
+                onRetry: () => setState(
+                  () => _future = _service.fetchProduct(widget.productId),
+                ),
+              );
+            }
+            return _ProductDetailBody(product: snapshot.data!);
+          },
+        ),
       ),
     );
   }

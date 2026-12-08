@@ -7,6 +7,7 @@ import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/theme/app_gradients.dart';
+import 'package:rebatik_mobile/core/widgets/login_guard.dart';
 import 'package:rebatik_mobile/core/widgets/primary_action_button.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
@@ -19,13 +20,26 @@ import '../services/marketplace_service.dart';
 import '../widgets/async_states.dart';
 import '../widgets/product_card.dart';
 import 'dropoff_list_page.dart';
+import 'marketplace_orders_page.dart';
 import 'product_detail_page.dart';
 
 /// Pilihan urutan katalog, sama dengan `PRODUCT_SORTS` di API web.
 const _sortOptions = [
-  (value: 'newest', label: 'Terbaru', hint: 'Karya yang paling baru ditambahkan'),
-  (value: 'price_asc', label: 'Harga Terendah', hint: 'Mulai dari yang paling murah'),
-  (value: 'price_desc', label: 'Harga Tertinggi', hint: 'Mulai dari yang paling mahal'),
+  (
+    value: 'newest',
+    label: 'Terbaru',
+    hint: 'Karya yang paling baru ditambahkan',
+  ),
+  (
+    value: 'price_asc',
+    label: 'Harga Terendah',
+    hint: 'Mulai dari yang paling murah',
+  ),
+  (
+    value: 'price_desc',
+    label: 'Harga Tertinggi',
+    hint: 'Mulai dari yang paling mahal',
+  ),
 ];
 
 String _sortLabel(String value) =>
@@ -145,7 +159,9 @@ class _ProductListPageState extends State<ProductListPage> {
   void _openDetail(Product product) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => ProductDetailPage(productId: product.id)),
+      MaterialPageRoute(
+        builder: (_) => ProductDetailPage(productId: product.id),
+      ),
     );
   }
 
@@ -157,10 +173,10 @@ class _ProductListPageState extends State<ProductListPage> {
   }
 
   void _openOrders() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Pesanan Saya tersedia setelah fitur checkout selesai.'),
-      ),
+    if (!requireLogin(context, 'Masuk dulu untuk melihat pesananmu.')) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const MarketplaceOrdersPage()),
     );
   }
 
@@ -356,7 +372,11 @@ class _Hero extends StatelessWidget {
               'Semua produk dibuat ulang dari kain batik sisa dan pakaian bekas '
               'yang dikumpulkan lewat Drop-off Point kami.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, height: 1.4, color: AppColors.brown),
+              style: TextStyle(
+                fontSize: 16,
+                height: 1.4,
+                color: AppColors.brown,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -377,7 +397,10 @@ class _Hero extends StatelessWidget {
                   backgroundColor: AppColors.upcyclingSurface,
                   side: const BorderSide(color: AppColors.brown, width: 1.5),
                   shape: const StadiumBorder(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 13,
+                  ),
                   minimumSize: const Size(0, 48),
                   visualDensity: VisualDensity.standard,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -466,7 +489,11 @@ class _FilterHeaderDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => _height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     final pinned = shrinkOffset > 0 || overlapsContent;
     return Container(
       decoration: BoxDecoration(
@@ -885,7 +912,9 @@ class _SortOptionTile extends StatelessWidget {
                         label,
                         style: TextStyle(
                           fontSize: 17,
-                          fontWeight: selected ? FontWeight.bold : FontWeight.w600,
+                          fontWeight: selected
+                              ? FontWeight.bold
+                              : FontWeight.w600,
                           color: AppColors.navbarInk,
                         ),
                       ),

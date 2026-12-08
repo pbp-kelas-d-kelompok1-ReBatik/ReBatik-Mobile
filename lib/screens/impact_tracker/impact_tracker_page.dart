@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/rebatik_scaffold.dart';
-import '../auth/services/auth_service.dart';
 import 'models/impact_summary.dart';
 import 'services/impact_tracker_service.dart';
 
@@ -190,54 +189,75 @@ class _ImpactTrackerPageState extends State<ImpactTrackerPage> {
           'Dampak Komunitas',
           'Lihat kontribusi seluruh komunitas ReBatik.',
         ),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.13,
-          children: [
-            _statCard(
-              icon: Icons.volunteer_activism_rounded,
-              title: 'Pengajuan Donasi',
-              value: '${_number(donations['submissions'])}',
-              description: 'Total pengajuan tercatat',
-            ),
-            _statCard(
-              icon: Icons.checkroom_rounded,
-              title: 'Barang Donasi',
-              value: '${_number(donations['items_recorded'])}',
-              description: 'Seluruh barang yang diajukan',
-            ),
-            _statCard(
-              icon: Icons.check_circle_outline,
-              title: 'Barang Selesai',
-              value: '${_number(donations['items_completed'])}',
-              description: 'Barang berstatus selesai',
-            ),
-            _statCard(
-              icon: Icons.people_alt_outlined,
-              title: 'Donatur Unik',
-              value: '${_number(donations['unique_donors'])}',
-              description: 'Berdasarkan email berbeda',
-            ),
-            _statCard(
-              icon: Icons.autorenew_rounded,
-              title: 'Permintaan Upcycling',
-              value: '${_number(upcycling['requests'])}',
-              description: 'Tidak termasuk dibatalkan',
-            ),
-            _statCard(
-              icon: Icons.recycling_rounded,
-              title: 'Produk Upcycling',
-              value: '${_number(upcycling['items_completed'])}',
-              description: 'Produk yang telah selesai',
-            ),
-          ],
-        ),
+        _statGrid([
+          _statCard(
+            icon: Icons.volunteer_activism_rounded,
+            title: 'Pengajuan Donasi',
+            value: '${_number(donations['submissions'])}',
+            description: 'Total pengajuan tercatat',
+          ),
+          _statCard(
+            icon: Icons.checkroom_rounded,
+            title: 'Barang Donasi',
+            value: '${_number(donations['items_recorded'])}',
+            description: 'Seluruh barang yang diajukan',
+          ),
+          _statCard(
+            icon: Icons.check_circle_outline,
+            title: 'Barang Selesai',
+            value: '${_number(donations['items_completed'])}',
+            description: 'Barang berstatus selesai',
+          ),
+          _statCard(
+            icon: Icons.people_alt_outlined,
+            title: 'Donatur Unik',
+            value: '${_number(donations['unique_donors'])}',
+            description: 'Berdasarkan email berbeda',
+          ),
+          _statCard(
+            icon: Icons.autorenew_rounded,
+            title: 'Permintaan Upcycling',
+            value: '${_number(upcycling['requests'])}',
+            description: 'Tidak termasuk dibatalkan',
+          ),
+          _statCard(
+            icon: Icons.recycling_rounded,
+            title: 'Produk Upcycling',
+            value: '${_number(upcycling['items_completed'])}',
+            description: 'Produk yang telah selesai',
+          ),
+        ]),
       ],
     );
+  }
+
+  // Menyusun kartu statistik dua per baris. Tinggi tiap baris mengikuti
+  // isi kartu tertinggi, jadi teks tidak terpotong di layar sempit.
+  Widget _statGrid(List<Widget> cards) {
+    const gap = 12.0;
+    final rows = <Widget>[];
+
+    for (var i = 0; i < cards.length; i += 2) {
+      rows.add(
+        Padding(
+          padding: EdgeInsets.only(bottom: i + 2 < cards.length ? gap : 0),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: cards[i]),
+                const SizedBox(width: gap),
+                Expanded(
+                  child: i + 1 < cards.length ? cards[i + 1] : const SizedBox(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(children: rows);
   }
 
   Widget _personal(Map<String, dynamic>? data) {
@@ -392,8 +412,6 @@ class _ImpactTrackerPageState extends State<ImpactTrackerPage> {
                   final progress = _number(bar['in_progress']);
 
                   final ratio = peak == 0 ? 0.0 : total / peak;
-
-                  final doneRatio = total == 0 ? 0.0 : done / total;
 
                   return SizedBox(
                     width: 40,

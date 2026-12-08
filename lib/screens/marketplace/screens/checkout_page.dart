@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
+import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/widgets/primary_action_button.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 
 import '../marketplace_style.dart';
+import '../models/cart_item.dart';
 import '../models/dropoff_point.dart';
 import '../models/order.dart';
 import '../models/product.dart';
@@ -16,18 +18,28 @@ import '../services/marketplace_service.dart';
 import '../widgets/dropoff_picker_sheet.dart';
 import '../widgets/order_widgets.dart';
 
-// Form checkout satu produk (POST /api/v1/marketplace/orders/). Validasinya
-// sama dengan CheckoutForm di server. Bila berhasil, halaman ditutup dengan
-// mengembalikan pesanan yang baru dibuat.
+// Form checkout (POST /api/v1/marketplace/orders/). Validasinya sama dengan
+// CheckoutForm di server.
+//
+// - `CheckoutPage(product:)`: satu produk dari "Beli Sekarang". Bila berhasil,
+//   halaman ditutup dengan mengembalikan [MarketplaceOrder].
+// - `CheckoutPage.cart(cartItems:)`: beberapa karya dari Keranjang. Backend
+//   hanya menerima satu produk per pesanan, jadi dibuat satu pesanan per
+//   karya; halaman ditutup dengan mengembalikan [CartCheckoutResult].
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({
     super.key,
-    required this.product,
+    required Product this.product,
     this.initialQuantity = 1,
-  });
+  }) : cartItems = const [];
 
-  final Product product;
+  const CheckoutPage.cart({super.key, required this.cartItems})
+    : product = null,
+      initialQuantity = 1;
+
+  final Product? product;
   final int initialQuantity;
+  final List<CartItem> cartItems;
 
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
@@ -35,6 +47,17 @@ class CheckoutPage extends StatefulWidget {
 
 class _CheckoutPageState extends State<CheckoutPage> {
   static final _phonePattern = RegExp(r'^(?:0|\+?62)8[1-9][0-9]{7,10}$');
+
+  // Field form yang bisa ditolak server. Error di luar daftar ini menyangkut
+  // produknya (mis. stok habis).
+  static const _formFields = {
+    'delivery_method',
+    'dropoff_point',
+    'address',
+    'whatsapp',
+    'notes',
+    'voucher_code',
+  };
 
   final _service = MarketplaceService();
   final _formKey = GlobalKey<FormState>();
@@ -51,16 +74,33 @@ class _CheckoutPageState extends State<CheckoutPage> {
   Map<String, String> _serverErrors = const {};
   bool _submitting = false;
 
+  // Pesanan ke berapa yang sedang dibuat saat checkout dari keranjang.
+  int _progress = 0;
+
+  bool get _fromCart => widget.product == null;
+
+  // Karya dari keranjang, subtotal terbesar dulu: voucher dipakai di karya
+  // pertama dan pesanannya dikirim paling awal, supaya error voucher atau
+  // form muncul sebelum ada pesanan yang terbentuk.
+  late final List<CartItem> _cartLines = [...widget.cartItems]
+    ..sort((a, b) => b.subtotal.compareTo(a.subtotal));
+
   // Maksimal 10 per pesanan dan tidak melebihi stok.
-  int get _maxQuantity => math.max(1, math.min(10, widget.product.stock));
-  int get _subtotal => widget.product.price * _quantity;
+  int get _maxQuantity => math.max(1, math.min(10, widget.product!.stock));
+
+  int get _subtotal => _fromCart
+      ? _cartLines.fold(0, (sum, item) => sum + item.subtotal)
+      : widget.product!.price * _quantity;
+
+  // Subtotal pesanan yang mendapat voucher.
+  int get _voucherBase => _fromCart ? _cartLines.first.subtotal : _subtotal;
 
   // Perkiraan potongan dari voucher milik user; server tetap memeriksa ulang.
   int get _discount {
     final code = _voucher.text.trim().toUpperCase();
     for (final voucher in _vouchers) {
       if (voucher.code.toUpperCase() == code) {
-        return math.min(voucher.discountValue, _subtotal);
+        return math.min(voucher.discountValue, _voucherBase);
       }
     }
     return 0;
@@ -126,33 +166,100 @@ class _CheckoutPageState extends State<CheckoutPage> {
       _submitting = true;
       _serverErrors = const {};
     });
+    if (_fromCart) {
+      await _submitCart();
+      return;
+    }
     try {
-      final isDropOff = _method == DeliveryMethod.dropOff;
-      final order = await _service.createOrder(
-        productId: widget.product.id,
-        quantity: _quantity,
-        deliveryMethod: _method,
-        dropoffPointId: isDropOff ? _dropoff!.id : null,
-        address: isDropOff ? '' : _address.text.trim(),
-        whatsapp: _whatsapp.text.trim(),
-        notes: _notes.text.trim(),
-        voucherCode: _voucher.text.trim(),
+      final order = await _createOrder(
+        widget.product!.id,
+        _quantity,
+        withVoucher: true,
       );
       if (mounted) Navigator.pop(context, order);
     } on MarketplaceException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _serverErrors = e.fieldErrors;
-      });
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
+      _fail(e, e.message);
     }
+  }
+
+  Future<MarketplaceOrder> _createOrder(
+    int productId,
+    int quantity, {
+    required bool withVoucher,
+  }) {
+    final isDropOff = _method == DeliveryMethod.dropOff;
+    return _service.createOrder(
+      productId: productId,
+      quantity: quantity,
+      deliveryMethod: _method,
+      dropoffPointId: isDropOff ? _dropoff!.id : null,
+      address: isDropOff ? '' : _address.text.trim(),
+      whatsapp: _whatsapp.text.trim(),
+      notes: _notes.text.trim(),
+      voucherCode: withVoucher ? _voucher.text.trim() : '',
+    );
+  }
+
+  // Satu pesanan per karya. Bila pesanan pertama gagal, belum ada yang
+  // terbentuk: error ditampilkan di form seperti checkout biasa. Kegagalan
+  // berikutnya dicatat dan karya lain tetap diproses.
+  Future<void> _submitCart() async {
+    final orders = <MarketplaceOrder>[];
+    final failures = <CartCheckoutFailure>[];
+    for (var i = 0; i < _cartLines.length; i++) {
+      final item = _cartLines[i];
+      if (mounted) setState(() => _progress = i + 1);
+      try {
+        orders.add(
+          await _createOrder(
+            item.productId,
+            item.quantity,
+            withVoucher: i == 0,
+          ),
+        );
+      } on MarketplaceException catch (e) {
+        if (i == 0) {
+          final aboutForm = e.fieldErrors.keys.any(_formFields.contains);
+          _fail(e, aboutForm ? e.message : '${item.name}: ${e.message}');
+          return;
+        }
+        failures.add(CartCheckoutFailure(item: item, message: e.message));
+      }
+    }
+    if (!mounted) return;
+    Navigator.pop(
+      context,
+      CartCheckoutResult(orders: orders, failures: failures),
+    );
+  }
+
+  void _fail(MarketplaceException error, String message) {
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _progress = 0;
+      _serverErrors = error.fieldErrors;
+    });
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String get _submitLabel {
+    final count = _cartLines.length;
+    if (_submitting) {
+      return _fromCart && count > 1
+          ? 'Memproses $_progress/$count...'
+          : 'Memproses...';
+    }
+    return _fromCart && count > 1 ? 'Buat $count Pesanan' : 'Buat Pesanan';
   }
 
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
+    final orderCount = _cartLines.length;
+    // Nomor bagian bergeser satu bila tidak ada bagian Jumlah Produk.
+    final first = product == null ? 1 : 2;
     return Scaffold(
       appBar: const RebatikHomeAppBar(subtitle: 'Checkout'),
       bottomNavigationBar: MarketplaceBottomBar(
@@ -163,9 +270,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'Total pembayaran',
-                    style: TextStyle(fontSize: 13, color: AppColors.brownMuted),
+                  Text(
+                    _fromCart && orderCount > 1
+                        ? 'Total $orderCount pesanan'
+                        : 'Total pembayaran',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.brownMuted,
+                    ),
                   ),
                   FittedBox(
                     fit: BoxFit.scaleDown,
@@ -201,7 +313,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             ),
             const SizedBox(width: 12),
             PrimaryActionButton(
-              label: _submitting ? 'Memproses...' : 'Buat Pesanan',
+              label: _submitLabel,
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
               onPressed: _submitting ? null : _submit,
             ),
@@ -248,17 +360,25 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _ProductSummary(product: product),
+                      if (product == null)
+                        _CartSummary(
+                          items: _cartLines,
+                          discount: _discount,
+                          voucherCode: _voucher.text.trim().toUpperCase(),
+                        )
+                      else ...[
+                        _ProductSummary(product: product),
+                        const SizedBox(height: 10),
+                        _quantitySection(product),
+                      ],
                       const SizedBox(height: 10),
-                      _quantitySection(product),
+                      _deliverySection(first),
                       const SizedBox(height: 10),
-                      _deliverySection(),
+                      _contactSection(first + 1),
                       const SizedBox(height: 10),
-                      _contactSection(),
+                      _voucherSection(first + 2),
                       const SizedBox(height: 10),
-                      _voucherSection(),
-                      const SizedBox(height: 10),
-                      _summarySection(product),
+                      _summarySection(),
                     ],
                   ),
                 ),
@@ -305,10 +425,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
-  Widget _deliverySection() {
+  Widget _deliverySection(int number) {
     final isDropOff = _method == DeliveryMethod.dropOff;
     return _Section(
-      number: 2,
+      number: number,
       title: 'Metode Penerimaan',
       children: [
         IntrinsicHeight(
@@ -351,7 +471,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
           else if (_serverErrors['dropoff_point'] != null)
             _ErrorText(_serverErrors['dropoff_point']!),
           const SizedBox(height: 6),
-          const _Hint('Tempat kamu akan mengambil karya ini.'),
+          _Hint(
+            _fromCart
+                ? 'Semua karya diambil di titik yang sama.'
+                : 'Tempat kamu akan mengambil karya ini.',
+          ),
         ] else ...[
           const _Label('Alamat Pengiriman'),
           const SizedBox(height: 6),
@@ -374,9 +498,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
-  Widget _contactSection() {
+  Widget _contactSection(int number) {
     return _Section(
-      number: 3,
+      number: number,
       title: 'Kontak & Catatan',
       children: [
         const _Label('Nomor WhatsApp'),
@@ -436,10 +560,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
-  Widget _voucherSection() {
+  Widget _voucherSection(int number) {
     final code = _voucher.text.trim().toUpperCase();
     return _Section(
-      number: 4,
+      number: number,
       title: 'Voucher Points & Rewards',
       children: [
         TextFormField(
@@ -494,12 +618,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
           ),
         ],
         const SizedBox(height: 8),
-        const _Hint('Kode voucher ada di halaman Voucher Saya.'),
+        _Hint(
+          _fromCart && _cartLines.length > 1
+              ? 'Voucher dipakai untuk karya dengan subtotal terbesar. '
+                    'Kode voucher ada di halaman Voucher Saya.'
+              : 'Kode voucher ada di halaman Voucher Saya.',
+        ),
       ],
     );
   }
 
-  Widget _summarySection(Product product) {
+  Widget _summarySection() {
+    final product = widget.product;
     return MarketplacePanel(
       color: MarketplaceColors.summary,
       borderColor: MarketplaceColors.summaryBorder,
@@ -515,9 +645,19 @@ class _CheckoutPageState extends State<CheckoutPage> {
             ),
           ),
           const SizedBox(height: 8),
-          SummaryRow(label: 'Harga satuan', value: formatRupiah(product.price)),
-          SummaryRow(label: 'Jumlah', value: '× $_quantity'),
-          SummaryRow(label: 'Subtotal', value: formatRupiah(_subtotal)),
+          if (product == null)
+            SummaryRow(
+              label: 'Subtotal (${_cartLines.length} karya)',
+              value: formatRupiah(_subtotal),
+            )
+          else ...[
+            SummaryRow(
+              label: 'Harga satuan',
+              value: formatRupiah(product.price),
+            ),
+            SummaryRow(label: 'Jumlah', value: '× $_quantity'),
+            SummaryRow(label: 'Subtotal', value: formatRupiah(_subtotal)),
+          ],
           if (_discount > 0)
             SummaryRow(
               label: 'Potongan voucher',
@@ -629,6 +769,241 @@ class _ProductSummary extends StatelessWidget {
               color: AppColors.brownDark,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+// Daftar karya saat checkout dari keranjang. Karya pertama (subtotal
+// terbesar) yang mendapat potongan voucher.
+class _CartSummary extends StatelessWidget {
+  const _CartSummary({
+    required this.items,
+    required this.discount,
+    required this.voucherCode,
+  });
+
+  final List<CartItem> items;
+  final int discount;
+  final String voucherCode;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+          decoration: BoxDecoration(
+            color: MarketplaceColors.summary,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: MarketplaceColors.summaryBorder),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Karya yang dipesan',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.navbarInk,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.brown,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${items.length} karya',
+                      style: const TextStyle(
+                        fontFamily: AppFonts.plusJakartaSans,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.creamLight,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0)
+                  const Divider(
+                    height: 1,
+                    color: MarketplaceColors.summaryBorder,
+                  ),
+                _CartLine(
+                  item: items[i],
+                  discount: i == 0 ? discount : 0,
+                  voucherCode: voucherCode,
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (items.length > 1) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.upcyclingSurface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: MarketplaceColors.sectionBorder),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.call_split_rounded,
+                  size: 18,
+                  color: AppColors.primaryActionStart,
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      text: 'Dibuat sebagai ',
+                      children: [
+                        TextSpan(
+                          text: '${items.length} pesanan terpisah',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const TextSpan(text: ', satu untuk tiap karya.'),
+                      ],
+                    ),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      height: 1.35,
+                      color: AppColors.brown,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _CartLine extends StatelessWidget {
+  const _CartLine({
+    required this.item,
+    required this.discount,
+    required this.voucherCode,
+  });
+
+  final CartItem item;
+  final int discount;
+  final String voucherCode;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ProductThumb(url: item.imageUrl, size: 48),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        height: 1.15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.navbarInk,
+                      ),
+                    ),
+                    Text(
+                      '${item.quantity} × ${formatRupiah(item.price)}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.brownMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    formatRupiah(item.subtotal - discount),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.brownDark,
+                    ),
+                  ),
+                  if (discount > 0)
+                    Text(
+                      formatRupiah(item.subtotal),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: MarketplaceColors.strike,
+                        decoration: TextDecoration.lineThrough,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          if (discount > 0)
+            Padding(
+              padding: const EdgeInsets.only(left: 60, top: 6),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.statusCompleted,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.local_offer_outlined,
+                      size: 13,
+                      color: AppColors.statusCompletedText,
+                    ),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        'Pakai voucher $voucherCode',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: AppFonts.plusJakartaSans,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.statusCompletedText,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

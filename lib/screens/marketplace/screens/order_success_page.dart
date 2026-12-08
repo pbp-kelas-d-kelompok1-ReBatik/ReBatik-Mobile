@@ -3,13 +3,16 @@ import 'package:flutter/services.dart';
 
 import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
+import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/widgets/primary_action_button.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 
 import '../marketplace_style.dart';
+import '../models/cart_item.dart';
 import '../models/order.dart';
 import '../widgets/order_widgets.dart';
+import 'marketplace_orders_page.dart';
 import 'order_detail_page.dart';
 
 // Halaman setelah checkout berhasil. Dibuka dengan pushReplacement dari
@@ -269,6 +272,308 @@ class OrderSuccessPage extends StatelessWidget {
                 ),
               ],
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Halaman setelah checkout dari Keranjang: satu pesanan per karya. Karya yang
+// gagal dipesan ditampilkan di banner dan tetap tinggal di keranjang.
+class MultiOrderSuccessPage extends StatelessWidget {
+  const MultiOrderSuccessPage({
+    super.key,
+    required this.orders,
+    this.failures = const [],
+    this.cartBuilder,
+  });
+
+  final List<MarketplaceOrder> orders;
+  final List<CartCheckoutFailure> failures;
+
+  // Halaman Keranjang untuk tombol "Buka Keranjang" di banner kegagalan.
+  final WidgetBuilder? cartBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final first = orders.first;
+    final point = first.dropoffPoint;
+    final total = orders.fold(0, (sum, order) => sum + order.totalPrice);
+    final cartBuilder = this.cartBuilder;
+    return Scaffold(
+      appBar: const RebatikHomeAppBar(subtitle: 'Pesanan Berhasil'),
+      bottomNavigationBar: MarketplaceBottomBar(
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: OutlinePillButton(
+                label: 'Belanja Lagi',
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 3,
+              child: PrimaryActionButton(
+                label: 'Lihat Pesanan Saya',
+                expand: true,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 16,
+                ),
+                fontSize: 15,
+                onPressed: () => Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const MarketplaceOrdersPage(),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      body: ReBatikBackdrop(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+          children: [
+            Center(
+              child: Container(
+                width: 104,
+                height: 104,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      Color(0xFFFFF7E6),
+                      Color(0xD9FFF3DF),
+                      Color(0x00FFF3DF),
+                    ],
+                    stops: [0, 0.55, 0.72],
+                  ),
+                ),
+                child: Image.asset(AppAssets.happyMascot),
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'PESANAN DITERIMA',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11,
+                letterSpacing: 2.4,
+                fontWeight: FontWeight.bold,
+                color: AppColors.brownMuted,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${orders.length} pesanan berhasil dibuat!',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 27,
+                height: 1.15,
+                fontWeight: FontWeight.bold,
+                color: AppColors.navbarInk,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text.rich(
+              TextSpan(
+                text: 'Admin ReBatik akan menghubungi Anda lewat WhatsApp ',
+                children: [
+                  TextSpan(
+                    text: first.whatsapp,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const TextSpan(
+                    text:
+                        ' untuk konfirmasi dan pembayaran manual tiap '
+                        'pesanan.',
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 15,
+                height: 1.4,
+                color: AppColors.brown,
+              ),
+            ),
+            if (failures.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.fromLTRB(12, 11, 12, 6),
+                decoration: BoxDecoration(
+                  color: AppColors.statusCancelled,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.statusCancelledText),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 20,
+                      color: AppColors.danger,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${failures.length} karya gagal dipesan.',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.statusCancelledText,
+                            ),
+                          ),
+                          for (final failure in failures)
+                            Text(
+                              '${failure.item.name}: ${failure.message}',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                height: 1.35,
+                                color: AppColors.statusCancelledText,
+                              ),
+                            ),
+                          const Text(
+                            'Karya ini tetap ada di keranjangmu.',
+                            style: TextStyle(
+                              fontSize: 15,
+                              height: 1.35,
+                              color: AppColors.statusCancelledText,
+                            ),
+                          ),
+                          if (cartBuilder != null)
+                            TextButton(
+                              onPressed: () => Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(builder: cartBuilder),
+                              ),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.danger,
+                                padding: EdgeInsets.zero,
+                                textStyle: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                              child: const Text('Buka Keranjang'),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            MarketplacePanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Daftar pesanan',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.navbarInk,
+                    ),
+                  ),
+                  for (final order in orders) _OrderLine(order: order),
+                  const SizedBox(height: 8),
+                  SummaryRow(
+                    label: 'Metode',
+                    value: first.deliveryMethodDisplay,
+                  ),
+                  if (point != null)
+                    SummaryRow(
+                      label: 'Lokasi',
+                      value: '${point.name} · ${point.city}',
+                    )
+                  else
+                    SummaryRow(label: 'Alamat', value: first.address),
+                  SummaryRow(
+                    label: 'Total semua pesanan',
+                    value: formatRupiah(total),
+                    emphasize: true,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Satu pesanan di daftar; diketuk untuk membuka detailnya.
+class _OrderLine extends StatelessWidget {
+  const _OrderLine({required this.order});
+
+  final MarketplaceOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => OrderDetailPage(orderId: order.id)),
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColors.border)),
+        ),
+        child: Row(
+          children: [
+            ProductThumb(url: order.productImageUrl, size: 48),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    order.productName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      height: 1.15,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.navbarInk,
+                    ),
+                  ),
+                  Text(
+                    '#${order.referenceCode}',
+                    style: const TextStyle(
+                      fontFamily: AppFonts.plusJakartaSans,
+                      fontSize: 12,
+                      letterSpacing: 0.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.brownDark,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              formatRupiah(order.totalPrice),
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: AppColors.navbarInk,
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.brownMuted),
           ],
         ),
       ),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../screens/auth/services/auth_service.dart';
 import '../../widgets/left_drawer.dart';
-import '../constants/app_assets.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import '../../screens/batik_story/widgets/story_dialogs.dart'
@@ -10,9 +9,9 @@ import '../../screens/batik_story/widgets/story_dialogs.dart'
 import '../../screens/notifications/notifications_page.dart';
 import 'coming_soon_page.dart';
 import 'rebatik_app_bar.dart';
+import 'rebatik_logo_badge.dart';
 
 const Color _cream = AppColors.navbarCream;
-const Color _gold = AppColors.brandOutline;
 const Color _badgeRed = AppColors.unreadBadge;
 
 // App bar utama ReBatik: hamburger (atau panah kembali bila halaman tidak
@@ -23,6 +22,7 @@ const Color _badgeRed = AppColors.unreadBadge;
 class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const RebatikHomeAppBar({
     this.subtitle,
+    this.showBrand = true,
     this.actions = const [],
     this.onCartTap,
     this.onBellTap,
@@ -32,6 +32,10 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   // Nama halaman, tampil kecil di bawah tulisan "ReBatik".
   final String? subtitle;
 
+  // false: tulisan "ReBatik" disembunyikan, hanya [subtitle] yang tampil
+  // sebagai judul halaman.
+  final bool showBrand;
+
   // Aksi tambahan khusus halaman, ditaruh sebelum keranjang dan lonceng.
   final List<Widget> actions;
 
@@ -40,7 +44,7 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBellTap;
 
   @override
-  Size get preferredSize => const Size.fromHeight(72);
+  Size get preferredSize => const Size.fromHeight(kRebatikToolbarHeight);
 
   void _open(
     BuildContext context,
@@ -73,59 +77,55 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: _cream,
       elevation: 0,
       scrolledUnderElevation: 0,
-      toolbarHeight: 72,
+      toolbarHeight: kRebatikToolbarHeight,
       titleSpacing: 0,
       leading: Builder(
         builder: (context) {
           final hasDrawer = Scaffold.maybeOf(context)?.hasDrawer ?? false;
-          return hasDrawer
-              ? const ReBatikDrawerButton()
-              : const BackButton();
+          return hasDrawer ? const ReBatikDrawerButton() : const BackButton();
         },
       ),
       title: Row(
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              color: AppColors.headerSurface,
-              shape: BoxShape.circle,
-              border: Border.all(color: _gold, width: 2.5),
-            ),
-            child: Image.asset(AppAssets.logo),
-          ),
+          const RebatikLogoBadge(),
           const SizedBox(width: 10),
           Flexible(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'ReBatik',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: AppFonts.garamond,
-                    fontSize: 28,
-                    height: 1.05,
-                    fontStyle: FontStyle.italic,
-                    fontWeight: FontWeight.w600,
-                    color: _cream,
+                if (showBrand || subtitle == null)
+                  const Text(
+                    'ReBatik',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppFonts.garamond,
+                      fontSize: 28,
+                      height: 1.05,
+                      fontStyle: FontStyle.italic,
+                      fontWeight: FontWeight.w600,
+                      color: _cream,
+                    ),
                   ),
-                ),
                 if (subtitle != null)
                   Text(
                     subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: AppFonts.garamond,
-                      fontSize: 15,
-                      height: 1.1,
-                      color: AppColors.storyGold,
-                    ),
+                    style: showBrand
+                        ? const TextStyle(
+                            fontFamily: AppFonts.garamond,
+                            fontSize: 15,
+                            height: 1.1,
+                            color: AppColors.storyGold,
+                          )
+                        : const TextStyle(
+                            fontFamily: AppFonts.garamond,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w600,
+                            color: _cream,
+                          ),
                   ),
               ],
             ),

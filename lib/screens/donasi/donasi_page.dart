@@ -5,6 +5,7 @@ import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/login_guard.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
 import '../../core/widgets/rebatik_backdrop.dart';
+import '../../core/widgets/rebatik_logo_badge.dart';
 import '../../widgets/left_drawer.dart';
 import '../../widgets/rebatik_bottom_nav.dart';
 
@@ -44,9 +45,13 @@ class DonasiPage extends StatelessWidget {
       bottomNavigationBar: const ReBatikBottomNav(),
       appBar: AppBar(
         leading: const ReBatikDrawerButton(),
-        title: const Text(
-          'Donasi',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        toolbarHeight: kRebatikToolbarHeight,
+        title: const Row(
+          children: [
+            RebatikLogoBadge(),
+            SizedBox(width: 10),
+            Text('Donasi', style: TextStyle(fontWeight: FontWeight.bold)),
+          ],
         ),
         backgroundColor: AppColors.homeBrown,
         foregroundColor: AppColors.creamLight,

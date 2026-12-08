@@ -10,6 +10,7 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_fonts.dart';
 import '../core/theme/app_gradients.dart';
 import '../core/widgets/rebatik_app_bar.dart';
+import '../core/widgets/rebatik_logo_badge.dart';
 import '../core/widgets/rebatik_backdrop.dart';
 import '../widgets/left_drawer.dart';
 import '../widgets/rebatik_bottom_nav.dart';
@@ -84,17 +85,10 @@ class _ReBatikPageState extends State<ReBatikPage> {
       backgroundColor: Colors.transparent,
       appBar: rebatikAppBar(
         'ReBatik',
-        toolbarHeight: 64,
         showMenu: true,
         titleWidget: Row(
           children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                _art('logo-frame', width: 50, height: 50),
-                Image.asset('$_asset/logo.png', width: 38, height: 38),
-              ],
-            ),
+            const RebatikLogoBadge(),
             const SizedBox(width: 12),
             const Flexible(
               child: FittedBox(

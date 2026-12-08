@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import '../../../core/widgets/rebatik_app_bar.dart';
+import '../../../core/widgets/rebatik_logo_badge.dart';
 import 'story_ornaments.dart';
 
 // App bar cokelat buat halaman daftar & detail.
@@ -15,12 +16,13 @@ AppBar storyAppBar({
 }) {
   return AppBar(
     leading: showMenu ? const ReBatikDrawerButton() : null,
+    toolbarHeight: kRebatikToolbarHeight,
     backgroundColor: AppColors.storyMahogany,
     foregroundColor: AppColors.navbarCream,
     elevation: 0,
     scrolledUnderElevation: 0,
     systemOverlayStyle: SystemUiOverlayStyle.light,
-    titleSpacing: showFlowerMark ? 4 : 0,
+    titleSpacing: showFlowerMark ? 8 : 0,
     flexibleSpace: const Align(
       alignment: Alignment.topRight,
       child: StoryOrnament(
@@ -34,7 +36,7 @@ AppBar storyAppBar({
       mainAxisSize: MainAxisSize.min,
       children: [
         if (showFlowerMark) ...[
-          const StoryFlowerMark(size: 36),
+          const RebatikLogoBadge(),
           const SizedBox(width: 10),
         ],
         Flexible(

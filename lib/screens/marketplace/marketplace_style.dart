@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart' as theme;
 import '../../core/widgets/rebatik_app_bar.dart';
+import '../../core/widgets/rebatik_logo_badge.dart';
 
 /// Warna modul Marketplace, mengikuti palet halaman ReBatik & Donasi.
 class AppColors {
@@ -20,7 +21,21 @@ AppBar marketplaceAppBar(
   bool showMenu = false,
 }) => AppBar(
   leading: showMenu ? const ReBatikDrawerButton() : null,
-  title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+  toolbarHeight: kRebatikToolbarHeight,
+  title: Row(
+    children: [
+      const RebatikLogoBadge(),
+      const SizedBox(width: 10),
+      Flexible(
+        child: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
+    ],
+  ),
   backgroundColor: AppColors.brown,
   foregroundColor: Colors.white,
   actions: actions,

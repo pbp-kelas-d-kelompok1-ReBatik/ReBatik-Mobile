@@ -526,6 +526,7 @@ const List<String> _contactEmails = [
   'ahyan.timuardi@ui.ac.id',
   'm.rezky@ui.ac.id',
   'rani.faizah@ui.ac.id',
+  'ausy.dhafa@ui.ac.id',
 ];
 
 class _EmailLink extends StatelessWidget {

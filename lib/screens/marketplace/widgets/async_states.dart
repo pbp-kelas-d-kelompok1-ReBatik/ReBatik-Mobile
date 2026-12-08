@@ -114,10 +114,7 @@ class _StateLayout extends StatelessWidget {
                   color: AppColors.brownDark,
                 ),
               ),
-              if (action != null) ...[
-                const SizedBox(height: 18),
-                action!,
-              ],
+              if (action != null) ...[const SizedBox(height: 18), action!],
             ],
           ),
         ),

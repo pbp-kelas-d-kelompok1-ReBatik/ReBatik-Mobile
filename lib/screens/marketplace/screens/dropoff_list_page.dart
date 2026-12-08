@@ -6,6 +6,7 @@ import '../../../core/widgets/rebatik_backdrop.dart';
 import '../models/dropoff_point.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/async_states.dart';
+
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 
@@ -30,9 +31,12 @@ class _DropOffListPageState extends State<DropOffListPage> {
   void initState() {
     super.initState();
     _future = _load();
-    _service.fetchDropOffCities().then((value) {
-      if (mounted) setState(() => _cities = value);
-    }).catchError((_) {});
+    _service
+        .fetchDropOffCities()
+        .then((value) {
+          if (mounted) setState(() => _cities = value);
+        })
+        .catchError((_) {});
   }
 
   @override
@@ -42,9 +46,9 @@ class _DropOffListPageState extends State<DropOffListPage> {
   }
 
   Future<List<DropOffPoint>> _load() => _service.fetchDropOffPoints(
-        query: _searchController.text.trim(),
-        city: _city,
-      );
+    query: _searchController.text.trim(),
+    city: _city,
+  );
 
   void _reload() {
     setState(() {
@@ -55,8 +59,12 @@ class _DropOffListPageState extends State<DropOffListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      bottomNavigationBar: const ReBatikBottomNav(selected: ReBatikTab.marketplace),
-      drawer: widget.showDrawer ? const LeftDrawer(active: DrawerDestination.dropOff) : null,
+      bottomNavigationBar: const ReBatikBottomNav(
+        selected: ReBatikTab.marketplace,
+      ),
+      drawer: widget.showDrawer
+          ? const LeftDrawer(active: DrawerDestination.dropOff)
+          : null,
       appBar: const RebatikHomeAppBar(subtitle: 'Drop-Off Point'),
       body: ReBatikBackdrop(
         child: Column(
@@ -72,7 +80,9 @@ class _DropOffListPageState extends State<DropOffListPage> {
                   prefixIcon: const Icon(Icons.search),
                   filled: true,
                   fillColor: Colors.white,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ),
@@ -85,7 +95,9 @@ class _DropOffListPageState extends State<DropOffListPage> {
                   labelText: 'Kota',
                   filled: true,
                   fillColor: Colors.white,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 items: [
                   const DropdownMenuItem(value: '', child: Text('Semua kota')),
@@ -107,7 +119,10 @@ class _DropOffListPageState extends State<DropOffListPage> {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.hasError) {
-                    return ErrorRetry(message: snapshot.error.toString(), onRetry: _reload);
+                    return ErrorRetry(
+                      message: snapshot.error.toString(),
+                      onRetry: _reload,
+                    );
                   }
                   final points = snapshot.data!;
                   if (points.isEmpty) {
@@ -119,7 +134,8 @@ class _DropOffListPageState extends State<DropOffListPage> {
                   return ListView.builder(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                     itemCount: points.length,
-                    itemBuilder: (context, index) => _DropOffCard(point: points[index]),
+                    itemBuilder: (context, index) =>
+                        _DropOffCard(point: points[index]),
                   );
                 },
               ),
@@ -153,10 +169,14 @@ class _DropOffCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            _line(Icons.location_on_outlined, '${point.address}, ${point.city}'),
+            _line(
+              Icons.location_on_outlined,
+              '${point.address}, ${point.city}',
+            ),
             if (point.operatingHours.isNotEmpty)
               _line(Icons.schedule, point.operatingHours),
-            if (point.phone.isNotEmpty) _line(Icons.phone_outlined, point.phone),
+            if (point.phone.isNotEmpty)
+              _line(Icons.phone_outlined, point.phone),
             if (point.acceptedItems.isNotEmpty) ...[
               const SizedBox(height: 8),
               Wrap(
@@ -179,14 +199,14 @@ class _DropOffCard extends StatelessWidget {
   }
 
   Widget _line(IconData icon, String text) => Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 16, color: AppColors.brownMuted),
-            const SizedBox(width: 6),
-            Expanded(child: Text(text)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(top: 2),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: AppColors.brownMuted),
+        const SizedBox(width: 6),
+        Expanded(child: Text(text)),
+      ],
+    ),
+  );
 }

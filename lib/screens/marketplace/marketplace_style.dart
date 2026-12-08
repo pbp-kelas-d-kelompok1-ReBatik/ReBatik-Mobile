@@ -26,7 +26,6 @@ String formatRupiah(int value) {
   return 'Rp$buffer';
 }
 
-
 const _months = [
   'Jan',
   'Feb',

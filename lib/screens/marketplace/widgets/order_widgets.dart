@@ -407,7 +407,7 @@ int currentOrderStep(String status, {required int steps}) => switch (status) {
 };
 
 OrderStepState orderStepState(int index, int current) => index < current
-  ? OrderStepState.done
-  : index == current
-  ? OrderStepState.current
-  : OrderStepState.todo;
+    ? OrderStepState.done
+    : index == current
+    ? OrderStepState.current
+    : OrderStepState.todo;

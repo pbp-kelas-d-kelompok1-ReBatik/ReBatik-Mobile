@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:rebatik_mobile/core/theme/app_theme.dart';
+import 'package:rebatik_mobile/core/widgets/primary_action_button.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
 import 'package:rebatik_mobile/screens/rewards/rewards_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -82,6 +83,54 @@ void main() {
           ),
           '/api/v1/rewards/history/' => http.Response(
             jsonEncode({'next': null, 'results': transactions}),
+            200,
+          ),
+          _ => throw StateError('Unexpected request ${request.url.path}'),
+        };
+      }),
+    );
+  });
+
+  testWidgets('Kartu voucher memerlukan saldo tersedia yang cukup', (
+    tester,
+  ) async {
+    _signIn();
+    final overview = Completer<http.Response>();
+    final vouchers = [
+      _voucher(1, 'Poin pas'),
+      {..._voucher(2, 'Poin kurang'), 'points_required': 3},
+    ];
+
+    Iterable<VoidCallback?> actions() => tester
+        .widgetList<PrimaryActionButton>(find.byType(PrimaryActionButton))
+        .map((button) => button.onPressed);
+
+    await http.runWithClient(
+      () async {
+        await _openRewards(tester);
+        await tester.tap(find.text('Katalog'));
+        await tester.pumpAndSettle();
+        expect(actions(), [isNull, isNull]);
+
+        overview.complete(
+          _overviewResponse({
+            'available_points': 2,
+            'featured_vouchers': vouchers,
+          }),
+        );
+        await tester.pumpAndSettle();
+        expect(actions(), [isNotNull, isNull]);
+
+        await tester.tap(find.text('Ringkasan'));
+        await tester.pumpAndSettle();
+        expect(actions(), [isNotNull, isNull]);
+      },
+      () => MockClient((request) async {
+        expect(request.method, 'GET');
+        return switch (request.url.path) {
+          '/api/v1/rewards/overview/' => overview.future,
+          '/api/v1/rewards/catalog/' => http.Response(
+            jsonEncode(vouchers),
             200,
           ),
           _ => throw StateError('Unexpected request ${request.url.path}'),

@@ -139,6 +139,10 @@ class _RewardsPageState extends State<RewardsPage> {
               if (vouchers.isNotEmpty)
                 RewardsVoucherGrid(
                   vouchers: vouchers,
+                  availablePoints:
+                      snapshot.connectionState == ConnectionState.done
+                      ? overview?.availablePoints
+                      : null,
                   onRedeem: _openRedemption,
                 )
               else
@@ -230,9 +234,27 @@ class _RewardsPageState extends State<RewardsPage> {
               ? const RewardsCard(
                   child: Text('Belum ada voucher yang dapat ditukar.'),
                 )
-              : RewardsVoucherGrid(
-                  vouchers: vouchers,
-                  onRedeem: _openRedemption,
+              : FutureBuilder<RewardsOverview>(
+                  future: _overview,
+                  builder: (context, overviewSnapshot) {
+                    final status = _overviewStatus(overviewSnapshot);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 14,
+                      children: [
+                        if (status != null) RewardsCard(child: status),
+                        RewardsVoucherGrid(
+                          vouchers: vouchers,
+                          availablePoints:
+                              overviewSnapshot.connectionState ==
+                                  ConnectionState.done
+                              ? overviewSnapshot.data?.availablePoints
+                              : null,
+                          onRedeem: _openRedemption,
+                        ),
+                      ],
+                    );
+                  },
                 );
         },
       ),

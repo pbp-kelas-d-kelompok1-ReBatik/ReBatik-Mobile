@@ -13,17 +13,20 @@ import 'rewards_widgets.dart';
 class RewardsVoucherGrid extends StatelessWidget {
   const RewardsVoucherGrid({
     required this.vouchers,
+    required this.availablePoints,
     required this.onRedeem,
     super.key,
   });
 
   final List<RewardsVoucher> vouchers;
+  final int? availablePoints;
   final ValueChanged<RewardsVoucher> onRedeem;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       const spacing = 8.0;
+      final balance = availablePoints;
       final columns = constraints.maxWidth < 240 ? 1 : 2;
       final width = (constraints.maxWidth - spacing * (columns - 1)) / columns;
       return Wrap(
@@ -37,7 +40,12 @@ class RewardsVoucherGrid extends StatelessWidget {
               child: _VoucherCard(
                 voucher,
                 alternate: index.isOdd,
-                onRedeem: voucher.stock > 0 ? () => onRedeem(voucher) : null,
+                onRedeem:
+                    balance != null &&
+                        balance >= voucher.pointsRequired &&
+                        voucher.stock > 0
+                    ? () => onRedeem(voucher)
+                    : null,
               ),
             ),
         ],

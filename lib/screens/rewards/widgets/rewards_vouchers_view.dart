@@ -19,10 +19,10 @@ class RewardsVouchersView extends StatefulWidget {
   final VoidCallback onSignIn;
 
   @override
-  State<RewardsVouchersView> createState() => _RewardsVouchersViewState();
+  State<RewardsVouchersView> createState() => RewardsVouchersViewState();
 }
 
-class _RewardsVouchersViewState extends State<RewardsVouchersView> {
+class RewardsVouchersViewState extends State<RewardsVouchersView> {
   final _service = const RewardsService();
   Future<List<RewardsRedemption>>? _vouchers;
 
@@ -30,6 +30,18 @@ class _RewardsVouchersViewState extends State<RewardsVouchersView> {
   void initState() {
     super.initState();
     if (AuthSession.isLoggedIn) _vouchers = _service.fetchVouchers();
+  }
+
+  Future<void> refresh() async {
+    final request = _service.fetchVouchers();
+    setState(() {
+      _vouchers = request;
+    });
+    try {
+      await request;
+    } on RewardsException {
+      // The FutureBuilder displays the error and its retry action.
+    }
   }
 
   @override
@@ -69,9 +81,7 @@ class _RewardsVouchersViewState extends State<RewardsVouchersView> {
                     TextButton(
                       onPressed: error.requiresLogin
                           ? widget.onSignIn
-                          : () => setState(
-                              () => _vouchers = _service.fetchVouchers(),
-                            ),
+                          : refresh,
                       child: Text(
                         error.requiresLogin ? 'Masuk kembali' : 'Coba lagi',
                       ),

@@ -22,15 +22,16 @@ class RewardsHistoryView extends StatefulWidget {
   final VoidCallback onSignIn;
 
   @override
-  State<RewardsHistoryView> createState() => _RewardsHistoryViewState();
+  State<RewardsHistoryView> createState() => RewardsHistoryViewState();
 }
 
-class _RewardsHistoryViewState extends State<RewardsHistoryView> {
+class RewardsHistoryViewState extends State<RewardsHistoryView> {
   final _service = const RewardsService();
   final _transactions = <RewardPointTransaction>[];
   var _page = 1;
   var _hasNext = false;
-  var _loading = false;
+  Future<RewardsHistoryPageData>? _pending;
+  var _reloadOnRetry = false;
   RewardsException? _error;
 
   @override
@@ -39,26 +40,32 @@ class _RewardsHistoryViewState extends State<RewardsHistoryView> {
     if (AuthSession.isLoggedIn) _load();
   }
 
-  Future<void> _load() async {
-    if (_loading) return;
+  Future<void> refresh() => _load(reload: true);
+
+  Future<void> _load({bool reload = false}) async {
+    if (_pending != null && !reload) return;
+    final page = reload ? 1 : _page;
+    final request = _service.fetchHistory(page: page);
     setState(() {
-      _loading = true;
+      _pending = request;
       _error = null;
     });
     try {
-      final result = await _service.fetchHistory(page: _page);
-      if (!mounted) return;
+      final result = await request;
+      if (!mounted || _pending != request) return;
       setState(() {
+        if (reload) _transactions.clear();
         _transactions.addAll(result.transactions);
         _hasNext = result.hasNext;
-        _page++;
-        _loading = false;
+        _page = page + 1;
+        _pending = null;
       });
     } on RewardsException catch (error) {
-      if (!mounted) return;
+      if (!mounted || _pending != request) return;
       setState(() {
         _error = error;
-        _loading = false;
+        _reloadOnRetry = reload;
+        _pending = null;
       });
     }
   }
@@ -108,14 +115,16 @@ class _RewardsHistoryViewState extends State<RewardsHistoryView> {
         child: const Text('Masuk untuk melihat riwayat poin'),
       );
     }
-    if (_loading) return const Text('Memuat riwayat poin…');
+    if (_pending != null) return const Text('Memuat riwayat poin…');
     if (_error case final error?) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(error.message),
           TextButton(
-            onPressed: error.requiresLogin ? widget.onSignIn : _load,
+            onPressed: error.requiresLogin
+                ? widget.onSignIn
+                : () => _load(reload: _reloadOnRetry),
             child: Text(error.requiresLogin ? 'Masuk kembali' : 'Coba lagi'),
           ),
         ],

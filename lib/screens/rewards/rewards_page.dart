@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/widgets/rebatik_app_bar.dart';
 import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/left_drawer.dart';
@@ -28,6 +29,8 @@ class RewardsPage extends StatefulWidget {
 
 class _RewardsPageState extends State<RewardsPage> {
   final _service = const RewardsService();
+  final _historyKey = GlobalKey<RewardsHistoryViewState>();
+  final _vouchersKey = GlobalKey<RewardsVouchersViewState>();
   Future<RewardsOverview>? _overview;
   Future<List<RewardsVoucher>>? _catalog;
   RewardsVoucher? _selectedVoucher;
@@ -106,6 +109,33 @@ class _RewardsPageState extends State<RewardsPage> {
     _loadOverview();
     _catalog = null;
   });
+
+  Future<void> _refresh() async {
+    if (!AuthSession.isLoggedIn || _selectedVoucher != null) return;
+    if (_section == RewardsSection.vouchers) {
+      await _vouchersKey.currentState?.refresh();
+      return;
+    }
+
+    final overview = _service.fetchOverview();
+    final catalog = _section == RewardsSection.catalog
+        ? _service.fetchCatalog()
+        : null;
+    setState(() {
+      _overview = overview;
+      if (_section != RewardsSection.history) _catalog = catalog;
+    });
+    try {
+      await Future.wait<void>([
+        overview,
+        ?catalog,
+        if (_section == RewardsSection.history)
+          ?_historyKey.currentState?.refresh(),
+      ]);
+    } on RewardsException {
+      // The active tab displays request errors and its retry action.
+    }
+  }
 
   Widget _summary() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -264,6 +294,7 @@ class _RewardsPageState extends State<RewardsPage> {
   @override
   Widget build(BuildContext context) {
     final voucher = _selectedVoucher;
+    final canRefresh = voucher == null && AuthSession.isLoggedIn;
     return Scaffold(
       bottomNavigationBar: const ReBatikBottomNav(
         selected: ReBatikTab.rewards,
@@ -273,9 +304,14 @@ class _RewardsPageState extends State<RewardsPage> {
       appBar: rebatikAppBar('Points & Rewards', showMenu: true),
       drawer: const LeftDrawer(active: DrawerDestination.rewards),
       body: ReBatikPageBackground(
-        child: SizedBox.expand(
+        child: RefreshIndicator(
+          color: AppColors.homeBrown,
+          onRefresh: _refresh,
+          notificationPredicate: (notification) =>
+              canRefresh && defaultScrollNotificationPredicate(notification),
           child: SingleChildScrollView(
             key: ValueKey(voucher ?? _section),
+            physics: canRefresh ? const AlwaysScrollableScrollPhysics() : null,
             padding: EdgeInsets.fromLTRB(
               20,
               voucher != null ||
@@ -303,10 +339,12 @@ class _RewardsPageState extends State<RewardsPage> {
                         RewardsSection.summary => _summary(),
                         RewardsSection.catalog => _catalogContent(),
                         RewardsSection.vouchers => RewardsVouchersView(
+                          key: _vouchersKey,
                           onSectionChanged: _openSection,
                           onSignIn: _signIn,
                         ),
                         RewardsSection.history => RewardsHistoryView(
+                          key: _historyKey,
                           overview: _overview,
                           onSectionChanged: _openSection,
                           onSignIn: _signIn,

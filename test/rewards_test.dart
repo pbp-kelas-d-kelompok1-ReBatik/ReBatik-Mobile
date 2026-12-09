@@ -377,7 +377,80 @@ void main() {
   });
 
   testWidgets(
-    'Riwayat menampilkan saldo dan memuat halaman transaksi berikutnya',
+    'Tarik ke bawah memuat ulang Ringkasan, Katalog, dan Voucher Saya',
+    (tester) async {
+      _signIn();
+      var overviewReads = 0;
+      var catalogReads = 0;
+      var voucherReads = 0;
+      final voucher = _voucher(1, 'Voucher baru');
+
+      await http.runWithClient(
+        () async {
+          await _openRewards(tester);
+          await tester.pumpAndSettle();
+          expect(find.text('1.600 poin'), findsOneWidget);
+          await _pullToRefresh(tester);
+          expect(find.text('1.601 poin'), findsOneWidget);
+
+          await tester.tap(find.text('Katalog'));
+          await tester.pumpAndSettle();
+          expect(find.text('Voucher lama'), findsOneWidget);
+          await _pullToRefresh(tester);
+          expect(find.text('Voucher baru'), findsOneWidget);
+          expect(find.text('Voucher lama'), findsNothing);
+
+          await tester.tap(find.text('Voucher Saya').last);
+          await tester.pumpAndSettle();
+          expect(find.text('Belum ada voucher.'), findsOneWidget);
+          await _pullToRefresh(tester);
+          expect(find.text('RB-BARU'), findsOneWidget);
+          expect([overviewReads, catalogReads, voucherReads], [3, 2, 2]);
+        },
+        () => MockClient((request) async {
+          expect(request.method, 'GET');
+          expect(request.headers['cookie'], 'sessionid=test-session');
+          switch (request.url.path) {
+            case '/api/v1/rewards/overview/':
+              return _overviewResponse({
+                'available_points': 1600 + overviewReads++,
+              });
+            case '/api/v1/rewards/catalog/':
+              return http.Response(
+                jsonEncode([
+                  if (catalogReads++ == 0)
+                    _voucher(1, 'Voucher lama')
+                  else
+                    voucher,
+                ]),
+                200,
+              );
+            case '/api/v1/rewards/vouchers/':
+              return http.Response(
+                jsonEncode([
+                  if (voucherReads++ > 0)
+                    {
+                      'reward': voucher,
+                      'points_spent': 2,
+                      'discount_value_snapshot': '8000.00',
+                      'voucher_code': 'RB-BARU',
+                      'status': 'FULFILLED',
+                      'voucher_status': 'AVAILABLE',
+                      'redeemed_at': '2026-11-21T12:00:00',
+                    },
+                ]),
+                200,
+              );
+            default:
+              throw StateError('Unexpected request ${request.url.path}');
+          }
+        }),
+      );
+    },
+  );
+
+  testWidgets(
+    'Riwayat memuat halaman berikutnya dan kembali ke halaman pertama saat disegarkan',
     (tester) async {
       _signIn();
       tester.view.devicePixelRatio = 1;
@@ -410,6 +483,15 @@ void main() {
           expect(find.text('Donasi kain terverifikasi'), findsOneWidget);
           expect(find.text('+100'), findsOneWidget);
           expect(more, findsNothing);
+
+          await tester.ensureVisible(find.text('Riwayat Poin'));
+          await tester.pumpAndSettle();
+          await _pullToRefresh(tester);
+          expect(pages, ['1', '2', '1']);
+          expect(find.text('Tukar voucher: Python'), findsOneWidget);
+          expect(find.text('Donasi kain terverifikasi'), findsNothing);
+          expect(more, findsOneWidget);
+
           final summary = find.text('Ringkasan');
           await tester.ensureVisible(summary);
           await tester.pumpAndSettle();
@@ -452,6 +534,11 @@ void main() {
 Future<void> _openRewards(WidgetTester tester) => tester.pumpWidget(
   MaterialApp(theme: AppTheme.light, home: const RewardsPage()),
 );
+
+Future<void> _pullToRefresh(WidgetTester tester) async {
+  await tester.drag(find.byType(SingleChildScrollView), const Offset(0, 450));
+  await tester.pumpAndSettle();
+}
 
 void _signIn() {
   AuthSession.current = const AuthUser(username: 'rani');

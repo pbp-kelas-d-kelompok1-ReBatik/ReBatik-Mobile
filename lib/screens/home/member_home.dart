@@ -1,7 +1,7 @@
 part of '../menu.dart';
 
 class _MemberHome extends StatefulWidget {
-  const _MemberHome({required this.username, required this.points});
+  const _MemberHome({required this.username, required this.points, super.key});
 
   final String username;
   final int? points;
@@ -36,6 +36,19 @@ class _MemberHomeState extends State<_MemberHome> {
             (overview) => overview.availablePoints,
           )
         : null;
+  }
+
+  Future<void> refresh() async {
+    final products = _marketplace.fetchProducts();
+    setState(() {
+      _products = products;
+      _loadPoints();
+    });
+    try {
+      await Future.wait<void>([products, ?_availablePoints]);
+    } on Exception {
+      // Masing-masing FutureBuilder menampilkan pesan jika data gagal dimuat.
+    }
   }
 
   @override
@@ -167,7 +180,8 @@ class _MemberHomeState extends State<_MemberHome> {
         FutureBuilder<List<Product>>(
           future: _products,
           builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
+            if (snapshot.connectionState != ConnectionState.done &&
+                !snapshot.hasData) {
               return const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
                 child: LinearProgressIndicator(semanticsLabel: 'Memuat produk'),
@@ -176,8 +190,9 @@ class _MemberHomeState extends State<_MemberHome> {
             if (snapshot.hasError) {
               return ErrorRetry(
                 message: 'Produk Marketplace sedang tidak bisa dimuat.',
-                onRetry: () =>
-                    setState(() => _products = _marketplace.fetchProducts()),
+                onRetry: () => setState(() {
+                  _products = _marketplace.fetchProducts();
+                }),
               );
             }
             final products = snapshot.data!.take(10).toList();

@@ -555,7 +555,7 @@ void main() {
     }, _marketplaceClient),
   );
 
-  testWidgets('Saldo Home diperbarui setelah kembali dari Reward', (
+  testWidgets('Home memuat saldo dan produk saat ditarik untuk refresh', (
     tester,
   ) async {
     AuthSession.current = const AuthUser(username: 'rani');
@@ -564,6 +564,7 @@ void main() {
     addTearDown(marketplace.close);
     var availablePoints = 1580;
     var overviewRequests = 0;
+    var productRequests = 0;
 
     await http.runWithClient(
       () async {
@@ -573,6 +574,18 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('1.580 poin'), findsOneWidget);
         expect(overviewRequests, 1);
+        expect(productRequests, 1);
+
+        availablePoints = 800;
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, 500),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('800 poin'), findsOneWidget);
+        expect(find.text('Produk terbaru'), findsOneWidget);
+        expect(overviewRequests, 2);
+        expect(productRequests, 2);
 
         await tester.tap(find.text('Reward'));
         await tester.pumpAndSettle();
@@ -582,13 +595,22 @@ void main() {
         await tester.tap(find.text('Home'));
         await tester.pumpAndSettle();
         expect(find.text('0 poin'), findsOneWidget);
-        expect(overviewRequests, 3);
+        expect(overviewRequests, 4);
       },
       () => MockClient((request) async {
         if (request.url.path == '/api/v1/rewards/overview/') {
           expect(request.headers['cookie'], 'sessionid=test-session');
           overviewRequests++;
           return _rewardsOverviewResponse(availablePoints);
+        }
+        if (request.url.path == '/api/v1/marketplace/products/' &&
+            ++productRequests > 1) {
+          return http.Response(
+            jsonEncode([
+              {'id': 1, 'name': 'Produk terbaru', 'price': 100000},
+            ]),
+            200,
+          );
         }
         return http.Response.fromStream(await marketplace.send(request));
       }),

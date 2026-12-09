@@ -5,6 +5,8 @@ import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
 import 'package:rebatik_mobile/screens/orders/my_orders_page.dart';
+import 'package:rebatik_mobile/screens/orders/widgets/order_type_tabs.dart';
+import 'package:rebatik_mobile/widgets/left_drawer.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../marketplace_style.dart';
@@ -20,7 +22,10 @@ enum _Filter { all, ongoing, completed, cancelled }
 // "Pesanan Saya" tab Marketplace. Tab Batik Custom membuka halaman
 // Pesanan Saya milik modul Batik Custom.
 class MarketplaceOrdersPage extends StatefulWidget {
-  const MarketplaceOrdersPage({super.key});
+  const MarketplaceOrdersPage({this.showDrawer = false, super.key});
+
+  // `true` bila dibuka dari drawer (hamburger).
+  final bool showDrawer;
 
   @override
   State<MarketplaceOrdersPage> createState() => _MarketplaceOrdersPageState();
@@ -68,9 +73,11 @@ class _MarketplaceOrdersPageState extends State<MarketplaceOrdersPage> {
   }
 
   void _openBatikCustom() {
-    Navigator.push(
+    Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const MyOrdersPage()),
+      MaterialPageRoute(
+        builder: (_) => MyOrdersPage(showDrawer: widget.showDrawer),
+      ),
     );
   }
 
@@ -81,10 +88,16 @@ class _MarketplaceOrdersPageState extends State<MarketplaceOrdersPage> {
         selected: ReBatikTab.marketplace,
       ),
       appBar: const RebatikHomeAppBar(subtitle: 'Pesanan Saya'),
+      drawer: widget.showDrawer
+          ? const LeftDrawer(active: DrawerDestination.myOrders)
+          : null,
       body: ReBatikPageBackground(
         child: Column(
           children: [
-            _TypeTabs(onBatikCustom: _openBatikCustom),
+            OrderTypeTabs(
+              selected: OrderType.marketplace,
+              onSelected: (_) => _openBatikCustom(),
+            ),
             Expanded(
               child: FutureBuilder<List<MarketplaceOrder>>(
                 future: _future,
@@ -166,98 +179,6 @@ class _MarketplaceOrdersPageState extends State<MarketplaceOrdersPage> {
 }
 
 // Pilihan jenis pesanan: Marketplace (halaman ini) atau Batik Custom.
-class _TypeTabs extends StatelessWidget {
-  const _TypeTabs({required this.onBatikCustom});
-
-  final VoidCallback onBatikCustom;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: MarketplaceColors.tabTrack,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.storyMahogany,
-                borderRadius: BorderRadius.circular(999),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.warmActiveShadow,
-                    blurRadius: 6,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: const _TabLabel(
-                icon: Icons.storefront_outlined,
-                label: 'Marketplace',
-                color: AppColors.navbarCream,
-              ),
-            ),
-          ),
-          Expanded(
-            child: InkWell(
-              onTap: onBatikCustom,
-              borderRadius: BorderRadius.circular(999),
-              child: const SizedBox(
-                height: 44,
-                child: _TabLabel(
-                  icon: Icons.brush_outlined,
-                  label: 'Batik Custom',
-                  color: AppColors.warmInk,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TabLabel extends StatelessWidget {
-  const _TabLabel({
-    required this.icon,
-    required this.label,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: 18, color: color),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            label,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _FilterBar extends StatelessWidget {
   const _FilterBar({
     required this.selected,

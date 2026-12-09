@@ -17,6 +17,7 @@ import '../screens/menu.dart';
 import '../screens/notifications/notification_store.dart';
 import '../screens/notifications/notifications_page.dart';
 import '../screens/orders/my_orders_page.dart';
+import '../screens/profile/profile_page.dart';
 import '../screens/rewards/rewards_page.dart';
 import '../screens/settings/account_settings_page.dart';
 import '../screens/upcycling/upcycling_page.dart';
@@ -661,18 +662,7 @@ class _ProfileCard extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             borderRadius: BorderRadius.circular(26),
-            onTap: () {
-              // Halaman profil belum ada: tutup drawer lalu beri tahu pengguna.
-              final messenger = ScaffoldMessenger.of(context);
-              Navigator.pop(context);
-              messenger
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  const SnackBar(
-                    content: Text('Halaman profil belum tersedia.'),
-                  ),
-                );
-            },
+            onTap: () => _pushFromDrawer(context, (_) => const ProfilePage()),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(

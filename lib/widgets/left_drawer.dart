@@ -16,7 +16,7 @@ import '../screens/marketplace/screens/product_list_page.dart';
 import '../screens/menu.dart';
 import '../screens/notifications/notification_store.dart';
 import '../screens/notifications/notifications_page.dart';
-import '../screens/orders/my_orders_page.dart';
+import '../screens/marketplace/screens/marketplace_orders_page.dart';
 import '../screens/profile/profile_page.dart';
 import '../screens/rewards/rewards_page.dart';
 import '../screens/settings/account_settings_page.dart';
@@ -225,7 +225,7 @@ class LeftDrawer extends StatelessWidget {
       'Pesanan Saya',
       Icons.inventory_2_outlined,
       DrawerDestination.myOrders,
-      (_) => const MyOrdersPage(showDrawer: true),
+      (_) => const MarketplaceOrdersPage(showDrawer: true),
     ),
     _item(
       context,

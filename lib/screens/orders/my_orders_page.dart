@@ -16,16 +16,18 @@ import '../batik_custom/models/custom_models.dart';
 import '../batik_custom/order_confirmation_page.dart';
 import '../batik_custom/services/batik_custom_service.dart';
 import '../batik_custom/widgets/cancel_order.dart';
+import '../marketplace/screens/marketplace_orders_page.dart';
 import '../marketplace/widgets/async_states.dart';
 import '../notifications/notification_store.dart';
 import 'order_stage.dart';
+import 'widgets/order_type_tabs.dart';
 
 const Color _ink = AppColors.warmInk;
 const Color _card = AppColors.warmSurface;
 
 enum _Filter { all, processing, shipped, completed, cancelled }
 
-// "Pesanan Saya": semua pesanan Batik Custom milik pengguna, dengan filter
+// "Pesanan Saya" tab Batik Custom: semua pesanan Batik Custom milik pengguna, dengan filter
 // status dan penanda tahap (dibuat, diproses, dikirim, selesai).
 class MyOrdersPage extends StatefulWidget {
   const MyOrdersPage({this.service, this.showDrawer = false, super.key});
@@ -125,7 +127,20 @@ class _MyOrdersPageState extends State<MyOrdersPage>
           ? const LeftDrawer(active: DrawerDestination.myOrders)
           : null,
       body: ReBatikPageBackground(
-        child: FutureBuilder<List<BatikOrder>>(
+        child: Column(
+          children: [
+            OrderTypeTabs(
+              selected: OrderType.batikCustom,
+              onSelected: (_) => Navigator.pushReplacement(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      MarketplaceOrdersPage(showDrawer: widget.showDrawer),
+                ),
+              ),
+            ),
+            Expanded(
+              child: FutureBuilder<List<BatikOrder>>(
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
@@ -204,6 +219,9 @@ class _MyOrdersPageState extends State<MyOrdersPage>
               ],
             );
           },
+              ),
+            ),
+          ],
         ),
       ),
     );

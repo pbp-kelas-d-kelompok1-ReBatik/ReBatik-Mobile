@@ -22,6 +22,7 @@ import '../screens/rewards/rewards_page.dart';
 import '../screens/settings/account_settings_page.dart';
 import '../screens/upcycling/upcycling_page.dart';
 import '../screens/impact_tracker/impact_tracker_page.dart';
+import '../screens/landing_page/landing_page.dart';
 
 // Halaman yang sedang aktif, supaya itemnya disorot di drawer.
 enum DrawerDestination {
@@ -35,6 +36,7 @@ enum DrawerDestination {
   dropOff,
   myOrders,
   impactTracker,
+  landingPage,
   none,
 }
 
@@ -192,6 +194,13 @@ class LeftDrawer extends StatelessWidget {
       DrawerDestination.impactTracker,
       (_) => const ImpactTrackerPage(),
     ),
+    _item(
+      context,
+      'Tentang ReBatik',
+      Icons.info_outline_rounded,
+      DrawerDestination.landingPage,
+      (_) => const LandingPage(),
+    ),
   ];
 
   List<Widget> _loggedInItems(BuildContext context) => [
@@ -273,6 +282,13 @@ class LeftDrawer extends StatelessWidget {
       Icons.bar_chart_rounded,
       DrawerDestination.impactTracker,
       (_) => const ImpactTrackerPage(),
+    ),
+    _item(
+      context,
+      'Tentang ReBatik',
+      Icons.info_outline_rounded,
+      DrawerDestination.landingPage,
+      (_) => const LandingPage(),
     ),
   ];
 

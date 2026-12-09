@@ -122,7 +122,7 @@ class _UpcyclingPageState extends State<UpcyclingPage> {
     BuildContext context,
     AsyncSnapshot<List<UpcyclingRequest>> snapshot,
   ) {
-    if (snapshot.connectionState != ConnectionState.done) {
+    if (snapshot.connectionState != ConnectionState.done && !snapshot.hasData) {
       return const Center(child: CircularProgressIndicator());
     }
     if (snapshot.hasError) {
@@ -178,6 +178,7 @@ class _UpcyclingPageState extends State<UpcyclingPage> {
       drawer: const LeftDrawer(active: DrawerDestination.upcycling),
       body: ReBatikPageBackground(
         child: RefreshIndicator(
+          color: AppColors.homeBrown,
           notificationPredicate: (notification) =>
               requests != null &&
               defaultScrollNotificationPredicate(notification),

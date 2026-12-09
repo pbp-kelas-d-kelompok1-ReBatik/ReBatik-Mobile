@@ -83,14 +83,19 @@ void main() {
     };
 
     var listCalls = 0;
+    var detailCalls = 0;
     final client = MockClient((request) async {
       expect(request.method, 'GET');
       expect(request.headers['cookie'], 'sessionid=test-session');
       if (request.url.path == path) {
         listCalls++;
+        final latest = {
+          ...summary,
+          if (listCalls > 2) 'product_name': 'Tas batik terbaru',
+        };
         return listCalls == 1
             ? http.Response('', 503)
-            : http.Response(jsonEncode([summary, completed, cancelled]), 200);
+            : http.Response(jsonEncode([latest, completed, cancelled]), 200);
       }
       expect(request.url.path, '$path$id/');
       return http.Response(
@@ -98,7 +103,7 @@ void main() {
           ...summary,
           'current_item_form_label': 'Celana',
           'has_batik_pattern_label': 'Ya, bermotif batik',
-          'fabric_dimensions': '1 x 2 m',
+          'fabric_dimensions': ++detailCalls == 1 ? '1 x 2 m' : '2 x 2 m',
           'fabric_delivery_method_label': 'Drop-off kain',
           'status_timeline': [
             {
@@ -168,6 +173,11 @@ void main() {
       expect(find.text('Dompet'), findsNothing);
       expect(listCalls, 2);
 
+      await _pullToRefresh(tester);
+      expect(listCalls, 3);
+      expect(find.text('Tas batik terbaru'), findsOneWidget);
+      expect(find.text('Dompet'), findsNothing);
+
       final detail = find.text('Lihat Detail');
       expect(
         tester.getTopLeft(find.text('Dalam Produksi')).dy,
@@ -186,10 +196,14 @@ void main() {
       expect(find.text('1 x 2 m'), findsOneWidget);
       expect(find.text('2 produk'), findsOneWidget);
       expect(find.text('Diajukan'), findsOneWidget);
+      await _pullToRefresh(tester);
+      expect(detailCalls, 2);
+      expect(find.text('2 x 2 m'), findsOneWidget);
+      expect(find.text('1 x 2 m'), findsNothing);
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(find.text('Tas batik'), findsOneWidget);
+      expect(find.text('Tas batik terbaru'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       tester.view.physicalSize = const Size(640, 700);
@@ -599,4 +613,16 @@ void main() {
       }, () => client);
     },
   );
+}
+
+Future<void> _pullToRefresh(WidgetTester tester) async {
+  final list = find.byType(ListView);
+  final scrollable = find.descendant(
+    of: list,
+    matching: find.byType(Scrollable),
+  );
+  tester.state<ScrollableState>(scrollable.first).position.jumpTo(0);
+  await tester.pumpAndSettle();
+  await tester.drag(list, const Offset(0, 500));
+  await tester.pumpAndSettle();
 }

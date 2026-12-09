@@ -1,14 +1,18 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-// Alamat server Django ReBatik dari konfigurasi build.
+// Alamat server Django ReBatik.
 class ApiConfig {
-  static const _configuredUrl = String.fromEnvironment('API_BASE_URL');
+  static const _configuredUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://alisa-selvia-rebatik.pws.cs.ui.ac.id',
+  );
+
   static Uri? _testBase;
   static Uri? _parsedBase;
 
   static Uri get _base => _testBase ?? (_parsedBase ??= _parseBase());
 
-  /// Hanya untuk tes: dipakai agar `flutter test` jalan tanpa `--dart-define`.
+  /// Khusus untuk pengujian.
   @visibleForTesting
   static void useTestBase(String? url) =>
       _testBase = url == null ? null : Uri.parse(url);
@@ -17,6 +21,7 @@ class ApiConfig {
 
   static Uri _parseBase() {
     final url = Uri.tryParse(_configuredUrl.trim());
+
     if (url == null ||
         (url.scheme != 'https' && url.scheme != 'http') ||
         url.host.isEmpty ||
@@ -26,6 +31,7 @@ class ApiConfig {
         url.hasFragment) {
       throw const ApiConfigurationException();
     }
+
     return url;
   }
 
@@ -34,7 +40,9 @@ class ApiConfig {
       for (final entry in (query ?? const <String, String>{}).entries)
         if (entry.value.isNotEmpty) entry.key: entry.value,
     };
-    return _base.resolve(path)
+
+    return _base
+        .resolve(path)
         .replace(queryParameters: cleanQuery.isEmpty ? null : cleanQuery);
   }
 }

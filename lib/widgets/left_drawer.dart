@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_assets.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_fonts.dart';
-import '../core/widgets/coming_soon_page.dart';
 import '../screens/auth/login_page.dart';
 import '../screens/auth/register_page.dart';
 import '../screens/auth/services/auth_service.dart';
@@ -21,6 +20,7 @@ import '../screens/orders/my_orders_page.dart';
 import '../screens/rewards/rewards_page.dart';
 import '../screens/settings/account_settings_page.dart';
 import '../screens/upcycling/upcycling_page.dart';
+import '../screens/impact_tracker/impact_tracker_page.dart';
 
 // Halaman yang sedang aktif, supaya itemnya disorot di drawer.
 enum DrawerDestination {
@@ -33,6 +33,7 @@ enum DrawerDestination {
   marketplace,
   dropOff,
   myOrders,
+  impactTracker,
   none,
 }
 
@@ -187,8 +188,8 @@ class LeftDrawer extends StatelessWidget {
       context,
       'Impact Tracker',
       Icons.bar_chart_rounded,
-      DrawerDestination.none,
-      (_) => const ComingSoonPage(title: 'Impact Tracker'),
+      DrawerDestination.impactTracker,
+      (_) => const ImpactTrackerPage(),
     ),
   ];
 
@@ -269,8 +270,8 @@ class LeftDrawer extends StatelessWidget {
       context,
       'Impact Tracker',
       Icons.bar_chart_rounded,
-      DrawerDestination.none,
-      (_) => const ComingSoonPage(title: 'Impact Tracker'),
+      DrawerDestination.impactTracker,
+      (_) => const ImpactTrackerPage(),
     ),
   ];
 
@@ -884,7 +885,10 @@ class _AuthPill extends StatelessWidget {
             ? const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [AppColors.drawerButtonStart, AppColors.drawerButtonEnd],
+                colors: [
+                  AppColors.drawerButtonStart,
+                  AppColors.drawerButtonEnd,
+                ],
               )
             : null,
         color: filled ? null : AppColors.raisedSurface,

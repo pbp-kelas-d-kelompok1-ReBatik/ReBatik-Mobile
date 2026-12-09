@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/rebatik_scaffold.dart';
@@ -11,6 +10,7 @@ import 'models/custom_models.dart';
 import 'models/payment_methods.dart';
 import 'order_confirmation_page.dart';
 import 'widgets/custom_widgets.dart';
+import 'widgets/order_summary.dart';
 
 const _days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 const _months = [
@@ -133,7 +133,10 @@ class _PaymentInstructionPageState extends State<PaymentInstructionPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          _successCard(order),
+          OrderSummaryCard(
+            order: order,
+            onCopyCode: () => _copy(order.code),
+          ),
           _totalCard(order),
           _methodCard(),
           _stepsCard(total),
@@ -178,88 +181,6 @@ class _PaymentInstructionPageState extends State<PaymentInstructionPage> {
       ),
     ],
   );
-
-  Widget _successCard(BatikOrder order) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.fromLTRB(8, 12, 12, 12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFBE9C8), AppColors.creamLight],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Image.asset(AppAssets.happyMascot, height: 96),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.check_circle, color: AppColors.homeGold),
-                    SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'Pesanan Berhasil Dibuat!',
-                        style: TextStyle(
-                          color: AppColors.homeBrownDark,
-                          fontFamily: AppFonts.garamond,
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Nomor Pesanan',
-                  style: TextStyle(color: AppColors.brownMuted, fontSize: 12.5),
-                ),
-                const SizedBox(height: 4),
-                InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () => _copy(order.code),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.copy_rounded,
-                          size: 16,
-                          color: AppColors.homeBrown,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          order.code,
-                          style: const TextStyle(
-                            color: AppColors.homeBrownDark,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _line(String label, String value, {Color? color}) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 3),

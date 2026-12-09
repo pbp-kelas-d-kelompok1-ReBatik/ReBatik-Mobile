@@ -10,7 +10,7 @@ menjadi karya baru bernuansa batik Nusantara.
 ![Django REST Framework](https://img.shields.io/badge/Django_REST-092E20?logo=django&logoColor=white)
 ![Material 3](https://img.shields.io/badge/Material_3-teal)
 
-[Tentang](#tentang) · [Modul](#modul) · [Alur Pengguna](#alur-pengguna) · [Arsitektur](#arsitektur) · [API](#referensi-api) · [Menjalankan](#menjalankan) · [Tim](#tim) · [Troubleshooting](#troubleshooting--masalah-umum)
+[Tentang](#tentang) · [Modul](#modul) · [Alur Pengguna](#alur-pengguna) · [Arsitektur](#arsitektur) · [API](#referensi-api) · [Menjalankan](#menjalankan) · [Tim](#tim) · [Troubleshooting](#troubleshooting--masalah-umum) · [AI Disclosure](#ai-disclosure-pengungkapan-penggunaan-ai)
 
 </div>
 
@@ -377,6 +377,52 @@ dengan konfigurasi signing proyek.
 | `Some Android licenses not accepted` | Lisensi komponen SDK Android belum disetujui. | Jalankan `flutter doctor --android-licenses` di terminal dan ketik `y` pada setiap pertanyaan. |
 | `Visual Studio not installed` | Deteksi toolchain Windows C++. | Boleh diabaikan dengan aman jika target eksekusi adalah Android atau Web (Google Chrome). |
 | Proses `flutter run` terhenti lama pada *Running Gradle task ‘assembleDebug’…* | Pertama kali mengunduh file wrapper Gradle dan dependensi Android. | Biarkan proses selesai atau pakai perintah Chrome di bagian Menjalankan untuk mengecek tampilan. |
+
+## AI Disclosure (Pengungkapan Penggunaan AI)
+
+### 1. Alat AI yang Digunakan
+
+Tim menggunakan AI untuk membantu perancangan, implementasi, debugging, dan dokumentasi
+ReBatik Mobile.
+
+| Alat | Penggunaan |
+|---|---|
+| ChatGPT dan Codex (OpenAI) | Membantu memahami kode Dart dan Flutter, menyusun dan mengubah komponen, meninjau integrasi API Django, menganalisis error, dan menyiapkan tes. |
+| Claude (Anthropic) | Membantu mengeksplorasi ide UI/UX dan susunan komponen halaman, termasuk Impact Tracker. |
+
+### 2. Bentuk Penggunaan AI dalam Pengembangan
+
+- **Desain antarmuka.** Membahas alur pengguna dan menyesuaikan rancangan Figma dengan ukuran layar ponsel.
+- **Pengembangan Flutter.** Membantu implementasi widget, navigasi, pengelolaan state, validasi formulir, serta tampilan saat data dimuat atau gagal dimuat.
+- **Integrasi API.** Membantu mencocokkan route, metode HTTP, dan bentuk respons di Flutter dengan kode backend Django.
+- **Debugging dan dokumentasi.** Membantu menelusuri masalah berdasarkan log Flutter dan Gradle, serta menyusun petunjuk menjalankan aplikasi dan referensi API.
+
+### 3. Strategi Penyusunan Prompt
+
+Tim biasanya memberikan konteks seperti potongan kode, struktur folder, desain Figma, tangkapan layar,
+atau pesan error. Permintaan dibuat per bagian dengan hasil yang diharapkan, misalnya memperbaiki
+layout pada layar sempit atau mencocokkan data voucher dengan respons API. Setelah dicoba, prompt
+disesuaikan berdasarkan hasil tampilan, perilaku fitur, atau temuan pengujian.
+
+### 4. Keterbatasan AI dan Penyesuaian Manual
+
+Saran AI terkadang memakai nama widget, route, atau field yang berbeda dari implementasi ReBatik.
+Tim mencocokkannya dengan komponen, tema, aset, dan endpoint yang tersedia. Tampilan juga perlu
+dilihat langsung karena panjang teks, ukuran layar, dan perilaku scroll dapat berbeda dari rancangan.
+Untuk masalah build dan integrasi, tim memeriksa kembali log, dependensi, dan konfigurasi perangkat.
+
+### 5. Verifikasi dan Pengujian
+
+Pemeriksaan dipilih sesuai perubahan. Tim menggunakan `flutter analyze` untuk analisis statis dan
+`flutter test` untuk tes widget serta layanan dengan respons API tiruan. Tampilan dan interaksi juga
+dicoba dengan menjalankan aplikasi di perangkat atau Chrome sesuai target fitur. Hasil tes dengan
+respons tiruan mencakup perilaku klien. Login Google dan integrasi server bergantung pada konfigurasi
+lingkungan yang digunakan saat pengujian.
+
+### 6. Transparansi dan Tanggung Jawab Pengembangan
+
+Tim meninjau, menyesuaikan, dan menguji perubahan yang dibantu AI. Keputusan akhir tentang desain,
+fungsionalitas, integrasi, dan perubahan yang masuk ke repo menjadi tanggung jawab tim pengembang.
 
 ## Tautan
 

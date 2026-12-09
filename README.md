@@ -69,7 +69,7 @@ limbah tekstil.
 | Ausy Dhafa Adhitama | 2406417954 | Modul 1: Landing Page & Profil |
 | Alisa Selvia Saharani | 2506618433 | Modul 2: Batik Custom & Batik Story, autentikasi, navbar, notifikasi, pengaturan |
 | Ahyan Timuardi | 2506547203 | Modul 3: Marketplace & Drop-Off Point |
-| Rani Faizah A | 2506624013 | Modul 4: Donasi Kain/Pakaian & Impact Tracker + Editing Video|
+| Rani Faizah A | 2506624013 | Modul 4: Donasi Kain/Pakaian & Impact Tracker + Editing Video |
 | M. Rezky Syahputra | 2506614006 | Modul 5: Upcycling Request dan Points & Rewards |
 
 ## Modul
@@ -127,11 +127,12 @@ menyangkut operasional platform.
 
 | Aksi | Guest | Eco-Member |
 |------|:-----:|:----------:|
-| Membaca Landing Page, Impact Tracker, dan Batik Story | ✓ | ✓ |
+| Membaca Landing Page dan melihat daftar Batik Story | ✓ | ✓ |
+| Membuka isi Batik Story dan menyukai motif | | ✓ |
+| Melihat Impact Tracker (ringkasan umum) | ✓ | ✓ |
 | Melihat Drop-Off Point dan menjelajahi Marketplace | ✓ | ✓ |
-| Merancang Batik Custom | ✓ | ✓ |
-| Menyimpan desain dan memesan Batik Custom | | ✓ |
-| Membeli produk dan melacak pesanan | | ✓ |
+| Merancang, menyimpan, dan memesan Batik Custom | | ✓ |
+| Membeli produk, memakai keranjang, dan melacak pesanan | | ✓ |
 | Mendonasikan kain atau pakaian | | ✓ |
 | Mengajukan dan memantau upcycling | | ✓ |
 | Mengumpulkan dan menukar poin | | ✓ |

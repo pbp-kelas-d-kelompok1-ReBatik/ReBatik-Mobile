@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/images/readme/coverReadMe.png" alt="ReBatik Mobile" width="100%">
-</p>
-
 <div align="center">
 
 # ReBatik Mobile

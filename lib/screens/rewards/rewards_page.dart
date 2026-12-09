@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/rebatik_app_bar.dart';
+import '../../core/widgets/rebatik_home_app_bar.dart';
 import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/left_drawer.dart';
 import '../auth/login_page.dart';
@@ -301,7 +301,7 @@ class _RewardsPageState extends State<RewardsPage> {
         isTabRoot: true,
       ),
       backgroundColor: Colors.transparent,
-      appBar: rebatikAppBar('Points & Rewards', showMenu: true),
+      appBar: const RebatikHomeAppBar(subtitle: 'Points & Rewards'),
       drawer: const LeftDrawer(active: DrawerDestination.rewards),
       body: ReBatikPageBackground(
         child: RefreshIndicator(

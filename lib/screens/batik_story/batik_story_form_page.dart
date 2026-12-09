@@ -4,7 +4,7 @@ import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/primary_action_button.dart';
-import '../../core/widgets/rebatik_app_bar.dart';
+import '../../core/widgets/rebatik_home_app_bar.dart';
 import '../../core/widgets/rebatik_page_background.dart';
 import 'models/story_motif.dart';
 import 'services/batik_story_service.dart';
@@ -189,8 +189,8 @@ class _BatikStoryFormPageState extends State<BatikStoryFormPage> {
       child: Scaffold(
         bottomNavigationBar: const ReBatikBottomNav(selected: ReBatikTab.story),
         backgroundColor: Colors.transparent,
-        appBar: rebatikAppBar(
-          _isEdit ? 'Edit Cerita Batik' : 'Tambah Motif Batik',
+        appBar: RebatikHomeAppBar(
+          subtitle: _isEdit ? 'Edit Batik Story' : 'Tambah Motif Batik',
         ),
         body: ReBatikPageBackground(
           child: SingleChildScrollView(
@@ -224,7 +224,7 @@ class _BatikStoryFormPageState extends State<BatikStoryFormPage> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      _isEdit ? 'Edit Cerita Batik' : 'Tambah Motif Batik',
+                      _isEdit ? 'Edit Batik Story' : 'Tambah Motif Batik',
                       style: const TextStyle(
                         fontFamily: AppFonts.garamond,
                         fontSize: 30,

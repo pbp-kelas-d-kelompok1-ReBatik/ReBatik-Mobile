@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/rebatik_bottom_nav.dart';
 import '../constants/app_assets.dart';
-import 'rebatik_app_bar.dart';
+import 'rebatik_home_app_bar.dart';
 import 'rebatik_page_background.dart';
 
 // Template halaman bersama yang berperan seperti `base.html` pada web ReBatik.
@@ -13,8 +13,6 @@ class ReBatikScaffold extends StatelessWidget {
     this.actions,
     this.floatingActionButton,
     this.bottomNavigationBar,
-    this.showBackButton = true,
-    this.showLogo = true,
     this.resizeToAvoidBottomInset = true,
     this.topRightOrnament = false,
     super.key,
@@ -35,12 +33,6 @@ class ReBatikScaffold extends StatelessWidget {
   // Slot navigasi bawah yang dapat diisi setelah pola navigasi disepakati.
   final Widget? bottomNavigationBar;
 
-  // Menampilkan tombol kembali yang memanggil `Navigator.maybePop`.
-  final bool showBackButton;
-
-  // Menampilkan logo ReBatik sebelum judul halaman.
-  final bool showLogo;
-
   // Mengikuti perilaku Scaffold ketika keyboard muncul.
   final bool resizeToAvoidBottomInset;
 
@@ -51,20 +43,7 @@ class ReBatikScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaffold = Scaffold(
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-      appBar: rebatikAppBar(
-        title,
-        automaticallyImplyLeading: false,
-        leading: showBackButton
-            ? IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                tooltip: 'Kembali',
-                icon: const Icon(Icons.arrow_back),
-              )
-            : null,
-        titleSpacing: showBackButton ? 0 : 16,
-        showLogo: showLogo,
-        actions: actions,
-      ),
+      appBar: RebatikHomeAppBar(subtitle: title, actions: actions ?? const []),
       body: ReBatikPageBackground(
         child: SafeArea(top: false, child: body),
       ),

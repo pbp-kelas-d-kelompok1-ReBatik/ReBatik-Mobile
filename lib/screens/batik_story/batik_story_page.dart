@@ -265,7 +265,6 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       backgroundColor: AppColors.storyMahogany,
       appBar: storyAppBar(
         title: 'Batik Story',
-        showFlowerMark: true,
         showMenu: true,
         actions: [
           ValueListenableBuilder<int>(
@@ -275,7 +274,6 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
               onPressed: () => _showMessage('Notifikasi segera hadir.'),
             ),
           ),
-          const SizedBox(width: 6),
         ],
       ),
       drawer: const LeftDrawer(active: DrawerDestination.batikStory),

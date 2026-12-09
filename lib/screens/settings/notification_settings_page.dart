@@ -61,7 +61,10 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
       bottomNavigationBar: const ReBatikBottomNav(),
       backgroundColor: AppColors.storyMahogany,
       // Sudah di sini, lonceng gak pindah.
-      appBar: RebatikHomeAppBar(onBellTap: () {}),
+      appBar: RebatikHomeAppBar(
+        subtitle: 'Pengaturan Notifikasi',
+        onBellTap: () {},
+      ),
       body: SettingsSheet(
         bottom: SafeArea(
           top: false,

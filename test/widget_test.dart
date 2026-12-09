@@ -343,9 +343,14 @@ void main() {
     expect(find.text('Selamat Datang di'), findsOneWidget);
 
     final menu = find.byTooltip('Open navigation menu');
+    final logo = find.byType(RebatikLogoBadge);
+    final homeLogoPosition = tester.getCenter(logo);
+    final homeMenuPosition = tester.getCenter(menu);
+    final homeBellPosition = tester.getCenter(find.byTooltip('Notifikasi'));
+    expect(find.widgetWithText(AppBar, 'ReBatik'), findsOneWidget);
     expect(
-      tester.getCenter(menu).dx,
-      lessThan(tester.getCenter(find.byTooltip('Notifikasi')).dx),
+      homeMenuPosition.dx,
+      lessThan(homeBellPosition.dx),
     );
     await tester.tap(menu);
     await tester.pumpAndSettle();
@@ -354,7 +359,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsNothing);
 
-    for (final title in ['Points & Rewards', 'Marketplace', 'Drop-Off Point']) {
+    for (final title in [
+      'Batik Story',
+      'Points & Rewards',
+      'Marketplace',
+      'Drop-Off Point',
+    ]) {
       await tester.tap(find.byTooltip('Open navigation menu'));
       await tester.pumpAndSettle();
       final drawer = find.byType(Drawer);
@@ -371,10 +381,14 @@ void main() {
       expect(appBarFinder, findsOneWidget);
       final appBar = tester.widget<AppBar>(appBarFinder);
       expect(appBar.toolbarHeight, kRebatikToolbarHeight);
-      expect(
-        find.descendant(of: appBarFinder, matching: find.byType(RebatikLogoBadge)),
-        findsOneWidget,
-      );
+      expect(tester.getSize(logo), const Size.square(kRebatikLogoSize));
+      expect(tester.getCenter(logo), homeLogoPosition);
+      expect(tester.getCenter(menu), homeMenuPosition);
+      expect(find.widgetWithText(AppBar, 'ReBatik'), findsNothing);
+      final bell = find.byTooltip('Notifikasi');
+      if (bell.evaluate().isNotEmpty) {
+        expect(tester.getCenter(bell), homeBellPosition);
+      }
       expect(appBar.backgroundColor, AppColors.storyMahogany);
       expect(appBar.foregroundColor, AppColors.navbarCream);
       expect(

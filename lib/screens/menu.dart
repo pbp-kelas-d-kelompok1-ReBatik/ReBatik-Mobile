@@ -32,6 +32,7 @@ import 'rewards/rewards_page.dart';
 import 'rewards/services/rewards_service.dart';
 import 'rewards/utils/rewards_format.dart';
 import 'upcycling/upcycling_page.dart';
+import 'profile/profile_page.dart';
 
 part 'home/guest_home.dart';
 part 'home/member_home.dart';
@@ -176,7 +177,10 @@ class _ReBatikPageState extends State<ReBatikPage> {
           }
         },
         onProfile: _homeAction(
-          username == null ? signIn : widget.onProfile,
+          username == null
+              ? signIn
+              : (widget.onProfile ??
+                    () => _openPage(context, const ProfilePage())),
           'Profil',
         ),
       ),

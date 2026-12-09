@@ -187,8 +187,10 @@ Konten pengenalan pada beranda berasal dari widget Flutter. Home Eco-Member meng
 | Metode | Endpoint | Fungsi |
 |---|---|---|
 | GET, POST, PATCH | `/api/v1/profile/` | Melihat profil sendiri (`GET`), membuat profil (`POST`), atau memperbarui sebagian datanya (`PATCH`). |
+| GET | `/api/v1/profile/overview/` | Mengambil informasi akun, profil, ringkasan aktivitas, dan riwayat terbaru pengguna. |
 
-API profil tersedia di backend. Halaman Profil mobile masih dalam pengembangan.
+Halaman Profil mobile menampilkan informasi akun, ringkasan aktivitas, dan riwayat pengguna. Pengguna juga dapat melengkapi atau memperbarui profil beserta foto profilnya.
+
 [Rute API Profil](https://github.com/pbp-kelas-d-kelompok1-ReBatik/ReBatik/blob/main/profiles/api_urls.py)
 
 ### Modul 2 — Batik Custom & Batik Story (Alisa Selvia Saharani)

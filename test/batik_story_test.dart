@@ -369,7 +369,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Masuk dulu untuk membaca cerita batik.'),
+        find.text('Masuk dulu untuk membaca Batik Story.'),
         findsOneWidget,
       );
       expect(find.text('Makna'), findsNothing);
@@ -408,6 +408,58 @@ void main() {
 
       expect(find.text('Simbol perjuangan.'), findsNWidgets(2));
       expect(find.text('Motif klasik keraton.'), findsNothing);
+    });
+  });
+
+  group('Pop up waktu baca', () {
+    Finder popupImage() => find.byWidgetPredicate(
+      (w) =>
+          w is Image &&
+          w.image is AssetImage &&
+          (w.image as AssetImage).assetName.contains('reading-popup'),
+    );
+
+    Future<void> openDetail(WidgetTester tester) async {
+      _loginAs();
+      _tallScreen(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BatikStoryPage(
+            service: BatikStoryService(client: _fakeServer([])),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Baca Cerita').first);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('belum muncul sebelum 2 menit', (tester) async {
+      await openDetail(tester);
+
+      await tester.pump(const Duration(seconds: 119));
+
+      expect(popupImage(), findsNothing);
+    });
+
+    testWidgets('muncul setelah 2 menit, bisa ditutup, dan hanya sekali', (
+      tester,
+    ) async {
+      await openDetail(tester);
+
+      await tester.pump(const Duration(minutes: 2));
+      await tester.pumpAndSettle();
+      expect(popupImage(), findsOneWidget);
+
+      // Tombol "Tutup" ada di bawah tengah gambar.
+      final rect = tester.getRect(popupImage());
+      await tester.tapAt(Offset(rect.center.dx, rect.top + rect.height * 0.93));
+      await tester.pumpAndSettle();
+      expect(popupImage(), findsNothing);
+
+      await tester.pump(const Duration(minutes: 3));
+      await tester.pumpAndSettle();
+      expect(popupImage(), findsNothing);
     });
   });
 

@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/rebatik_bottom_nav.dart';
 import '../constants/app_assets.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_fonts.dart';
-import '../theme/app_gradients.dart';
-import 'rebatik_backdrop.dart';
+import 'rebatik_home_app_bar.dart';
+import 'rebatik_page_background.dart';
 
 // Template halaman bersama yang berperan seperti `base.html` pada web ReBatik.
 class ReBatikScaffold extends StatelessWidget {
@@ -15,10 +13,7 @@ class ReBatikScaffold extends StatelessWidget {
     this.actions,
     this.floatingActionButton,
     this.bottomNavigationBar,
-    this.showBackButton = true,
-    this.showLogo = true,
     this.resizeToAvoidBottomInset = true,
-    this.brandLabel,
     this.topRightOrnament = false,
     super.key,
   });
@@ -38,18 +33,8 @@ class ReBatikScaffold extends StatelessWidget {
   // Slot navigasi bawah yang dapat diisi setelah pola navigasi disepakati.
   final Widget? bottomNavigationBar;
 
-  // Menampilkan tombol kembali yang memanggil `Navigator.maybePop`.
-  final bool showBackButton;
-
-  // Menampilkan logo ReBatik sebelum judul halaman.
-  final bool showLogo;
-
   // Mengikuti perilaku Scaffold ketika keyboard muncul.
   final bool resizeToAvoidBottomInset;
-
-  // Bila diisi, AppBar menampilkan nama merek miring ini di atas [title]
-  // (gaya "ReBatik / Batik Custom"); bila kosong hanya [title] yang tampil.
-  final String? brandLabel;
 
   // Menggambar bunga emas di pojok kanan atas layar, menimpa AppBar dan isi
   final bool topRightOrnament;
@@ -58,83 +43,8 @@ class ReBatikScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaffold = Scaffold(
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: showBackButton
-            ? IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                tooltip: 'Kembali',
-                icon: const Icon(Icons.arrow_back),
-              )
-            : null,
-        titleSpacing: showBackButton ? 0 : 16,
-        flexibleSpace: const DecoratedBox(
-          decoration: BoxDecoration(gradient: AppGradients.navbar),
-        ),
-        title: Row(
-          children: [
-            if (showLogo) ...[
-              Container(
-                width: 36,
-                height: 36,
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  color: AppColors.navbarCream,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.navbarGold),
-                ),
-                child: Image.asset(AppAssets.logo),
-              ),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              child: brandLabel == null
-                  ? Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.navbarText,
-                        fontFamily: AppFonts.garamond,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          brandLabel!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.navbarText,
-                            fontFamily: AppFonts.garamond,
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            fontStyle: FontStyle.italic,
-                            height: 1.05,
-                          ),
-                        ),
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.navbarText,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
-          ],
-        ),
-        actions: actions,
-      ),
-      body: ReBatikBackdrop(
+      appBar: RebatikHomeAppBar(subtitle: title, actions: actions ?? const []),
+      body: ReBatikPageBackground(
         child: SafeArea(top: false, child: body),
       ),
       floatingActionButton: floatingActionButton,

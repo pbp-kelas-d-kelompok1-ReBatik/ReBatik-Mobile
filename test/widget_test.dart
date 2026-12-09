@@ -10,17 +10,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rebatik_mobile/main.dart';
 import 'package:rebatik_mobile/core/constants/app_assets.dart';
+import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/theme/app_gradients.dart';
 import 'package:rebatik_mobile/core/theme/app_theme.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_logo_badge.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
+import 'package:rebatik_mobile/core/widgets/story_ornament.dart';
 import 'package:rebatik_mobile/screens/menu.dart';
 import 'package:rebatik_mobile/screens/auth/login_page.dart';
 import 'package:rebatik_mobile/screens/auth/register_page.dart';
 import 'package:rebatik_mobile/screens/auth/services/auth_service.dart';
-import 'package:rebatik_mobile/screens/marketplace/marketplace_style.dart';
+import 'package:rebatik_mobile/screens/marketplace/marketplace_style.dart'
+    show formatRupiah;
 import 'package:rebatik_mobile/screens/marketplace/models/dropoff_point.dart';
 import 'package:rebatik_mobile/screens/marketplace/models/product.dart';
+import 'package:rebatik_mobile/screens/marketplace/screens/cart_page.dart';
 import 'package:rebatik_mobile/screens/notifications/notifications_page.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
@@ -76,10 +81,25 @@ http.Client _marketplaceClient() => MockClient((request) async {
       return http.Response(jsonEncode(product(1)), 200);
     case '/api/v1/marketplace/products/10/':
       return http.Response(jsonEncode(product(10)), 200);
+    case '/api/v1/rewards/overview/':
+      return _rewardsOverviewResponse(158);
     default:
       throw StateError('Unexpected request: ${request.url.path}');
   }
 });
+
+http.Response _rewardsOverviewResponse(int points) => http.Response(
+  jsonEncode({
+    'available_points': points,
+    'lifetime_points': 1900,
+    'current_level': 'Penenun Pemula',
+    'next_level': 'Penenun Mahir',
+    'level_progress': 1900,
+    'level_target': 2000,
+    'level_progress_percent': 95,
+  }),
+  200,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -110,8 +130,13 @@ void main() {
         expect(find.text('Selamat Datang di'), findsOneWidget);
         expect(find.text('Sign Up').hitTestable(), findsOneWidget);
         expect(find.bySemanticsLabel('Kapy, maskot ReBatik'), findsOneWidget);
+        expect(find.byTooltip('Keranjang').hitTestable(), findsOneWidget);
+        expect(find.byTooltip('Notifikasi').hitTestable(), findsOneWidget);
         final navigation = find.text('Marketplace');
         final navigationPosition = tester.getCenter(navigation);
+        final sheet = find.byType(ReBatikPageBackground);
+        final sheetTop = tester.getTopLeft(sheet).dy;
+        expect(sheetTop, tester.getBottomLeft(find.byType(AppBar)).dy);
         final homeScrollView = find.byWidgetPredicate(
           (widget) =>
               widget is SingleChildScrollView &&
@@ -126,10 +151,11 @@ void main() {
             (widget) =>
                 widget is DecoratedBox &&
                 widget.decoration ==
-                    const BoxDecoration(gradient: AppGradients.hero),
+                    const BoxDecoration(gradient: AppGradients.storySheet),
           ),
         );
         final guestBackdropTop = tester.getTopLeft(backdrop).dy;
+        expect(guestBackdropTop, sheetTop + 18);
         await tester.drag(
           find.text('Selamat Datang di'),
           const Offset(0, -180),
@@ -137,6 +163,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(scroll.offset, greaterThan(0));
+        expect(tester.getTopLeft(sheet).dy, sheetTop);
         expect(
           tester.getTopLeft(backdrop).dy,
           closeTo(guestBackdropTop - scroll.offset, 0.01),
@@ -288,6 +315,13 @@ void main() {
       await openTab(tab);
     }
 
+    // Katalog diawali hero, jadi kartu produk perlu di-scroll ke tengah
+    // layar dulu (tidak tertutup header pencarian yang menempel).
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Produk 1').first),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Produk 1').hitTestable().first);
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Detail Produk'), findsOneWidget);
@@ -309,9 +343,14 @@ void main() {
     expect(find.text('Selamat Datang di'), findsOneWidget);
 
     final menu = find.byTooltip('Open navigation menu');
+    final logo = find.byType(RebatikLogoBadge);
+    final homeLogoPosition = tester.getCenter(logo);
+    final homeMenuPosition = tester.getCenter(menu);
+    final homeBellPosition = tester.getCenter(find.byTooltip('Notifikasi'));
+    expect(find.widgetWithText(AppBar, 'ReBatik'), findsOneWidget);
     expect(
-      tester.getCenter(menu).dx,
-      lessThan(tester.getCenter(find.byTooltip('Notifikasi')).dx),
+      homeMenuPosition.dx,
+      lessThan(homeBellPosition.dx),
     );
     await tester.tap(menu);
     await tester.pumpAndSettle();
@@ -320,7 +359,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsNothing);
 
-    for (final title in ['Points & Rewards', 'Marketplace', 'Drop-Off Point']) {
+    for (final title in [
+      'Batik Story',
+      'Points & Rewards',
+      'Marketplace',
+      'Drop-Off Point',
+    ]) {
       await tester.tap(find.byTooltip('Open navigation menu'));
       await tester.pumpAndSettle();
       final drawer = find.byType(Drawer);
@@ -333,8 +377,45 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(item);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, title), findsOneWidget);
-      expect(find.byType(ReBatikBackdrop), findsOneWidget);
+      final appBarFinder = find.widgetWithText(AppBar, title);
+      expect(appBarFinder, findsOneWidget);
+      final appBar = tester.widget<AppBar>(appBarFinder);
+      expect(appBar.toolbarHeight, kRebatikToolbarHeight);
+      expect(tester.getSize(logo), const Size.square(kRebatikLogoSize));
+      expect(tester.getCenter(logo), homeLogoPosition);
+      expect(tester.getCenter(menu), homeMenuPosition);
+      expect(find.widgetWithText(AppBar, 'ReBatik'), findsNothing);
+      final bell = find.byTooltip('Notifikasi');
+      if (bell.evaluate().isNotEmpty) {
+        expect(tester.getCenter(bell), homeBellPosition);
+      }
+      expect(appBar.backgroundColor, AppColors.storyMahogany);
+      expect(appBar.foregroundColor, AppColors.navbarCream);
+      expect(
+        find.descendant(of: appBarFinder, matching: find.byType(StoryOrnament)),
+        findsOneWidget,
+      );
+      final pageBackground = find.byType(ReBatikPageBackground);
+      expect(pageBackground, findsOneWidget);
+      expect(
+        tester.getTopLeft(pageBackground).dy,
+        tester.getBottomLeft(appBarFinder).dy,
+      );
+      final cornerBacking = find.descendant(
+        of: pageBackground,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is ColoredBox &&
+              widget.color == appBar.backgroundColor &&
+              widget.child is ClipRRect,
+        ),
+      );
+      expect(cornerBacking, findsOneWidget);
+      final clip = tester.widget<ColoredBox>(cornerBacking).child! as ClipRRect;
+      expect(
+        clip.borderRadius,
+        const BorderRadius.vertical(top: Radius.circular(30)),
+      );
     }
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
@@ -348,6 +429,7 @@ void main() {
   ) async {
     AuthSession.clear();
     await tester.pumpWidget(const MyApp(showSplash: false));
+    expect(find.byType(ReBatikPageBackground), findsNothing);
     final background = find.image(const AssetImage(AppAssets.bgSignIn));
     expect(tester.widget<Image>(background).fit, BoxFit.cover);
     expect(tester.widget<Image>(background).alignment, Alignment.topCenter);
@@ -437,6 +519,14 @@ void main() {
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byTooltip('Keranjang'));
+      await tester.pumpAndSettle();
+      expect(find.text('Masuk dulu untuk melihat keranjang.'), findsOneWidget);
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+          .hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byTooltip('Notifikasi'));
       await tester.pumpAndSettle();
       expect(find.byType(LoginPage), findsOneWidget);
@@ -446,6 +536,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(AuthSession.current?.username, 'rani');
       expect(find.text('Halo, rani!'), findsOneWidget);
+      expect(find.text('158 poin'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Keranjang'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CartPage), findsOneWidget);
+      expect(find.text('Keranjangmu masih kosong'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Notifikasi'));
       await tester.pumpAndSettle();
@@ -470,6 +568,68 @@ void main() {
       expect(find.text('Selamat Datang di'), findsOneWidget);
     }, _marketplaceClient),
   );
+
+  testWidgets('Home memuat saldo dan produk saat ditarik untuk refresh', (
+    tester,
+  ) async {
+    AuthSession.current = const AuthUser(username: 'rani');
+    AuthSession.sessionId = 'test-session';
+    final marketplace = _marketplaceClient();
+    addTearDown(marketplace.close);
+    var availablePoints = 1580;
+    var overviewRequests = 0;
+    var productRequests = 0;
+
+    await http.runWithClient(
+      () async {
+        await tester.pumpWidget(
+          MaterialApp(theme: AppTheme.light, home: const ReBatikPage()),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('1.580 poin'), findsOneWidget);
+        expect(overviewRequests, 1);
+        expect(productRequests, 1);
+
+        availablePoints = 800;
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, 500),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('800 poin'), findsOneWidget);
+        expect(find.text('Produk terbaru'), findsOneWidget);
+        expect(overviewRequests, 2);
+        expect(productRequests, 2);
+
+        await tester.tap(find.text('Reward'));
+        await tester.pumpAndSettle();
+        expect(find.text('Ringkasan'), findsOneWidget);
+
+        availablePoints = 0;
+        await tester.tap(find.text('Home'));
+        await tester.pumpAndSettle();
+        expect(find.text('0 poin'), findsOneWidget);
+        expect(overviewRequests, 4);
+      },
+      () => MockClient((request) async {
+        if (request.url.path == '/api/v1/rewards/overview/') {
+          expect(request.headers['cookie'], 'sessionid=test-session');
+          overviewRequests++;
+          return _rewardsOverviewResponse(availablePoints);
+        }
+        if (request.url.path == '/api/v1/marketplace/products/' &&
+            ++productRequests > 1) {
+          return http.Response(
+            jsonEncode([
+              {'id': 1, 'name': 'Produk terbaru', 'price': 100000},
+            ]),
+            200,
+          );
+        }
+        return http.Response.fromStream(await marketplace.send(request));
+      }),
+    );
+  });
 
   test('formatRupiah memakai pemisah ribuan titik', () {
     expect(formatRupiah(0), 'Rp0');

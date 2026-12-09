@@ -1,7 +1,7 @@
 part of '../menu.dart';
 
 class _MemberHome extends StatefulWidget {
-  const _MemberHome({required this.username, required this.points});
+  const _MemberHome({required this.username, required this.points, super.key});
 
   final String username;
   final int? points;
@@ -13,6 +13,43 @@ class _MemberHome extends StatefulWidget {
 class _MemberHomeState extends State<_MemberHome> {
   final _marketplace = MarketplaceService();
   late Future<List<Product>> _products = _marketplace.fetchProducts();
+  Future<int>? _availablePoints;
+  bool _isCurrent = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isCurrent = ModalRoute.isCurrentOf(context) ?? true;
+    if (isCurrent && !_isCurrent) _loadPoints();
+    _isCurrent = isCurrent;
+  }
+
+  @override
+  void didUpdateWidget(covariant _MemberHome oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_isCurrent && oldWidget.points != widget.points) _loadPoints();
+  }
+
+  void _loadPoints() {
+    _availablePoints = widget.points == null && AuthSession.isLoggedIn
+        ? const RewardsService().fetchOverview().then(
+            (overview) => overview.availablePoints,
+          )
+        : null;
+  }
+
+  Future<void> refresh() async {
+    final products = _marketplace.fetchProducts();
+    setState(() {
+      _products = products;
+      _loadPoints();
+    });
+    try {
+      await Future.wait<void>([products, ?_availablePoints]);
+    } on Exception {
+      // Masing-masing FutureBuilder menampilkan pesan jika data gagal dimuat.
+    }
+  }
 
   @override
   void dispose() {
@@ -74,14 +111,25 @@ class _MemberHomeState extends State<_MemberHome> {
                           _art('coin', width: 16, height: 16),
                           const SizedBox(width: 5),
                           Flexible(
-                            child: Text(
-                              widget.points == null
-                                  ? '— poin'
-                                  : '${_formatPoints(widget.points!)} poin',
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                              ),
+                            child: FutureBuilder<int>(
+                              future: _availablePoints,
+                              builder: (context, snapshot) {
+                                final points = widget.points ?? snapshot.data;
+                                final label = switch (snapshot.connectionState) {
+                                  _ when points != null =>
+                                    '${formatRewardPoints(points)} poin',
+                                  ConnectionState.waiting => 'Memuat poin…',
+                                  _ when snapshot.hasError => 'Poin gagal dimuat',
+                                  _ => '— poin',
+                                };
+                                return Text(
+                                  label,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ],
@@ -132,7 +180,8 @@ class _MemberHomeState extends State<_MemberHome> {
         FutureBuilder<List<Product>>(
           future: _products,
           builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
+            if (snapshot.connectionState != ConnectionState.done &&
+                !snapshot.hasData) {
               return const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
                 child: LinearProgressIndicator(semanticsLabel: 'Memuat produk'),
@@ -141,8 +190,9 @@ class _MemberHomeState extends State<_MemberHome> {
             if (snapshot.hasError) {
               return ErrorRetry(
                 message: 'Produk Marketplace sedang tidak bisa dimuat.',
-                onRetry: () =>
-                    setState(() => _products = _marketplace.fetchProducts()),
+                onRetry: () => setState(() {
+                  _products = _marketplace.fetchProducts();
+                }),
               );
             }
             final products = snapshot.data!.take(10).toList();
@@ -160,6 +210,7 @@ class _MemberHomeState extends State<_MemberHome> {
                 final cardWidth = (constraints.maxWidth - gap + overflow) / 2;
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     spacing: gap,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,8 +231,6 @@ class _MemberHomeState extends State<_MemberHome> {
     ),
   );
 }
-
-String _formatPoints(int value) => formatRupiah(value).substring(2);
 
 class _HomeHeading extends StatelessWidget {
   const _HomeHeading(this.label);
@@ -206,27 +255,43 @@ class _HomeTile extends StatelessWidget {
   const _HomeTile({
     required this.onTap,
     required this.child,
-    this.color = AppColors.homeCream,
-    this.borderColor,
-  });
+    required this.color,
+    required this.borderColor,
+  }) : shadows = null;
+
+  const _HomeTile.card({required this.onTap, required this.child})
+    : color = AppColors.storyCard,
+      borderColor = AppColors.navbarCopper,
+      shadows = const [
+        BoxShadow(
+          color: AppColors.storyCardShadow,
+          blurRadius: 14,
+          offset: Offset(0, 6),
+        ),
+      ];
 
   final VoidCallback onTap;
   final Widget child;
   final Color color;
-  final Color? borderColor;
+  final Color borderColor;
+  final List<BoxShadow>? shadows;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: color,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(13),
-      side: borderColor == null
-          ? BorderSide.none
-          : BorderSide(color: borderColor!),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(onTap: onTap, child: child),
-  );
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(13);
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: shadows),
+      child: Material(
+        color: color,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: borderColor),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(onTap: onTap, child: child),
+      ),
+    );
+  }
 }
 
 class _HomeCarousel extends StatefulWidget {
@@ -275,7 +340,7 @@ class _HomeCarouselState extends State<_HomeCarousel> {
     (
       'Batik Story',
       'batik-story.png',
-      'Jelajahi cerita batik Nusantara',
+      'Jelajahi Batik Story Nusantara',
       'Kenali motif dan makna di baliknya.',
       'Jelajahi Batik Story',
       BatikStoryPage(),
@@ -518,8 +583,7 @@ class _Shortcuts extends StatelessWidget {
           for (final (label, icon, page) in _items)
             SizedBox(
               width: width,
-              child: _HomeTile(
-                color: AppColors.navbarCream,
+              child: _HomeTile.card(
                 onTap: () => _openPage(context, page),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 76),
@@ -559,25 +623,9 @@ class _ImpactCard extends StatelessWidget {
   const _ImpactCard();
 
   @override
-  Widget build(BuildContext context) => _HomeTile(
-    borderColor: AppColors.upcyclingCardBorder,
-    onTap: () => showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => const SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _HomeHeading('Impact Tracker'),
-              SizedBox(height: 8),
-              Text('Integrasi data dampak sedang dikembangkan.'),
-            ],
-          ),
-        ),
-      ),
+  Widget build(BuildContext context) => _HomeTile.card(
+    onTap: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ImpactTrackerPage()),
     ),
     child: Padding(
       padding: const EdgeInsets.all(12),
@@ -614,7 +662,7 @@ class _ImpactCard extends StatelessWidget {
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  'Data dampak sedang dikembangkan',
+                  'Lihat jejak kebaikan komunitas',
                   style: TextStyle(fontSize: 15, color: AppColors.homeText),
                 ),
               ],
@@ -642,8 +690,7 @@ class _HomeProduct extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imageUrl = product.imageUrl;
-    return _HomeTile(
-      borderColor: AppColors.upcyclingCardBorder,
+    return _HomeTile.card(
       onTap: () => _openPage(context, ProductDetailPage(productId: product.id)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,547 +1,360 @@
 import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
-import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_fonts.dart';
-import '../../core/widgets/primary_action_button.dart';
-import '../../core/widgets/rebatik_app_bar.dart';
-import '../../core/widgets/rebatik_backdrop.dart';
+import '../../core/widgets/rebatik_home_app_bar.dart';
+import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/left_drawer.dart';
+import '../auth/login_page.dart';
+import '../auth/services/auth_service.dart';
+import 'models/rewards_history.dart';
+import 'models/rewards_overview.dart';
+import 'models/rewards_voucher.dart';
+import 'services/rewards_service.dart';
+import 'widgets/rewards_history_view.dart';
+import 'widgets/rewards_redemption_flow.dart';
+import 'widgets/rewards_summary.dart';
+import 'widgets/rewards_voucher_grid.dart';
+import 'widgets/rewards_vouchers_view.dart';
+import 'widgets/rewards_widgets.dart';
 
-/// Halaman Points & Rewards dengan placeholder sebelum integrasi API.
-class RewardsPage extends StatelessWidget {
-  const RewardsPage({super.key});
+class RewardsPage extends StatefulWidget {
+  const RewardsPage({this.openHistory = false, super.key});
 
-  void _showComingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Fitur Rewards akan tersedia setelah integrasi API.'),
-      ),
+  final bool openHistory;
+
+  @override
+  State<RewardsPage> createState() => _RewardsPageState();
+}
+
+class _RewardsPageState extends State<RewardsPage> {
+  final _service = const RewardsService();
+  final _historyKey = GlobalKey<RewardsHistoryViewState>();
+  final _vouchersKey = GlobalKey<RewardsVouchersViewState>();
+  Future<RewardsOverview>? _overview;
+  Future<List<RewardsVoucher>>? _catalog;
+  RewardsVoucher? _selectedVoucher;
+  late RewardsSection _section;
+
+  @override
+  void initState() {
+    super.initState();
+    _section = widget.openHistory
+        ? RewardsSection.history
+        : RewardsSection.summary;
+    if (AuthSession.isLoggedIn) _loadOverview();
+  }
+
+  void _loadOverview() {
+    final request = _service.fetchOverview();
+    request.ignore();
+    _overview = request;
+  }
+
+  void _signIn() =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const LoginPage()));
+
+  Widget? _overviewStatus(AsyncSnapshot<RewardsOverview> snapshot) {
+    if (snapshot.hasData) return null;
+    if (_overview == null) {
+      return TextButton(
+        onPressed: _signIn,
+        child: const Text('Masuk untuk melihat saldo dan level'),
+      );
+    }
+    if (snapshot.connectionState != ConnectionState.done) {
+      return const Text('Memuat saldo dan level…');
+    }
+    final error = snapshot.error;
+    final message = error is RewardsException
+        ? error.message
+        : 'Saldo dan level tidak dapat dimuat.';
+    final requiresLogin = error is RewardsException && error.requiresLogin;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(message),
+        TextButton(
+          onPressed: requiresLogin
+              ? _signIn
+              : () {
+                  final request = _service.fetchOverview();
+                  setState(() {
+                    _overview = request;
+                  });
+                },
+          child: Text(requiresLogin ? 'Masuk kembali' : 'Coba lagi'),
+        ),
+      ],
     );
   }
 
+  void _openSection(RewardsSection section) {
+    if (_section == section && _selectedVoucher == null) return;
+    setState(() {
+      _section = section;
+      _selectedVoucher = null;
+      if (section == RewardsSection.catalog && AuthSession.isLoggedIn) {
+        _catalog ??= _service.fetchCatalog();
+      }
+    });
+  }
+
+  void _openRedemption(RewardsVoucher voucher) {
+    setState(() => _selectedVoucher = voucher);
+  }
+
+  void _refreshAfterRedemption() => setState(() {
+    _loadOverview();
+    _catalog = null;
+  });
+
+  Future<void> _refresh() async {
+    if (!AuthSession.isLoggedIn || _selectedVoucher != null) return;
+    if (_section == RewardsSection.vouchers) {
+      await _vouchersKey.currentState?.refresh();
+      return;
+    }
+
+    final overview = _service.fetchOverview();
+    final catalog = _section == RewardsSection.catalog
+        ? _service.fetchCatalog()
+        : null;
+    setState(() {
+      _overview = overview;
+      if (_section != RewardsSection.history) _catalog = catalog;
+    });
+    try {
+      await Future.wait<void>([
+        overview,
+        ?catalog,
+        if (_section == RewardsSection.history)
+          ?_historyKey.currentState?.refresh(),
+      ]);
+    } on RewardsException {
+      // The active tab displays request errors and its retry action.
+    }
+  }
+
+  Widget _summary() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      const RewardsHeading(
+        title: 'Points & Rewards',
+        description:
+            'Tukar poin dari donasi dan upcycling dengan voucher Marketplace.',
+      ),
+      RewardsTabs(section: _section, onChanged: _openSection),
+      FutureBuilder<RewardsOverview>(
+        future: _overview,
+        builder: (context, snapshot) {
+          final overview = snapshot.data;
+          final vouchers =
+              overview?.featuredVouchers.take(2).toList() ??
+              const <RewardsVoucher>[];
+          final transactions =
+              overview?.recentTransactions.take(3) ??
+              const <RewardPointTransaction>[];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              RewardsSummary(
+                overview: overview,
+                status: _overviewStatus(snapshot),
+              ),
+              const RewardsSectionTitle('Katalog Voucher'),
+              if (vouchers.isNotEmpty)
+                RewardsVoucherGrid(
+                  vouchers: vouchers,
+                  availablePoints:
+                      snapshot.connectionState == ConnectionState.done
+                      ? overview?.availablePoints
+                      : null,
+                  onRedeem: _openRedemption,
+                )
+              else
+                RewardsCard(child: Text(_previewMessage(snapshot, 'voucher'))),
+              RewardsSectionButton(
+                label: 'Lihat semua voucher',
+                onPressed: () => _openSection(RewardsSection.catalog),
+              ),
+              const RewardsSectionTitle('Riwayat Poin'),
+              if (transactions.isNotEmpty)
+                RewardsTransactionList(transactions: transactions)
+              else
+                RewardsCard(
+                  child: Text(_previewMessage(snapshot, 'transaksi poin')),
+                ),
+              RewardsSectionButton(
+                label: 'Lihat riwayat',
+                onPressed: () => _openSection(RewardsSection.history),
+              ),
+            ],
+          );
+        },
+      ),
+    ],
+  );
+
+  String _previewMessage(AsyncSnapshot<RewardsOverview> snapshot, String data) {
+    if (_overview == null) return 'Masuk untuk melihat $data.';
+    if (snapshot.connectionState != ConnectionState.done) {
+      return 'Memuat $data…';
+    }
+    if (snapshot.hasError) return 'Gagal memuat $data.';
+    return 'Belum ada $data.';
+  }
+
+  Widget _catalogContent() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      const RewardsHeading(
+        title: 'Katalog Voucher',
+        description: 'Tukar poin dengan voucher Marketplace.',
+      ),
+      RewardsTabs(section: _section, onChanged: _openSection),
+      FutureBuilder<List<RewardsVoucher>>(
+        future: _catalog,
+        builder: (context, snapshot) {
+          if (_catalog == null) {
+            return RewardsCard(
+              child: TextButton(
+                onPressed: _signIn,
+                child: const Text('Masuk untuk melihat katalog voucher'),
+              ),
+            );
+          }
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const RewardsCard(child: Text('Memuat katalog voucher?'));
+          }
+          if (snapshot.hasError) {
+            final error = snapshot.error;
+            final requiresLogin =
+                error is RewardsException && error.requiresLogin;
+            return RewardsCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    error is RewardsException
+                        ? error.message
+                        : 'Katalog voucher tidak dapat dimuat.',
+                  ),
+                  TextButton(
+                    onPressed: requiresLogin
+                        ? _signIn
+                        : () {
+                            final request = _service.fetchCatalog();
+                            setState(() {
+                              _catalog = request;
+                            });
+                          },
+                    child: Text(requiresLogin ? 'Masuk kembali' : 'Coba lagi'),
+                  ),
+                ],
+              ),
+            );
+          }
+          final vouchers = snapshot.data ?? const <RewardsVoucher>[];
+          return vouchers.isEmpty
+              ? const RewardsCard(
+                  child: Text('Belum ada voucher yang dapat ditukar.'),
+                )
+              : FutureBuilder<RewardsOverview>(
+                  future: _overview,
+                  builder: (context, overviewSnapshot) {
+                    final status = _overviewStatus(overviewSnapshot);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 14,
+                      children: [
+                        if (status != null) RewardsCard(child: status),
+                        RewardsVoucherGrid(
+                          vouchers: vouchers,
+                          availablePoints:
+                              overviewSnapshot.connectionState ==
+                                  ConnectionState.done
+                              ? overviewSnapshot.data?.availablePoints
+                              : null,
+                          onRedeem: _openRedemption,
+                        ),
+                      ],
+                    );
+                  },
+                );
+        },
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
+    final voucher = _selectedVoucher;
+    final canRefresh = voucher == null && AuthSession.isLoggedIn;
     return Scaffold(
       bottomNavigationBar: const ReBatikBottomNav(
         selected: ReBatikTab.rewards,
         isTabRoot: true,
       ),
       backgroundColor: Colors.transparent,
-      appBar: rebatikAppBar('Points & Rewards', showMenu: true),
+      appBar: const RebatikHomeAppBar(subtitle: 'Points & Rewards'),
       drawer: const LeftDrawer(active: DrawerDestination.rewards),
-      body: ReBatikBackdrop(
-        child: SizedBox.expand(
+      body: ReBatikPageBackground(
+        child: RefreshIndicator(
+          color: AppColors.homeBrown,
+          onRefresh: _refresh,
+          notificationPredicate: (notification) =>
+              canRefresh && defaultScrollNotificationPredicate(notification),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 28, 20, 36),
+            key: ValueKey(voucher ?? _section),
+            physics: canRefresh ? const AlwaysScrollableScrollPhysics() : null,
+            padding: EdgeInsets.fromLTRB(
+              20,
+              voucher != null ||
+                      _section == RewardsSection.history ||
+                      _section == RewardsSection.vouchers
+                  ? 20
+                  : 2,
+              20,
+              24,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1000),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _PageHeading(),
-                    const SizedBox(height: 28),
-                    _PointsOverview(
-                      onDonateTap: () => _showComingSoon(context),
-                    ),
-                    const SizedBox(height: 28),
-                    const _SectionDivider(),
-                    const SizedBox(height: 24),
-                    const _VoucherSection(),
-                    const SizedBox(height: 28),
-                    const _SectionDivider(),
-                    const SizedBox(height: 24),
-                    const _HistorySection(),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PageHeading extends StatelessWidget {
-  const _PageHeading();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const Text(
-          'UPCYCLE · CULTURE · VALUE',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.brown,
-            fontFamily: AppFonts.plusJakartaSans,
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 2.2,
-          ),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Points and Rewards',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.brownDark,
-            fontFamily: AppFonts.garamond,
-            fontSize: 38,
-            fontWeight: FontWeight.bold,
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Donasikan kain dan selesaikan upcycling untuk menukar poin dengan voucher Marketplace.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyLarge
-              ?.copyWith(color: AppColors.brown, height: 1.5),
-        ),
-      ],
-    );
-  }
-}
-
-class _PointsOverview extends StatelessWidget {
-  const _PointsOverview({required this.onDonateTap});
-
-  final VoidCallback onDonateTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: AppColors.upcyclingPanel,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Poin Saya',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: AppColors.brownDark,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Poin bertambah setiap donasi kain Anda diverifikasi tim ReBatik.',
-              style: TextStyle(color: AppColors.brownMuted, height: 1.5),
-            ),
-            const SizedBox(height: 18),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.upcyclingSurface,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.upcyclingCardBorder),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'POIN TERSEDIA',
-                    style: TextStyle(
-                      color: AppColors.brownMuted,
-                      fontFamily: AppFonts.plusJakartaSans,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.1,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Flexible(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.bottomLeft,
-                                    child: Text(
-                                      '—',
-                                      semanticsLabel: 'Saldo poin belum tersedia',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .displayLarge
-                                          ?.copyWith(
-                                            color: AppColors.brown,
-                                            fontSize: 72,
-                                            height: 1,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                    ),
-                                  ),
-                                ),
-                                const Padding(
-                                  padding: EdgeInsets.only(left: 8, bottom: 9),
-                                  child: Text(
-                                    'poin',
-                                    style: TextStyle(
-                                      color: AppColors.brownMuted,
-                                      fontSize: 18,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            const _TierPill(label: 'Saldo sedang dikembangkan'),
-                          ],
+                child: voucher != null
+                    ? RewardsRedemptionFlow(
+                        voucher: voucher,
+                        overview: _overview,
+                        overviewStatus: _overviewStatus,
+                        redeem: _service.redeemVoucher,
+                        onRefresh: _refreshAfterRedemption,
+                        onSectionChanged: _openSection,
+                        onSignIn: _signIn,
+                      )
+                    : switch (_section) {
+                        RewardsSection.summary => _summary(),
+                        RewardsSection.catalog => _catalogContent(),
+                        RewardsSection.vouchers => RewardsVouchersView(
+                          key: _vouchersKey,
+                          onSectionChanged: _openSection,
+                          onSignIn: _signIn,
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Image.asset(
-                        AppAssets.happyMascot,
-                        width: 96,
-                        height: 112,
-                        fit: BoxFit.contain,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  const _LevelProgress(),
-                ],
+                        RewardsSection.history => RewardsHistoryView(
+                          key: _historyKey,
+                          overview: _overview,
+                          onSectionChanged: _openSection,
+                          onSignIn: _signIn,
+                        ),
+                      },
               ),
             ),
-            const SizedBox(height: 16),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final columns = constraints.maxWidth >= 620
-                    ? 3
-                    : constraints.maxWidth >= 380
-                    ? 2
-                    : 1;
-                const spacing = 10.0;
-                final itemWidth =
-                    (constraints.maxWidth - spacing * (columns - 1)) / columns;
-                final stats = const [
-                  _StatCard(label: 'Kain didonasikan'),
-                  _StatCard(label: 'Upcycling selesai'),
-                  _StatCard(label: 'Kain terselamatkan'),
-                ];
-                return Wrap(
-                  spacing: spacing,
-                  runSpacing: spacing,
-                  children: [
-                    for (final stat in stats)
-                      SizedBox(width: itemWidth, child: stat),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 14),
-            const _HowToEarnCard(),
-            const SizedBox(height: 20),
-            Center(
-              child: PrimaryActionButton(
-                label: 'Donasikan Kain Baru',
-                trailingIcon: Icons.arrow_forward,
-                onPressed: onDonateTap,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TierPill extends StatelessWidget {
-  const _TierPill({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.upcyclingSoft,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.upcyclingCardBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: AppColors.brown,
-            fontFamily: AppFonts.plusJakartaSans,
-            fontWeight: FontWeight.w600,
           ),
         ),
       ),
     );
   }
-}
-
-class _LevelProgress extends StatelessWidget {
-  const _LevelProgress();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.upcyclingPanel,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.upcyclingCardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            'Level Penenun',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: AppColors.brownDark,
-            ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Progres poin sedang dikembangkan.',
-            style: TextStyle(
-              fontFamily: AppFonts.plusJakartaSans,
-              fontSize: 13,
-              color: AppColors.brownMuted,
-            ),
-          ),
-          const SizedBox(height: 18),
-          const _TierLabel(name: 'Penenun Pemula', range: '0–1.999'),
-          const Divider(height: 20, color: AppColors.border),
-          const _TierLabel(name: 'Penenun Mahir', range: '2.000–4.999'),
-          const Divider(height: 20, color: AppColors.border),
-          const _TierLabel(name: 'Penenun Ahli', range: '5.000+'),
-        ],
-      ),
-    );
-  }
-}
-
-class _TierLabel extends StatelessWidget {
-  const _TierLabel({required this.name, required this.range});
-
-  final String name;
-  final String range;
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 12,
-      runSpacing: 4,
-      children: [
-        Text(
-          name,
-          style: const TextStyle(
-            color: AppColors.brown,
-            fontFamily: AppFonts.plusJakartaSans,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        Text(
-          '$range poin',
-          style: const TextStyle(
-            fontFamily: AppFonts.plusJakartaSans,
-            fontSize: 13,
-            color: AppColors.brownMuted,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-      decoration: BoxDecoration(
-        color: AppColors.upcyclingSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.upcyclingCardBorder),
-      ),
-      child: Column(
-        children: [
-          Text(
-            '—',
-            semanticsLabel: 'Data belum tersedia',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: AppColors.brown,
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.brownMuted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HowToEarnCard extends StatelessWidget {
-  const _HowToEarnCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: AppColors.upcyclingSurface,
-      child: ExpansionTile(
-        leading: const Icon(Icons.info_outline, color: AppColors.brown),
-        title: const Text(
-          'Cara Mendapatkan Poin',
-          style: TextStyle(
-            color: AppColors.brownDark,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        children: const [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Poin diberikan setelah donasi kain diverifikasi atau permintaan '
-              'upcycling selesai. Rincian poin akan mengikuti aturan pada API.',
-              style: TextStyle(color: AppColors.brownMuted, height: 1.5),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _VoucherSection extends StatelessWidget {
-  const _VoucherSection();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Katalog Voucher',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: AppColors.brownDark,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 12),
-        const _PlaceholderPanel(
-          icon: Icons.confirmation_num_outlined,
-          title: 'Voucher akan ditampilkan di sini',
-          description:
-              'Katalog voucher Marketplace belum terhubung dengan aplikasi.',
-        ),
-      ],
-    );
-  }
-}
-
-class _HistorySection extends StatelessWidget {
-  const _HistorySection();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Riwayat Poin',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: AppColors.brownDark,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'Semua poin yang masuk dan keluar tercatat di sini.',
-          style: TextStyle(color: AppColors.brownMuted),
-        ),
-        const SizedBox(height: 14),
-        const _PlaceholderPanel(
-          icon: Icons.history,
-          title: 'Belum ada aktivitas poin',
-          description: 'Poin dari donasi dan upcycling akan tercatat di sini setelah API tersedia.',
-        ),
-      ],
-    );
-  }
-}
-
-class _PlaceholderPanel extends StatelessWidget {
-  const _PlaceholderPanel({
-    required this.icon,
-    required this.title,
-    required this.description,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: AppColors.upcyclingSurface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.upcyclingCardBorder),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 34, color: AppColors.brownMuted),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.brown,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            description,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.brownMuted, height: 1.5),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionDivider extends StatelessWidget {
-  const _SectionDivider();
-
-  @override
-  Widget build(BuildContext context) =>
-      const Divider(color: AppColors.border, height: 1);
 }

@@ -5,52 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 
-// Ornamen bunga emas di sudut.
-class StoryOrnament extends StatelessWidget {
-  const StoryOrnament({
-    super.key,
-    this.alignment = Alignment.bottomLeft,
-    this.width = 120,
-    this.height = 120,
-    this.opacity = 0.9,
-  });
-
-  // Sudut tempat ornamen menempel.
-  final Alignment alignment;
-  final double width;
-  final double height;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) {
-    final flipX = alignment.x > 0;
-    final flipY = alignment.y < 0;
-    return IgnorePointer(
-      child: ExcludeSemantics(
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: Opacity(
-            opacity: opacity,
-            child: Transform.flip(
-              flipX: flipX,
-              flipY: flipY,
-              child: ClipRect(
-                child: Image.asset(
-                  AppAssets.storyOrnament,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.bottomLeft,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const SizedBox.shrink(),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+export '../../../core/widgets/story_ornament.dart';
 
 // Garis emas pemisah.
 class StoryDivider extends StatelessWidget {
@@ -128,7 +83,36 @@ class _DiamondPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-// Logo bunga emas di app bar.
+// Logo ReBatik dalam lingkaran krem berbingkai emas (app bar & kartu share).
+class StoryLogoMark extends StatelessWidget {
+  const StoryLogoMark({super.key, this.size = 36});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Logo ReBatik',
+      image: true,
+      child: Container(
+        width: size,
+        height: size,
+        padding: EdgeInsets.all(size * 0.14),
+        decoration: BoxDecoration(
+          color: AppColors.navbarCream,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: AppColors.storyGold,
+            width: size >= 40 ? 2 : 1.5,
+          ),
+        ),
+        child: Image.asset(AppAssets.logo, fit: BoxFit.contain),
+      ),
+    );
+  }
+}
+
+// Bunga emas dekoratif (pojok kartu).
 class StoryFlowerMark extends StatelessWidget {
   const StoryFlowerMark({super.key, this.size = 34});
 

@@ -176,7 +176,7 @@ class _ExploreButton extends StatelessWidget {
                 SizedBox(width: 7),
                 Flexible(
                   child: Text(
-                    'Jelajahi Cerita Batik',
+                    'Jelajahi Batik Story',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

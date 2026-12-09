@@ -28,6 +28,8 @@ class AppAssets {
   static const String backgroundDots = '$homeDirectory/dots.svg';
   static const String cornerFlower = '$homeDirectory/corner-flower.svg';
   static const String hamburger = '$homeDirectory/hamburger.svg';
+  static const String rewardsVoucher =
+      'assets/images/shared/rewards-voucher.svg';
 
   // Maskot untuk empty state ketika pengguna belum memiliki permintaan.
   static const String cryingMascot = 'assets/images/mascot/crying.webp';

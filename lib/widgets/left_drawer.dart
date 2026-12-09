@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_assets.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_fonts.dart';
-import '../core/widgets/coming_soon_page.dart';
 import '../screens/auth/login_page.dart';
 import '../screens/auth/register_page.dart';
 import '../screens/auth/services/auth_service.dart';
@@ -11,15 +10,18 @@ import '../screens/batik_custom/batik_custom_page.dart';
 import '../screens/batik_story/batik_story_page.dart';
 import '../screens/batik_story/widgets/story_ornaments.dart';
 import '../screens/donasi/donasi_page.dart';
+import '../screens/marketplace/screens/cart_page.dart';
 import '../screens/marketplace/screens/dropoff_list_page.dart';
 import '../screens/marketplace/screens/product_list_page.dart';
 import '../screens/menu.dart';
 import '../screens/notifications/notification_store.dart';
 import '../screens/notifications/notifications_page.dart';
-import '../screens/orders/my_orders_page.dart';
+import '../screens/marketplace/screens/marketplace_orders_page.dart';
+import '../screens/profile/profile_page.dart';
 import '../screens/rewards/rewards_page.dart';
 import '../screens/settings/account_settings_page.dart';
 import '../screens/upcycling/upcycling_page.dart';
+import '../screens/impact_tracker/impact_tracker_page.dart';
 
 // Halaman yang sedang aktif, supaya itemnya disorot di drawer.
 enum DrawerDestination {
@@ -32,6 +34,7 @@ enum DrawerDestination {
   marketplace,
   dropOff,
   myOrders,
+  impactTracker,
   none,
 }
 
@@ -186,8 +189,8 @@ class LeftDrawer extends StatelessWidget {
       context,
       'Impact Tracker',
       Icons.bar_chart_rounded,
-      DrawerDestination.none,
-      (_) => const ComingSoonPage(title: 'Impact Tracker'),
+      DrawerDestination.impactTracker,
+      (_) => const ImpactTrackerPage(),
     ),
   ];
 
@@ -205,7 +208,7 @@ class LeftDrawer extends StatelessWidget {
       'Keranjang',
       Icons.shopping_cart_rounded,
       DrawerDestination.none,
-      (_) => const ComingSoonPage(title: 'Keranjang'),
+      (_) => const CartPage(),
       counter: DrawerCounters.cart,
     ),
     _item(
@@ -213,14 +216,14 @@ class LeftDrawer extends StatelessWidget {
       'Pesanan Saya',
       Icons.inventory_2_outlined,
       DrawerDestination.myOrders,
-      (_) => const MyOrdersPage(showDrawer: true),
+      (_) => const MarketplaceOrdersPage(showDrawer: true),
     ),
     _item(
       context,
       'Riwayat Poin',
       Icons.card_giftcard_outlined,
       DrawerDestination.rewards,
-      (_) => const RewardsPage(),
+      (_) => const RewardsPage(openHistory: true),
     ),
     _item(
       context,
@@ -268,8 +271,8 @@ class LeftDrawer extends StatelessWidget {
       context,
       'Impact Tracker',
       Icons.bar_chart_rounded,
-      DrawerDestination.none,
-      (_) => const ComingSoonPage(title: 'Impact Tracker'),
+      DrawerDestination.impactTracker,
+      (_) => const ImpactTrackerPage(),
     ),
   ];
 
@@ -659,18 +662,7 @@ class _ProfileCard extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             borderRadius: BorderRadius.circular(26),
-            onTap: () {
-              // Halaman profil belum ada: tutup drawer lalu beri tahu pengguna.
-              final messenger = ScaffoldMessenger.of(context);
-              Navigator.pop(context);
-              messenger
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  const SnackBar(
-                    content: Text('Halaman profil belum tersedia.'),
-                  ),
-                );
-            },
+            onTap: () => _pushFromDrawer(context, (_) => const ProfilePage()),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
@@ -883,7 +875,10 @@ class _AuthPill extends StatelessWidget {
             ? const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [AppColors.drawerButtonStart, AppColors.drawerButtonEnd],
+                colors: [
+                  AppColors.drawerButtonStart,
+                  AppColors.drawerButtonEnd,
+                ],
               )
             : null,
         color: filled ? null : AppColors.raisedSurface,

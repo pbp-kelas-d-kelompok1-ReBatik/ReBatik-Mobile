@@ -1,73 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:rebatik_mobile/core/constants/app_assets.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_backdrop.dart';
-import 'package:rebatik_mobile/screens/batik_story/widgets/story_ornaments.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_app_bar.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
 
 const Color _switchOn = AppColors.settingsSwitchOn;
 const Color _switchOff = AppColors.settingsSwitchOff;
 const Color _tileBorder = AppColors.settingsOutline;
 const Color _tileIconBg = AppColors.settingsIconSurface;
 
-// App bar mahoni + logo.
-AppBar settingsAppBar({required Widget leading, Widget? action}) {
-  return AppBar(
+// App bar mahoni + logo + judul halaman (sama dengan halaman lain).
+AppBar settingsAppBar({
+  required Widget leading,
+  String title = 'Pengaturan',
+  Widget? action,
+}) {
+  return rebatikAppBar(
+    title,
     automaticallyImplyLeading: false,
-    backgroundColor: AppColors.storyMahogany,
-    foregroundColor: AppColors.navbarCream,
-    elevation: 0,
-    scrolledUnderElevation: 0,
-    toolbarHeight: 72,
-    systemOverlayStyle: SystemUiOverlayStyle.light,
     leading: leading,
-    flexibleSpace: const Align(
-      alignment: Alignment.topRight,
-      child: StoryOrnament(
-        alignment: Alignment.topRight,
-        width: 190,
-        height: 80,
-        opacity: 0.85,
-      ),
-    ),
-    titleSpacing: 0,
-    title: Row(
-      children: [
-        Image.asset(AppAssets.logo, width: 44, height: 44),
-        const SizedBox(width: 8),
-        const Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'ReBatik',
-              style: TextStyle(
-                fontFamily: AppFonts.garamond,
-                fontSize: 28,
-                height: 1,
-                fontWeight: FontWeight.w700,
-                color: AppColors.navbarCream,
-              ),
-            ),
-            Text(
-              'Batik Story',
-              style: TextStyle(
-                fontFamily: AppFonts.garamond,
-                fontSize: 16,
-                height: 1.1,
-                color: AppColors.storyGold,
-              ),
-            ),
-          ],
-        ),
-      ],
-    ),
     actions: [?action, const SizedBox(width: 8)],
   );
 }
 
-// Lembar konten dengan sudut atas melengkung.
+// Lembar konten halaman pengaturan (sudut atas lurus, menempel ke app bar).
 class SettingsSheet extends StatelessWidget {
   const SettingsSheet({super.key, required this.child, this.bottom});
 
@@ -78,19 +34,15 @@ class SettingsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.storyMahogany,
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
-        child: ReBatikBackdrop(
-          child: Column(children: [Expanded(child: child), ?bottom]),
-        ),
-      ),
+    return ReBatikPageBackground(
+      child: Column(children: [Expanded(child: child), ?bottom]),
     );
   }
 }
 
-// Judul halaman + pemisah + subjudul.
+// Judul halaman + subjudul, rata kiri sejajar dengan kartu di bawahnya:
+// ikon dalam kotak (gaya sama dengan ikon kartu), judul, subjudul, lalu
+// garis emas pendek.
 class SettingsHeading extends StatelessWidget {
   const SettingsHeading({
     super.key,
@@ -105,47 +57,63 @@ class SettingsHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 40, color: AppColors.storyGoldDeep),
-              const SizedBox(width: 10),
-            ],
-            Flexible(
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: AppFonts.garamond,
-                  fontSize: 38,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.storyMahogany,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 20, 4, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: _tileIconBg,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Icon(icon, size: 32, color: AppColors.storyMahogany),
+                ),
+                const SizedBox(width: 14),
+              ],
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: AppFonts.garamond,
+                    fontSize: 32,
+                    height: 1.1,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.storyMahogany,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        const StoryDivider(lineWidth: 90, color: AppColors.storyGoldDeep),
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
             subtitle,
-            textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: AppFonts.garamond,
               fontSize: 18,
+              height: 1.3,
               color: AppColors.storyInk,
             ),
           ),
-        ),
-        const SizedBox(height: 18),
-      ],
+          const SizedBox(height: 14),
+          Container(
+            width: 56,
+            height: 3,
+            decoration: BoxDecoration(
+              color: AppColors.storyGoldDeep,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -205,12 +173,16 @@ class SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = danger ? AppColors.settingsDangerText : AppColors.storyInk;
-    final iconColor = danger ? AppColors.settingsDangerIcon : AppColors.storyInk;
+    final titleColor = danger
+        ? AppColors.settingsDangerText
+        : AppColors.storyInk;
+    final iconColor = danger
+        ? AppColors.settingsDangerIcon
+        : AppColors.storyInk;
     final end =
         trailing ??
         (onTap != null
-            ? Icon(Icons.chevron_right_rounded, size: 34, color: iconColor)
+            ? Icon(Icons.chevron_right_rounded, size: 28, color: iconColor)
             : null);
 
     return Opacity(
@@ -242,7 +214,9 @@ class SettingsTile extends StatelessWidget {
                   width: 54,
                   height: 54,
                   decoration: BoxDecoration(
-                    color: danger ? AppColors.settingsDangerIconSurface : _tileIconBg,
+                    color: danger
+                        ? AppColors.settingsDangerIconSurface
+                        : _tileIconBg,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(icon, size: 30, color: iconColor),

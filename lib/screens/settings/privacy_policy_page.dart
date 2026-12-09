@@ -32,7 +32,10 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
       bottomNavigationBar: const ReBatikBottomNav(),
       backgroundColor: AppColors.storyMahogany,
       // Sudah di area pengaturan, lonceng gak pindah.
-      appBar: RebatikHomeAppBar(onBellTap: () {}),
+      appBar: RebatikHomeAppBar(
+        subtitle: 'Kebijakan Privasi',
+        onBellTap: () {},
+      ),
       body: SettingsSheet(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 28),
@@ -109,7 +112,7 @@ class _Hero extends StatelessWidget {
                       SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          'Berlaku sejak 7 Desember 2026',
+                          'Berlaku sejak 9 Desember 2026',
                           style: TextStyle(
                             fontFamily: AppFonts.garamond,
                             fontSize: 15,
@@ -526,6 +529,7 @@ const List<String> _contactEmails = [
   'ahyan.timuardi@ui.ac.id',
   'm.rezky@ui.ac.id',
   'rani.faizah@ui.ac.id',
+  'ausy.dhafa@ui.ac.id',
 ];
 
 class _EmailLink extends StatelessWidget {
@@ -567,45 +571,67 @@ final List<_Section> _sections = [
     _group(Icons.person_outline, 'Saat kamu mengisi sendiri', [
       _p(
         'Waktu mendaftar, kami meminta username, email, dan kata sandi. '
-        'Kalau kamu masuk lewat Google, kami hanya menerima email dan token '
-        'identitas dari akun itu, bukan kata sandi Google-mu.',
+        'Kalau kamu masuk lewat Google, kami hanya meminta email dan token '
+        'identitas dari akun itu, bukan kata sandi Google-mu. Kamu juga bisa '
+        'melanjutkan sebagai tamu tanpa membuat akun.',
       ),
       _p('Selain itu, kami menyimpan data yang kamu isi di fitur-fitur aplikasi:'),
       _bullet(
         'Pesanan Batik Custom',
-        'nama penerima, nomor telepon, alamat pengiriman, serta desain, '
-            'model produk, dan jumlah yang dipesan.',
+        'nama penerima, nomor telepon, alamat pengiriman atau titik '
+            'drop-off yang dipilih, serta desain, model produk, dan jumlah '
+            'yang dipesan.',
       ),
       _bullet(
         'Desain yang kamu simpan',
-        'pilihan gender, gaya, palet warna, dan motif.',
+        'judul desain, pengaturan pola (tata letak, skala, rotasi, jarak, '
+            'dan warna), serta pilihan apakah desain boleh dilihat lewat '
+            'tautan bagikan.',
+      ),
+      _bullet(
+        'Pesanan Marketplace',
+        'produk dan jumlah, cara pengambilan atau pengiriman, titik '
+            'drop-off, alamat, nomor WhatsApp, catatan, dan kode voucher '
+            'yang dipakai.',
       ),
       _bullet(
         'Donasi kain atau pakaian',
-        'jenis, kategori, kondisi barang, cara donasi (diantar atau '
-            'dijemput), tanggal penjemputan, deskripsi, dan foto barang '
-            'berukuran maksimal 5 MB.',
+        'nama donatur, nomor WhatsApp, email, alamat, kota, nama, jumlah, '
+            'jenis, kategori, kondisi, dan deskripsi barang, cara donasi '
+            '(diantar atau dijemput), tanggal penjemputan, catatan '
+            'tambahan, dan foto barang berukuran maksimal 5 MB.',
       ),
       _bullet(
-        'Upcycling, poin, dan voucher',
-        'pengajuan upcycling, riwayat poin, dan voucher yang sudah kamu '
-            'klaim.',
+        'Pengajuan Upcycling',
+        'bentuk, bahan, dan kondisi barang, model produk yang diinginkan, '
+            'preferensi motif batik, catatan, foto kain dan foto contoh '
+            'hasil, cara penyerahan kain beserta lokasinya, serta cara dan '
+            'alamat pengiriman produk.',
+      ),
+      _bullet(
+        'Poin, voucher, dan dampak',
+        'riwayat poin, voucher yang sudah kamu klaim, dan ringkasan '
+            'dampak yang ditampilkan di aplikasi.',
       ),
     ]),
     _group(Icons.smartphone_outlined, 'Yang tersimpan di perangkatmu', [
       _p(
-        'Aplikasi menyimpan username, token sesi, dan token CSRF supaya '
-        'kamu tidak perlu login ulang setiap kali membuka aplikasi. Ada '
-        'juga beberapa preferensi kecil, seperti hasil kuis gaya, penanda '
-        'bahwa kamu sudah pernah melihat halaman login, dan voucher suara '
-        'yang sedang aktif.',
+        'Supaya kamu tidak perlu login ulang setiap kali membuka aplikasi, '
+        'perangkat menyimpan ID akun, username, peran, status staf, token '
+        'sesi, dan token CSRF. Perangkat juga menyimpan beberapa hal '
+        'kecil: penanda bahwa kamu memilih lanjut sebagai tamu, penanda '
+        'bahwa halaman login sudah pernah tampil, daftar motif favorit, '
+        'isi keranjang Marketplace (per akun), dan voucher suara yang '
+        'sedang aktif.',
         bottom: 0,
       ),
     ]),
     _group(Icons.dns_outlined, 'Yang dicatat server', [
       _p(
-        'Server mencatat alamat IP, waktu akses, dan pesan kesalahan. '
-        'Catatan ini dipakai untuk menjaga keamanan dan memperbaiki masalah.',
+        'Seperti server web pada umumnya, server ReBatik di PWS Fasilkom '
+        'UI dapat mencatat alamat IP, waktu akses, dan pesan kesalahan. '
+        'Catatan ini dipakai untuk menjaga keamanan dan memperbaiki '
+        'masalah.',
         bottom: 0,
       ),
     ]),
@@ -616,52 +642,69 @@ final List<_Section> _sections = [
         'Hanya dipakai saat kamu menekan tombol voucher suara, supaya '
         'ucapanmu bisa dicocokkan dengan kalimat voucher. Audio tidak kami '
         'rekam dan tidak dikirim ke server ReBatik. Pengenalan suaranya '
-        'dijalankan oleh layanan bawaan perangkat atau penyedia sistem '
-        'operasimu, yang punya kebijakan privasi sendiri.',
+        'dijalankan oleh layanan pengenalan suara di perangkatmu (di iOS, '
+        'aplikasi juga meminta izin Pengenalan Suara), yang punya '
+        'kebijakan privasi sendiri.',
         bottom: 0,
       ),
     ]),
-    _group(Icons.photo_library_outlined, 'Galeri', [
+    _group(Icons.photo_library_outlined, 'Foto dan galeri', [
       _p(
-        'Dipakai saat kamu memilih foto donasi atau menyimpan kartu desain '
-        'ke album "ReBatik". Kami hanya membaca foto yang kamu pilih.',
+        'Saat kamu memilih foto donasi atau foto upcycling, aplikasi hanya '
+        'membaca foto yang kamu pilih sendiri lewat pemilih foto di '
+        'perangkat. Izin akses galeri baru diminta ketika kamu menyimpan '
+        'kartu desain atau kartu Batik Story ke album "ReBatik".',
         bottom: 0,
       ),
     ]),
     _group(Icons.wifi_rounded, 'Internet', [
-      _p('Untuk terhubung ke server ReBatik.', bottom: 0),
+      _p(
+        'Untuk terhubung ke server ReBatik dan memuat gambar dari server.',
+        bottom: 0,
+      ),
     ]),
     _notice(
       Icons.location_off_outlined,
       'Aplikasi tidak mengakses lokasi GPS-mu. Halaman Drop-Off Point hanya '
-      'menampilkan daftar alamat titik pengumpulan.',
+      'menampilkan daftar alamat titik pengumpulan, dan lokasi lain yang '
+      'kamu tulis di form hanyalah teks yang kamu ketik sendiri.',
     ),
   ]),
   _Section(Icons.track_changes_rounded, 'Untuk Apa Data Dipakai', [
     _p(
       'Data dipakai untuk menjalankan aplikasi: membuat akun, memproses '
       'pesanan, donasi, dan pengajuan upcycling, serta menghitung poin dan '
-      'voucher. Email dipakai untuk mengirim kode reset kata sandi dan '
-      'pemberitahuan status pesanan atau donasi. Catatan server membantu '
-      'kami mencegah penyalahgunaan akun dan menemukan bug.',
+      'voucher. Nomor telepon dan WhatsApp dipakai agar tim bisa '
+      'menghubungimu soal pesanan atau donasi, dan foto dipakai untuk '
+      'menilai donasi dan pengajuan upcycling. Email dipakai untuk masuk '
+      'dan untuk mengirim kode atur ulang kata sandi. Catatan server '
+      'membantu kami mencegah penyalahgunaan akun dan menemukan bug.',
     ),
     _notice(
       Icons.block_rounded,
-      'Data pribadimu tidak kami jual dan tidak dipakai untuk iklan.',
+      'Data pribadimu tidak kami jual. Aplikasi ini tidak memakai iklan '
+      'maupun layanan analitik pihak ketiga.',
     ),
   ]),
   _Section(Icons.groups_outlined, 'Dengan Siapa Data Dibagikan', [
-    _p('Datamu tidak diberikan ke pihak luar, kecuali dalam tiga hal ini:'),
+    _p('Datamu tidak diberikan ke pihak luar, kecuali dalam hal-hal ini:'),
     _bullet(
       '',
       'Kamu sendiri yang membagikannya, misalnya lewat tombol Bagikan pada '
-          'kartu desain atau cerita batik. Aplikasi tujuan dan penerimanya '
+          'kartu desain atau Batik Story. Aplikasi tujuan dan penerimanya '
           'kamu yang pilih.',
     ),
     _bullet(
       '',
+      'Desain yang kamu tandai "Boleh dilihat lewat tautan bagikan" bisa '
+          'dilihat oleh siapa pun yang memegang tautannya. Desain yang '
+          'tidak ditandai tetap privat.',
+    ),
+    _bullet(
+      '',
       'Layanan pendukung yang memang dibutuhkan, yaitu Google Sign-In untuk '
-          'proses login dan server PWS Fasilkom UI untuk menyimpan data.',
+          'proses login, layanan pengenalan suara di perangkatmu untuk '
+          'voucher suara, dan server PWS Fasilkom UI untuk menyimpan data.',
     ),
     _bullet(
       '',
@@ -671,33 +714,45 @@ final List<_Section> _sections = [
     ),
     const SizedBox(height: 4),
     _p(
-      'Nama, nomor telepon, dan alamat pada pesananmu hanya dipakai untuk '
-      'memproses dan mengirim pesanan itu.',
+      'Nama, nomor telepon, WhatsApp, dan alamat pada pesananmu hanya '
+      'dipakai untuk memproses dan mengirim pesanan itu.',
       bottom: 0,
     ),
   ]),
   _Section(Icons.shield_outlined, 'Keamanan', [
     _p(
-      'Data dikirim ke server lewat koneksi HTTPS. Kata sandi disimpan '
-      'dalam bentuk hash, bukan teks asli, dan akses ke data dibatasi untuk '
-      'anggota tim yang memang memerlukannya.',
+      'Aplikasi terhubung ke server ReBatik lewat HTTPS. Kata sandi '
+      'disimpan di server dalam bentuk hash, bukan teks asli, dan akses ke '
+      'data dibatasi untuk anggota tim yang memang memerlukannya. Token '
+      'sesi disimpan di penyimpanan aplikasi pada perangkatmu, jadi '
+      'sebaiknya kunci perangkat dan logout kalau perangkat dipakai '
+      'bergantian.',
       bottom: 0,
     ),
   ]),
   _Section(Icons.settings_outlined, 'Mengelola Datamu', [
     _p(
-      'Riwayat pesanan, donasi, dan desain bisa kamu lihat langsung di '
-      'aplikasi. Email dan kata sandi bisa diganti di Pengaturan, bagian '
-      'Atur Akun, sedangkan notifikasi diatur di Pengaturan Notifikasi. '
-      'Izin mikrofon dan galeri bisa dicabut kapan saja lewat pengaturan '
-      'perangkat. Fitur yang butuh izin itu tidak akan berfungsi sampai '
-      'izinnya diberikan lagi.',
+      'Riwayat pesanan, donasi, upcycling, dan desain bisa kamu lihat '
+      'langsung di aplikasi. Kata sandi bisa diganti lewat Pengaturan, '
+      'bagian Atur Akun, dengan kode atur ulang yang dikirim ke emailmu. '
+      'Mengganti alamat email belum bisa dilakukan langsung di aplikasi, '
+      'jadi hubungi kami lewat kontak di bawah.',
+    ),
+    _p(
+      'Pengaturan Notifikasi hanya berlaku selama aplikasi terbuka dan '
+      'belum disimpan di server. Izin mikrofon dan galeri bisa dicabut '
+      'kapan saja lewat pengaturan perangkat. Fitur yang butuh izin itu '
+      'tidak akan berfungsi sampai izinnya diberikan lagi.',
+    ),
+    _p(
+      'Saat logout, sesi login dihapus dari perangkat. Isi keranjang, motif '
+      'favorit, voucher suara, dan penanda tamu tetap tersimpan sampai '
+      'kamu menghapus data aplikasi atau memasangnya ulang.',
     ),
     _p(
       'Kalau ingin berhenti memakai ReBatik, pilih Hapus Akun di Atur Akun. '
-      'Akun beserta riwayat pesanan, donasi, dan preferensimu akan dihapus '
-      'dari server. Data yang tersimpan di perangkat hilang saat kamu '
-      'logout atau menghapus aplikasi.',
+      'Akun beserta riwayat pesanan, donasi, upcycling, dan preferensimu '
+      'akan dihapus dari server secara permanen.',
       bottom: 0,
     ),
   ]),
@@ -705,7 +760,9 @@ final List<_Section> _sections = [
     _p(
       'Data disimpan selama akunmu aktif. Setelah akun dihapus, datanya '
       'dihapus dari sistem utama. Salinan cadangan mungkin butuh waktu '
-      'lebih lama sebelum ikut terhapus.',
+      'lebih lama sebelum ikut terhapus. Data di perangkat disimpan sampai '
+      'kamu logout (untuk sesi login) atau menghapus data aplikasi (untuk '
+      'sisanya).',
       bottom: 0,
     ),
   ]),

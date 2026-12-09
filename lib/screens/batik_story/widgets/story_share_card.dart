@@ -11,7 +11,7 @@ class StoryShareCard extends StatelessWidget {
   const StoryShareCard({super.key, required this.motif, required this.quote});
 
   static const double designWidth = 360;
-  static const double designHeight = 480;
+  static const double designHeight = 504;
 
   final StoryMotif motif;
 
@@ -72,13 +72,13 @@ class StoryShareCard extends StatelessWidget {
                   opacity: 0.9,
                 ),
               ),
-              const Positioned(left: 22, top: 16, child: _Brand()),
+              const Positioned(left: 22, top: 20, child: _Brand()),
               // Foto motif dengan bingkai emas.
               Positioned(
-                left: 14,
-                right: 14,
-                top: 58,
-                height: 192,
+                left: 18,
+                right: 18,
+                top: 76,
+                height: 190,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22),
@@ -92,10 +92,10 @@ class StoryShareCard extends StatelessWidget {
               ),
               // Panel krem bergelombang.
               Positioned(
-                left: 8,
-                right: 8,
-                top: 172,
-                height: 226,
+                left: 10,
+                right: 10,
+                top: 196,
+                height: 234,
                 child: ClipPath(
                   clipper: _PanelClipper(),
                   child: DecoratedBox(
@@ -103,13 +103,16 @@ class StoryShareCard extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [AppColors.navbarCream, AppColors.storyShareSurface],
+                        colors: [
+                          AppColors.navbarCream,
+                          AppColors.storyShareSurface,
+                        ],
                       ),
                     ),
                     child: Stack(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 38, 12, 30),
+                          padding: const EdgeInsets.fromLTRB(20, 36, 18, 30),
                           child: _PanelContent(motif: motif, quote: quote),
                         ),
                       ],
@@ -120,20 +123,20 @@ class StoryShareCard extends StatelessWidget {
               const Positioned(
                 left: 0,
                 right: 0,
-                top: 404,
+                top: 424,
                 child: _FooterText(),
               ),
               const Positioned(
                 left: 0,
                 right: 0,
-                top: 428,
+                top: 448,
                 child: Center(child: _BrandButton()),
               ),
               // Bunga emas di pojok foto.
               const Positioned(
-                right: 6,
-                top: 28,
-                child: StoryFlowerMark(size: 74),
+                right: 10,
+                top: 30,
+                child: StoryFlowerMark(size: 70),
               ),
             ],
           ),
@@ -150,8 +153,8 @@ class _Brand extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Row(
       children: [
-        StoryFlowerMark(size: 36),
-        SizedBox(width: 8),
+        StoryLogoMark(size: 42),
+        SizedBox(width: 10),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -162,15 +165,16 @@ class _Brand extends StatelessWidget {
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
                 color: AppColors.navbarCream,
-                height: 1,
+                height: 1.1,
               ),
             ),
+            SizedBox(height: 3),
             Text(
               'Batik Story',
               style: TextStyle(
                 fontSize: 13,
                 color: AppColors.storyGold,
-                height: 1.1,
+                height: 1.2,
               ),
             ),
           ],
@@ -229,7 +233,7 @@ class _PanelContent extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         const Row(
           children: [
             _Chip(Icons.near_me_outlined, 'Filosofi'),

@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/widgets/rebatik_bottom_nav.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
-import '../../core/widgets/rebatik_backdrop.dart';
+import '../../core/widgets/rebatik_page_background.dart';
 import '../auth/services/auth_service.dart';
 import 'models/story_motif.dart';
 import 'services/batik_story_service.dart';
@@ -11,6 +13,7 @@ import 'utils/story_text.dart';
 import 'widgets/story_app_bar.dart';
 import 'widgets/story_card.dart';
 import 'widgets/story_dialogs.dart';
+import 'widgets/story_reading_dialog.dart';
 import 'widgets/story_ornaments.dart';
 import 'widgets/story_share_sheet.dart';
 
@@ -34,19 +37,55 @@ class BatikStoryDetailPage extends StatefulWidget {
   State<BatikStoryDetailPage> createState() => _BatikStoryDetailPageState();
 }
 
-class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
+class _BatikStoryDetailPageState extends State<BatikStoryDetailPage>
+    with WidgetsBindingObserver {
+  // Lama membaca sebelum pop up terima kasih muncul.
+  static const _readingGoal = Duration(minutes: 2);
   late final BatikStoryService _service = widget.service ?? BatikStoryService();
   late StoryMotif _motif = widget.motif;
   bool _busy = false;
   int _tab = 0;
 
+  Timer? _readingTimer;
+  Duration _readingTime = Duration.zero;
+  bool _readingShown = false;
+  bool _appActive = true;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _readingTimer = Timer.periodic(const Duration(seconds: 1), _tickReading);
     _refresh();
   }
 
-  // Muat data terbaru, kalau gagal pakai data awal.
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _readingTimer?.cancel();
+    super.dispose();
+  }
+
+  // Waktu baca hanya dihitung saat aplikasi terbuka.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+  }
+
+  void _tickReading(Timer timer) {
+    if (!mounted || _readingShown || !_appActive) return;
+    // Jangan hitung saat halaman ini tertutup halaman lain atau dialog.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+
+    _readingTime += const Duration(seconds: 1);
+    if (_readingTime < _readingGoal) return;
+
+    _readingShown = true;
+    timer.cancel();
+    showStoryReadingDialog(context);
+  }
+
+  // Muatttt data terbaru, kalau gagal pakai data awal.
   Future<void> _refresh() async {
     try {
       final fresh = await _service.fetchMotif(widget.motif.id);
@@ -100,7 +139,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
       bottomNavigationBar: const ReBatikBottomNav(selected: ReBatikTab.story),
       backgroundColor: AppColors.storyMahogany,
       appBar: storyAppBar(
-        title: 'Cerita Batik',
+        title: 'Batik Story',
         actions: [
           IconButton(
             tooltip: motif.isFavorited
@@ -121,60 +160,58 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage> {
           const SizedBox(width: 4),
         ],
       ),
-      body: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-        child: ReBatikBackdrop(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ClipPath(
-                  clipper: _WaveClipper(),
-                  child: SizedBox(
-                    height: 190,
-                    child: StoryImage(url: motif.imageUrl),
-                  ),
+      body: ReBatikPageBackground(
+        topPadding: 0,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ClipPath(
+                clipper: _WaveClipper(),
+                child: SizedBox(
+                  height: 208,
+                  child: StoryImage(url: motif.imageUrl),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _TitleBlock(motif: motif),
-                      if (quote.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        _QuoteBox(text: quote),
-                      ],
-                      if (intro.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        Text(
-                          intro,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            height: 1.4,
-                            color: AppColors.storyBody,
-                          ),
-                        ),
-                      ],
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _TitleBlock(motif: motif),
+                    if (quote.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      _TabBar(
-                        selected: _tab,
-                        onSelected: (index) => setState(() => _tab = index),
-                      ),
-                      const SizedBox(height: 16),
-                      _TabContent(motif: motif, tab: _tab),
-                      const SizedBox(height: 16),
-                      const Center(child: StoryDivider(lineWidth: 80)),
-                      const SizedBox(height: 14),
-                      _BackButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                      const SizedBox(height: 16),
+                      _QuoteBox(text: quote),
                     ],
-                  ),
+                    if (intro.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        intro,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          height: 1.4,
+                          color: AppColors.storyBody,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    _TabBar(
+                      selected: _tab,
+                      onSelected: (index) => setState(() => _tab = index),
+                    ),
+                    const SizedBox(height: 16),
+                    _TabContent(motif: motif, tab: _tab),
+                    const SizedBox(height: 16),
+                    const Center(child: StoryDivider(lineWidth: 80)),
+                    const SizedBox(height: 14),
+                    _BackButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -213,12 +250,6 @@ class _TitleBlock extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // Candi digambar duluan biar teks di atasnya.
-          const Positioned(
-            right: -12,
-            top: -4,
-            child: TempleSilhouette(width: 180),
-          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

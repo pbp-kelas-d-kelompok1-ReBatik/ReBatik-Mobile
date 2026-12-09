@@ -131,16 +131,19 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
     return Scaffold(
       bottomNavigationBar: const ReBatikBottomNav(),
       backgroundColor: AppColors.storyMahogany,
-      appBar: RebatikHomeAppBar(onBellTap: _openNotificationSettings),
+      appBar: RebatikHomeAppBar(
+        subtitle: 'Atur Akun',
+        onBellTap: _openNotificationSettings,
+      ),
       body: SettingsSheet(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
           children: [
             const SettingsHeading(
+              icon: Icons.manage_accounts_outlined,
               title: 'Atur Akun',
               subtitle: 'Kelola keamanan dan akses akun ReBatik kamu.',
             ),
-            const SizedBox(height: 14),
             SettingsTile(
               icon: Icons.mail_outline,
               title: 'Ubah Email',

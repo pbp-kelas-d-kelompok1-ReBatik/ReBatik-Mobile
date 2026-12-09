@@ -3,11 +3,11 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../../core/api_config.dart';
-import '../auth/services/auth_service.dart';
-import 'rewards_history.dart';
-import 'rewards_overview.dart';
-import 'rewards_voucher.dart';
+import '../../../core/api_config.dart';
+import '../../auth/services/auth_service.dart';
+import '../models/rewards_history.dart';
+import '../models/rewards_overview.dart';
+import '../models/rewards_voucher.dart';
 
 class RewardsService {
   const RewardsService();

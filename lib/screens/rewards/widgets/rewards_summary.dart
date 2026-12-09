@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_assets.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_fonts.dart';
-import 'rewards_format.dart';
+import '../../../core/constants/app_assets.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_fonts.dart';
+import '../utils/rewards_format.dart';
 import 'rewards_guide.dart';
-import 'rewards_overview.dart';
+import '../models/rewards_overview.dart';
 import 'rewards_widgets.dart';
 
 class RewardsSummary extends StatelessWidget {

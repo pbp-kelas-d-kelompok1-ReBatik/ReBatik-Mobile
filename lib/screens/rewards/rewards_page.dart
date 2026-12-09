@@ -6,14 +6,14 @@ import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/left_drawer.dart';
 import '../auth/login_page.dart';
 import '../auth/services/auth_service.dart';
-import 'rewards_history.dart';
-import 'rewards_history_view.dart';
-import 'rewards_overview.dart';
-import 'rewards_service.dart';
-import 'rewards_summary.dart';
-import 'rewards_voucher.dart';
-import 'rewards_voucher_grid.dart';
-import 'rewards_widgets.dart';
+import 'models/rewards_history.dart';
+import 'widgets/rewards_history_view.dart';
+import 'models/rewards_overview.dart';
+import 'services/rewards_service.dart';
+import 'widgets/rewards_summary.dart';
+import 'models/rewards_voucher.dart';
+import 'widgets/rewards_voucher_grid.dart';
+import 'widgets/rewards_widgets.dart';
 
 class RewardsPage extends StatefulWidget {
   const RewardsPage({this.openHistory = false, super.key});

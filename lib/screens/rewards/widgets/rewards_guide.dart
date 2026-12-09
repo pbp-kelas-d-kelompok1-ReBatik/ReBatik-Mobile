@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
 import 'rewards_widgets.dart';
 
 class RewardsGuide extends StatefulWidget {

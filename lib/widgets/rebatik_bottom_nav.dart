@@ -10,6 +10,7 @@ import '../screens/auth/services/auth_service.dart';
 import '../screens/batik_story/batik_story_page.dart';
 import '../screens/marketplace/screens/product_list_page.dart';
 import '../screens/menu.dart';
+import '../screens/profile/profile_page.dart';
 import '../screens/rewards/rewards_page.dart';
 
 enum ReBatikTab {
@@ -52,8 +53,11 @@ class ReBatikBottomNav extends StatelessWidget {
       if (onProfile case final openProfile?) {
         openProfile();
       } else if (AuthSession.isLoggedIn) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profil sedang dikembangkan.')),
+        navigator.push(
+          MaterialPageRoute<void>(
+            settings: RouteSettings(name: tab.routeName),
+            builder: (_) => const ProfilePage(),
+          ),
         );
       } else {
         navigator.push(

@@ -114,15 +114,16 @@ class RewardsSectionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    child: TextButton(
-      style: TextButton.styleFrom(
+    child: OutlinedButton(
+      style: OutlinedButton.styleFrom(
         backgroundColor: AppColors.homeCream,
         foregroundColor: AppColors.navbarInk,
+        side: const BorderSide(color: AppColors.homeBrown),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         minimumSize: const Size(0, 44),
         textStyle: const TextStyle(
           fontFamily: AppFonts.plusJakartaSans,
-          fontSize: 12,
+          fontSize: 14,
           fontWeight: FontWeight.bold,
         ),
       ),

@@ -1,4 +1,3 @@
-
 name: CI
 
 on:
@@ -75,6 +74,17 @@ jobs:
           keyAlias=$KEY_ALIAS
           storeFile=rebatik-release.jks
           EOF
+
+      - name: Cetak SHA-1 keystore release
+        if: github.event_name != 'pull_request'
+        run: |
+          keytool -list -v \
+            -keystore android/app/rebatik-release.jks \
+            -alias "$KEY_ALIAS" \
+            -storepass "$KEYSTORE_PASSWORD" | grep -E "SHA1|SHA256"
+        env:
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
 
       - name: Build release APK
         if: github.event_name != 'pull_request'

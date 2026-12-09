@@ -139,7 +139,7 @@ class _BatikStoryDetailPageState extends State<BatikStoryDetailPage>
       bottomNavigationBar: const ReBatikBottomNav(selected: ReBatikTab.story),
       backgroundColor: AppColors.storyMahogany,
       appBar: storyAppBar(
-        title: 'Cerita Batik',
+        title: 'Batik Story',
         actions: [
           IconButton(
             tooltip: motif.isFavorited

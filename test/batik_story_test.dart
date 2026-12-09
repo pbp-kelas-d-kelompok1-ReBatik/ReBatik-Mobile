@@ -369,7 +369,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Masuk dulu untuk membaca cerita batik.'),
+        find.text('Masuk dulu untuk membaca Batik Story.'),
         findsOneWidget,
       );
       expect(find.text('Makna'), findsNothing);

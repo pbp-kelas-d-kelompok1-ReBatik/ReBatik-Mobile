@@ -344,7 +344,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                       SizedBox(width: 12),
                       Flexible(
                         child: Text(
-                          'Bagikan Cerita Batik',
+                          'Bagikan Batik Story',
                           style: TextStyle(
                             fontFamily: AppFonts.garamond,
                             fontSize: 28,

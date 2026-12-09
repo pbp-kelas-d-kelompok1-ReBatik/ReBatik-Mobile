@@ -2,54 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:rebatik_mobile/core/theme/app_colors.dart';
 import 'package:rebatik_mobile/core/theme/app_fonts.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_app_bar.dart';
-import 'package:rebatik_mobile/core/widgets/rebatik_logo_badge.dart';
 import 'package:rebatik_mobile/core/widgets/rebatik_page_background.dart';
-import 'package:rebatik_mobile/screens/batik_story/widgets/story_ornaments.dart'
-    show StoryDivider;
 
 const Color _switchOn = AppColors.settingsSwitchOn;
 const Color _switchOff = AppColors.settingsSwitchOff;
 const Color _tileBorder = AppColors.settingsOutline;
 const Color _tileIconBg = AppColors.settingsIconSurface;
 
-// App bar mahoni + logo.
-AppBar settingsAppBar({required Widget leading, Widget? action}) {
+// App bar mahoni + logo + judul halaman (sama dengan halaman lain).
+AppBar settingsAppBar({
+  required Widget leading,
+  String title = 'Pengaturan',
+  Widget? action,
+}) {
   return rebatikAppBar(
-    'ReBatik',
+    title,
     automaticallyImplyLeading: false,
     leading: leading,
-    titleSpacing: 0,
-    titleWidget: Row(
-      children: [
-        const RebatikLogoBadge(),
-        const SizedBox(width: 8),
-        const Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'ReBatik',
-              style: TextStyle(
-                fontFamily: AppFonts.garamond,
-                fontSize: 28,
-                height: 1,
-                fontWeight: FontWeight.w700,
-                color: AppColors.navbarCream,
-              ),
-            ),
-            Text(
-              'Batik Story',
-              style: TextStyle(
-                fontFamily: AppFonts.garamond,
-                fontSize: 16,
-                height: 1.1,
-                color: AppColors.storyGold,
-              ),
-            ),
-          ],
-        ),
-      ],
-    ),
     actions: [?action, const SizedBox(width: 8)],
   );
 }
@@ -71,7 +40,9 @@ class SettingsSheet extends StatelessWidget {
   }
 }
 
-// Judul halaman + pemisah + subjudul.
+// Judul halaman + subjudul, rata kiri sejajar dengan kartu di bawahnya:
+// ikon dalam kotak (gaya sama dengan ikon kartu), judul, subjudul, lalu
+// garis emas pendek.
 class SettingsHeading extends StatelessWidget {
   const SettingsHeading({
     super.key,
@@ -86,47 +57,63 @@ class SettingsHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 40, color: AppColors.storyGoldDeep),
-              const SizedBox(width: 10),
-            ],
-            Flexible(
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: AppFonts.garamond,
-                  fontSize: 38,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.storyMahogany,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 20, 4, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: _tileIconBg,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Icon(icon, size: 32, color: AppColors.storyMahogany),
+                ),
+                const SizedBox(width: 14),
+              ],
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: AppFonts.garamond,
+                    fontSize: 32,
+                    height: 1.1,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.storyMahogany,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        const StoryDivider(lineWidth: 90, color: AppColors.storyGoldDeep),
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
             subtitle,
-            textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: AppFonts.garamond,
               fontSize: 18,
+              height: 1.3,
               color: AppColors.storyInk,
             ),
           ),
-        ),
-        const SizedBox(height: 18),
-      ],
+          const SizedBox(height: 14),
+          Container(
+            width: 56,
+            height: 3,
+            decoration: BoxDecoration(
+              color: AppColors.storyGoldDeep,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -195,7 +182,7 @@ class SettingsTile extends StatelessWidget {
     final end =
         trailing ??
         (onTap != null
-            ? Icon(Icons.chevron_right_rounded, size: 34, color: iconColor)
+            ? Icon(Icons.chevron_right_rounded, size: 28, color: iconColor)
             : null);
 
     return Opacity(

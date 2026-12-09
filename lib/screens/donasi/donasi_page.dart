@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/login_guard.dart';
-import '../../core/widgets/rebatik_app_bar.dart';
+import '../../core/widgets/rebatik_home_app_bar.dart';
 import '../../core/widgets/rebatik_page_background.dart';
 import '../../widgets/left_drawer.dart';
 import '../../widgets/rebatik_bottom_nav.dart';
@@ -42,7 +42,7 @@ class DonasiPage extends StatelessWidget {
     return Scaffold(
       drawer: const LeftDrawer(active: DrawerDestination.donasi),
       bottomNavigationBar: const ReBatikBottomNav(),
-      appBar: rebatikAppBar('Donasi', showMenu: true),
+      appBar: const RebatikHomeAppBar(subtitle: 'Donasi'),
       body: ReBatikPageBackground(
         child: SafeArea(
           child: ListView(

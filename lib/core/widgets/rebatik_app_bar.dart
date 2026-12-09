@@ -8,13 +8,16 @@ import '../theme/app_fonts.dart';
 import 'rebatik_logo_badge.dart';
 import 'story_ornament.dart';
 
+const double kRebatikActionIconSize = 32;
+
 /// Membuat AppBar bergaya Batik Story untuk halaman konten ReBatik.
 AppBar rebatikAppBar(
   String title, {
   List<Widget>? actions,
   Widget? titleWidget,
   Widget? leading,
-  double? titleSpacing,
+  double titleSpacing = 0,
+  bool brandTitle = false,
   bool automaticallyImplyLeading = true,
   bool showMenu = false,
   // Menampilkan logo ReBatik bulat berbingkai emas sebelum judul.
@@ -33,13 +36,16 @@ AppBar rebatikAppBar(
                 ],
               )
             : heading),
-    titleTextStyle: const TextStyle(
+    titleTextStyle: TextStyle(
       fontFamily: AppFonts.garamond,
       fontSize: 26,
+      fontStyle: brandTitle ? FontStyle.italic : FontStyle.normal,
       fontWeight: FontWeight.w600,
       color: AppColors.navbarCream,
     ),
+    centerTitle: false,
     titleSpacing: titleSpacing,
+    leadingWidth: kToolbarHeight,
     toolbarHeight: kRebatikToolbarHeight,
     automaticallyImplyLeading: automaticallyImplyLeading,
     leading: showMenu ? const ReBatikDrawerButton() : leading,
@@ -57,6 +63,11 @@ AppBar rebatikAppBar(
         opacity: 0.75,
       ),
     ),
+    actionsIconTheme: const IconThemeData(
+      size: kRebatikActionIconSize,
+      color: AppColors.navbarCream,
+    ),
+    actionsPadding: const EdgeInsetsDirectional.only(end: 4),
     actions: actions,
   );
 }

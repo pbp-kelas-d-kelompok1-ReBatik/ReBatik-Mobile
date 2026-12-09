@@ -4,7 +4,7 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import '../../../core/widgets/primary_action_button.dart';
-import '../../../core/widgets/rebatik_app_bar.dart';
+import '../../../core/widgets/rebatik_home_app_bar.dart';
 import '../../../core/widgets/rebatik_page_background.dart';
 import '../../../widgets/rebatik_bottom_nav.dart';
 import '../../marketplace/marketplace_style.dart' show formatRupiah;
@@ -189,7 +189,7 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: rebatikAppBar('Upcycling'),
+      appBar: const RebatikHomeAppBar(subtitle: 'Upcycling'),
       bottomNavigationBar: const ReBatikBottomNav(),
       body: ReBatikPageBackground(
         child: RefreshIndicator(

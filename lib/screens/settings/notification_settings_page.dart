@@ -40,7 +40,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   }) {
     final on = _prefs.enabled;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: SettingsTile(
         icon: icon,
         title: title,
@@ -61,7 +61,10 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
       bottomNavigationBar: const ReBatikBottomNav(),
       backgroundColor: AppColors.storyMahogany,
       // Sudah di sini, lonceng gak pindah.
-      appBar: RebatikHomeAppBar(onBellTap: () {}),
+      appBar: RebatikHomeAppBar(
+        subtitle: 'Pengaturan Notifikasi',
+        onBellTap: () {},
+      ),
       body: SettingsSheet(
         bottom: SafeArea(
           top: false,

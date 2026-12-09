@@ -117,7 +117,7 @@ class _UpcyclingFormPageState extends State<UpcyclingFormPage> {
     return PopScope(
       canPop: !_submitting,
       child: ReBatikScaffold(
-        title: 'ReBatik',
+        title: 'Upcycling',
         bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

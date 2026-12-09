@@ -32,7 +32,10 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
       bottomNavigationBar: const ReBatikBottomNav(),
       backgroundColor: AppColors.storyMahogany,
       // Sudah di area pengaturan, lonceng gak pindah.
-      appBar: RebatikHomeAppBar(onBellTap: () {}),
+      appBar: RebatikHomeAppBar(
+        subtitle: 'Kebijakan Privasi',
+        onBellTap: () {},
+      ),
       body: SettingsSheet(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 28),
@@ -650,7 +653,7 @@ final List<_Section> _sections = [
         'Saat kamu memilih foto donasi atau foto upcycling, aplikasi hanya '
         'membaca foto yang kamu pilih sendiri lewat pemilih foto di '
         'perangkat. Izin akses galeri baru diminta ketika kamu menyimpan '
-        'kartu desain atau kartu cerita batik ke album "ReBatik".',
+        'kartu desain atau kartu Batik Story ke album "ReBatik".',
         bottom: 0,
       ),
     ]),
@@ -688,7 +691,7 @@ final List<_Section> _sections = [
     _bullet(
       '',
       'Kamu sendiri yang membagikannya, misalnya lewat tombol Bagikan pada '
-          'kartu desain atau cerita batik. Aplikasi tujuan dan penerimanya '
+          'kartu desain atau Batik Story. Aplikasi tujuan dan penerimanya '
           'kamu yang pilih.',
     ),
     _bullet(

@@ -15,14 +15,12 @@ const Color _cream = AppColors.navbarCream;
 const Color _badgeRed = AppColors.unreadBadge;
 
 // App bar utama ReBatik: hamburger (atau panah kembali bila halaman tidak
-// punya drawer), logo bulat berbingkai emas, tulisan "ReBatik" italic dengan
-// [subtitle] nama halaman, lalu ikon keranjang dan lonceng berbadge.
+// punya drawer), logo, judul, serta ikon keranjang dan lonceng berbadge.
 //
 // Tamu tetap melihat kedua ikon; menekannya memunculkan ajakan masuk.
 class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const RebatikHomeAppBar({
     this.subtitle,
-    this.showBrand = true,
     this.actions = const [],
     this.onCartTap,
     this.onBellTap,
@@ -30,12 +28,8 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
   });
 
-  // Nama halaman, tampil kecil di bawah tulisan "ReBatik".
+  // Judul halaman. Beranda memakai nama merek ketika judul ini kosong.
   final String? subtitle;
-
-  // false: tulisan "ReBatik" disembunyikan, hanya [subtitle] yang tampil
-  // sebagai judul halaman.
-  final bool showBrand;
 
   // Aksi tambahan khusus halaman, ditaruh sebelum keranjang dan lonceng.
   final List<Widget> actions;
@@ -81,61 +75,14 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return rebatikAppBar(
-      'ReBatik',
+      subtitle ?? 'ReBatik',
+      brandTitle: subtitle == null,
       automaticallyImplyLeading: false,
-      titleSpacing: 0,
       leading: Builder(
         builder: (context) {
           final hasDrawer = Scaffold.maybeOf(context)?.hasDrawer ?? false;
           return hasDrawer ? const ReBatikDrawerButton() : const BackButton();
         },
-      ),
-      titleWidget: Row(
-        children: [
-          const RebatikLogoBadge(),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (showBrand || subtitle == null)
-                  const Text(
-                    'ReBatik',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: AppFonts.garamond,
-                      fontSize: 28,
-                      height: 1.05,
-                      fontStyle: FontStyle.italic,
-                      fontWeight: FontWeight.w600,
-                      color: _cream,
-                    ),
-                  ),
-                if (subtitle != null)
-                  Text(
-                    subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: showBrand
-                        ? const TextStyle(
-                            fontFamily: AppFonts.garamond,
-                            fontSize: 15,
-                            height: 1.1,
-                            color: AppColors.storyGold,
-                          )
-                        : const TextStyle(
-                            fontFamily: AppFonts.garamond,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w600,
-                            color: _cream,
-                          ),
-                  ),
-              ],
-            ),
-          ),
-        ],
       ),
       actions: [
         ...actions,
@@ -162,7 +109,6 @@ class RebatikHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
             onGuestTap: onGuestBellTap,
           ),
         ),
-        const SizedBox(width: 4),
       ],
     );
   }
@@ -191,7 +137,7 @@ class _BadgeIcon extends StatelessWidget {
         children: [
           IconButton(
             tooltip: tooltip,
-            icon: Icon(icon, size: 32),
+            icon: Icon(icon, size: kRebatikActionIconSize),
             color: _cream,
             onPressed: onPressed,
           ),

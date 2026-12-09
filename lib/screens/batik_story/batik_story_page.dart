@@ -13,7 +13,7 @@ import 'package:rebatik_mobile/screens/batik_story/batik_story_detail_page.dart'
 import 'package:rebatik_mobile/screens/batik_story/batik_story_form_page.dart';
 import 'package:rebatik_mobile/screens/batik_story/models/story_motif.dart';
 import 'package:rebatik_mobile/screens/batik_story/services/batik_story_service.dart';
-import 'package:rebatik_mobile/screens/batik_story/widgets/story_app_bar.dart';
+import 'package:rebatik_mobile/core/widgets/rebatik_home_app_bar.dart';
 import 'package:rebatik_mobile/screens/batik_story/widgets/story_card.dart';
 import 'package:rebatik_mobile/screens/batik_story/widgets/story_dialogs.dart';
 import 'package:rebatik_mobile/screens/batik_story/widgets/story_feature_cards.dart';
@@ -190,7 +190,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
   }
 
   void _openDetail(StoryMotif motif) {
-    if (!requireLogin(context, 'Masuk dulu untuk membaca cerita batik.')) {
+    if (!requireLogin(context, 'Masuk dulu untuk membaca Batik Story.')) {
       return;
     }
     Navigator.of(context).push(
@@ -218,7 +218,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
     _showMessage(
       motif == null
           ? 'Motif batik berhasil ditambahkan!'
-          : 'Cerita batik berhasil diperbarui!',
+          : 'Batik Story berhasil diperbarui!',
     );
     _load();
   }
@@ -232,7 +232,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
       setState(() {
         _motifs = _motifs.where((item) => item.id != motif.id).toList();
       });
-      _showMessage('Cerita batik berhasil dihapus!');
+      _showMessage('Batik Story berhasil dihapus!');
     } on BatikStoryException catch (e) {
       if (mounted) _showMessage(e.message);
     }
@@ -263,21 +263,7 @@ class _BatikStoryPageState extends State<BatikStoryPage> {
         isTabRoot: true,
       ),
       backgroundColor: AppColors.storyMahogany,
-      appBar: storyAppBar(
-        title: 'Batik Story',
-        showFlowerMark: true,
-        showMenu: true,
-        actions: [
-          ValueListenableBuilder<int>(
-            valueListenable: DrawerCounters.notifications,
-            builder: (context, unread, _) => StoryBellButton(
-              count: widget.notificationCount ?? unread,
-              onPressed: () => _showMessage('Notifikasi segera hadir.'),
-            ),
-          ),
-          const SizedBox(width: 6),
-        ],
-      ),
+      appBar: const RebatikHomeAppBar(subtitle: 'Batik Story'),
       drawer: const LeftDrawer(active: DrawerDestination.batikStory),
       body: ReBatikPageBackground(
         child: RefreshIndicator(
@@ -580,7 +566,7 @@ class _EmptyStories extends StatelessWidget {
           Image.asset(AppAssets.cryingMascot, height: 120),
           const SizedBox(height: 12),
           Text(
-            searching ? 'Motif tidak ditemukan' : 'Cerita Batik Segera Hadir',
+            searching ? 'Motif tidak ditemukan' : 'Batik Story Segera Hadir',
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: AppFonts.garamond,
@@ -593,7 +579,7 @@ class _EmptyStories extends StatelessWidget {
           Text(
             searching
                 ? 'Coba kata kunci lain atau reset filter.'
-                : 'Koleksi cerita batik Nusantara sedang dipersiapkan.',
+                : 'Koleksi Batik Story Nusantara sedang dipersiapkan.',
             textAlign: TextAlign.center,
             style: const TextStyle(color: AppColors.brownMuted),
           ),

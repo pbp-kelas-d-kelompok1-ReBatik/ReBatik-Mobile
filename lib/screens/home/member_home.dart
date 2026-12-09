@@ -340,7 +340,7 @@ class _HomeCarouselState extends State<_HomeCarousel> {
     (
       'Batik Story',
       'batik-story.png',
-      'Jelajahi cerita batik Nusantara',
+      'Jelajahi Batik Story Nusantara',
       'Kenali motif dan makna di baliknya.',
       'Jelajahi Batik Story',
       BatikStoryPage(),

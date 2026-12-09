@@ -22,11 +22,7 @@ class RewardsVoucher {
         name: name,
         pointsRequired: pointsRequired,
         stock: stock,
-        discount: switch (discount) {
-          final num value => value,
-          final String value => num.tryParse(value),
-          _ => null,
-        },
+        discount: _parseDiscount(discount),
         image: image,
       );
     }
@@ -39,4 +35,53 @@ class RewardsVoucher {
   final int stock;
   final num? discount;
   final String? image;
+}
+
+num? _parseDiscount(Object? value) => switch (value) {
+  final num amount => amount,
+  final String amount => num.tryParse(amount),
+  _ => null,
+};
+
+class RewardsRedemption {
+  const RewardsRedemption({
+    required this.voucher,
+    required this.pointsSpent,
+    required this.discount,
+    required this.code,
+    required this.status,
+    required this.voucherStatus,
+    required this.redeemedAt,
+  });
+
+  factory RewardsRedemption.fromJson(Object? json) {
+    if (json case {
+      'reward': final Object? reward,
+      'points_spent': final int pointsSpent,
+      'discount_value_snapshot': final Object? discount,
+      'voucher_code': final String? code,
+      'status': final String status,
+      'voucher_status': final String? voucherStatus,
+      'redeemed_at': final String redeemedAt,
+    }) {
+      return RewardsRedemption(
+        voucher: RewardsVoucher.fromJson(reward),
+        pointsSpent: pointsSpent,
+        discount: _parseDiscount(discount),
+        code: code,
+        status: status,
+        voucherStatus: voucherStatus,
+        redeemedAt: DateTime.parse(redeemedAt),
+      );
+    }
+    throw const FormatException('Invalid rewards redemption');
+  }
+
+  final RewardsVoucher voucher;
+  final int pointsSpent;
+  final num? discount;
+  final String? code;
+  final String status;
+  final String? voucherStatus;
+  final DateTime redeemedAt;
 }

@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/services/auth_service.dart';
 import '../../marketplace/marketplace_style.dart' show formatShortDate;
-import '../utils/rewards_format.dart';
 import '../models/rewards_history.dart';
 import '../models/rewards_overview.dart';
 import '../services/rewards_service.dart';
+import '../utils/rewards_format.dart';
 import 'rewards_widgets.dart';
 
 class RewardsHistoryView extends StatefulWidget {

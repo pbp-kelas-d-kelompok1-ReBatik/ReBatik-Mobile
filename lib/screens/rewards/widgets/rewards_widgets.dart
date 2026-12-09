@@ -43,7 +43,7 @@ class RewardsHeading extends StatelessWidget {
   );
 }
 
-enum RewardsSection { summary, catalog, history }
+enum RewardsSection { summary, catalog, vouchers, history }
 
 class RewardsTabs extends StatelessWidget {
   const RewardsTabs({
@@ -73,7 +73,13 @@ class RewardsTabs extends StatelessWidget {
           onTap: () => onChanged(RewardsSection.catalog),
         ),
       ),
-      const Expanded(child: _RewardsTab(label: 'Voucher Saya')),
+      Expanded(
+        child: _RewardsTab(
+          label: 'Voucher Saya',
+          selected: section == RewardsSection.vouchers,
+          onTap: () => onChanged(RewardsSection.vouchers),
+        ),
+      ),
       Expanded(
         child: _RewardsTab(
           label: 'Riwayat',

@@ -6,15 +6,19 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
 import '../../../core/widgets/primary_action_button.dart';
-import '../../marketplace/marketplace_style.dart' show formatRupiah;
-import '../utils/rewards_format.dart';
 import '../models/rewards_voucher.dart';
+import '../utils/rewards_format.dart';
 import 'rewards_widgets.dart';
 
 class RewardsVoucherGrid extends StatelessWidget {
-  const RewardsVoucherGrid({required this.vouchers, super.key});
+  const RewardsVoucherGrid({
+    required this.vouchers,
+    required this.onRedeem,
+    super.key,
+  });
 
   final List<RewardsVoucher> vouchers;
+  final ValueChanged<RewardsVoucher> onRedeem;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -30,7 +34,11 @@ class RewardsVoucherGrid extends StatelessWidget {
             SizedBox(
               key: ValueKey(voucher.id),
               width: width,
-              child: _VoucherCard(voucher, alternate: index.isOdd),
+              child: _VoucherCard(
+                voucher,
+                alternate: index.isOdd,
+                onRedeem: voucher.stock > 0 ? () => onRedeem(voucher) : null,
+              ),
             ),
         ],
       );
@@ -39,14 +47,19 @@ class RewardsVoucherGrid extends StatelessWidget {
 }
 
 class _VoucherCard extends StatelessWidget {
-  const _VoucherCard(this.voucher, {required this.alternate});
+  const _VoucherCard(
+    this.voucher, {
+    required this.alternate,
+    required this.onRedeem,
+  });
 
   final RewardsVoucher voucher;
   final bool alternate;
+  final VoidCallback? onRedeem;
 
   @override
   Widget build(BuildContext context) {
-    final discount = voucher.discount;
+    final discount = formatVoucherDiscount(voucher.discount);
     return RewardsCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -58,9 +71,7 @@ class _VoucherCard extends StatelessWidget {
             style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
           ),
           Text(
-            discount == null || !discount.isFinite
-                ? 'Voucher diskon'
-                : 'Diskon ${_formatDiscount(discount)}',
+            discount == null ? 'Voucher diskon' : 'Diskon $discount',
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           Text(
@@ -72,21 +83,11 @@ class _VoucherCard extends StatelessWidget {
             expand: true,
             fontSize: 14,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Penukaran poin sedang dikembangkan.'),
-              ),
-            ),
+            onPressed: onRedeem,
           ),
         ],
       ),
     );
-  }
-
-  String _formatDiscount(num discount) {
-    final parts = discount.toStringAsFixed(2).split('.');
-    final rupiah = formatRupiah(int.parse(parts.first));
-    return parts.last == '00' ? rupiah : '$rupiah,${parts.last}';
   }
 
   Widget _cover() {

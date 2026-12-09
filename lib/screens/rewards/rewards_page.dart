@@ -7,12 +7,14 @@ import '../../widgets/left_drawer.dart';
 import '../auth/login_page.dart';
 import '../auth/services/auth_service.dart';
 import 'models/rewards_history.dart';
-import 'widgets/rewards_history_view.dart';
 import 'models/rewards_overview.dart';
-import 'services/rewards_service.dart';
-import 'widgets/rewards_summary.dart';
 import 'models/rewards_voucher.dart';
+import 'services/rewards_service.dart';
+import 'widgets/rewards_history_view.dart';
+import 'widgets/rewards_redemption_flow.dart';
+import 'widgets/rewards_summary.dart';
 import 'widgets/rewards_voucher_grid.dart';
+import 'widgets/rewards_vouchers_view.dart';
 import 'widgets/rewards_widgets.dart';
 
 class RewardsPage extends StatefulWidget {
@@ -28,6 +30,7 @@ class _RewardsPageState extends State<RewardsPage> {
   final _service = const RewardsService();
   Future<RewardsOverview>? _overview;
   Future<List<RewardsVoucher>>? _catalog;
+  RewardsVoucher? _selectedVoucher;
   late RewardsSection _section;
 
   @override
@@ -36,7 +39,13 @@ class _RewardsPageState extends State<RewardsPage> {
     _section = widget.openHistory
         ? RewardsSection.history
         : RewardsSection.summary;
-    if (AuthSession.isLoggedIn) _overview = _service.fetchOverview();
+    if (AuthSession.isLoggedIn) _loadOverview();
+  }
+
+  void _loadOverview() {
+    final request = _service.fetchOverview();
+    request.ignore();
+    _overview = request;
   }
 
   void _signIn() =>
@@ -79,14 +88,24 @@ class _RewardsPageState extends State<RewardsPage> {
   }
 
   void _openSection(RewardsSection section) {
-    if (_section == section) return;
+    if (_section == section && _selectedVoucher == null) return;
     setState(() {
       _section = section;
+      _selectedVoucher = null;
       if (section == RewardsSection.catalog && AuthSession.isLoggedIn) {
         _catalog ??= _service.fetchCatalog();
       }
     });
   }
+
+  void _openRedemption(RewardsVoucher voucher) {
+    setState(() => _selectedVoucher = voucher);
+  }
+
+  void _refreshAfterRedemption() => setState(() {
+    _loadOverview();
+    _catalog = null;
+  });
 
   Widget _summary() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,7 +137,10 @@ class _RewardsPageState extends State<RewardsPage> {
               ),
               const RewardsSectionTitle('Katalog Voucher'),
               if (vouchers.isNotEmpty)
-                RewardsVoucherGrid(vouchers: vouchers)
+                RewardsVoucherGrid(
+                  vouchers: vouchers,
+                  onRedeem: _openRedemption,
+                )
               else
                 RewardsCard(child: Text(_previewMessage(snapshot, 'voucher'))),
               RewardsSectionButton(
@@ -208,7 +230,10 @@ class _RewardsPageState extends State<RewardsPage> {
               ? const RewardsCard(
                   child: Text('Belum ada voucher yang dapat ditukar.'),
                 )
-              : RewardsVoucherGrid(vouchers: vouchers);
+              : RewardsVoucherGrid(
+                  vouchers: vouchers,
+                  onRedeem: _openRedemption,
+                );
         },
       ),
     ],
@@ -216,6 +241,7 @@ class _RewardsPageState extends State<RewardsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final voucher = _selectedVoucher;
     return Scaffold(
       bottomNavigationBar: const ReBatikBottomNav(
         selected: ReBatikTab.rewards,
@@ -227,25 +253,43 @@ class _RewardsPageState extends State<RewardsPage> {
       body: ReBatikPageBackground(
         child: SizedBox.expand(
           child: SingleChildScrollView(
-            key: ValueKey(_section),
+            key: ValueKey(voucher ?? _section),
             padding: EdgeInsets.fromLTRB(
               20,
-              _section == RewardsSection.history ? 20 : 2,
+              voucher != null ||
+                      _section == RewardsSection.history ||
+                      _section == RewardsSection.vouchers
+                  ? 20
+                  : 2,
               20,
               24,
             ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1000),
-                child: switch (_section) {
-                  RewardsSection.summary => _summary(),
-                  RewardsSection.catalog => _catalogContent(),
-                  RewardsSection.history => RewardsHistoryView(
-                    overview: _overview,
-                    onSectionChanged: _openSection,
-                    onSignIn: _signIn,
-                  ),
-                },
+                child: voucher != null
+                    ? RewardsRedemptionFlow(
+                        voucher: voucher,
+                        overview: _overview,
+                        overviewStatus: _overviewStatus,
+                        redeem: _service.redeemVoucher,
+                        onRefresh: _refreshAfterRedemption,
+                        onSectionChanged: _openSection,
+                        onSignIn: _signIn,
+                      )
+                    : switch (_section) {
+                        RewardsSection.summary => _summary(),
+                        RewardsSection.catalog => _catalogContent(),
+                        RewardsSection.vouchers => RewardsVouchersView(
+                          onSectionChanged: _openSection,
+                          onSignIn: _signIn,
+                        ),
+                        RewardsSection.history => RewardsHistoryView(
+                          overview: _overview,
+                          onSectionChanged: _openSection,
+                          onSignIn: _signIn,
+                        ),
+                      },
               ),
             ),
           ),

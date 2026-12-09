@@ -50,17 +50,6 @@ void main() {
         expect(find.text('Donasi kain terverifikasi'), findsOneWidget);
         expect(find.text('Transaksi keempat'), findsNothing);
 
-        final redeem = find.text('Tukar poin').first;
-        await tester.ensureVisible(redeem);
-        await tester.pumpAndSettle();
-        await tester.tap(redeem);
-        await tester.pumpAndSettle();
-        expect(find.text('Penukaran poin sedang dikembangkan.'), findsOneWidget);
-        tester
-            .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-            .hideCurrentSnackBar();
-        await tester.pumpAndSettle();
-
         final catalog = find.text('Lihat semua voucher →');
         await tester.ensureVisible(catalog);
         await tester.pumpAndSettle();
@@ -100,6 +89,138 @@ void main() {
       }),
     );
   });
+
+  testWidgets(
+    'Tukar poin mengonfirmasi lalu memuat saldo, kuota, dan voucher',
+    (tester) async {
+      _signIn();
+      AuthSession.csrfToken = 'test-csrf';
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final voucher = _voucher(1, 'Belanja Hemat');
+      final redemption = {
+        'reward': voucher,
+        'points_spent': 2,
+        'discount_value_snapshot': '8000.00',
+        'voucher_code': 'RB-SGXZ43',
+        'status': 'FULFILLED',
+        'voucher_status': 'AVAILABLE',
+        'redeemed_at': '2026-11-21T12:00:00',
+      };
+      final post = Completer<http.Response>();
+      var postCount = 0;
+      var redeemed = false;
+      final requests = <String>[];
+
+      Future<void> tap(String label) async {
+        final target = find.text(label).first;
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await http.runWithClient(
+        () async {
+          await _openRewards(tester);
+          await tester.pumpAndSettle();
+          await tap('Tukar poin');
+          expect(
+            find.text('Sisa setelah penukaran · 1.598 poin'),
+            findsOneWidget,
+          );
+          await tap('Batal');
+          expect(postCount, 0);
+
+          await tap('Tukar poin');
+          await tap('Konfirmasi dan tukar');
+          expect(find.text('Kuota voucher berubah.'), findsOneWidget);
+          expect(find.text('Penukaran Berhasil!'), findsNothing);
+
+          final confirm = find.text('Konfirmasi dan tukar');
+          await tester.tap(confirm);
+          await tester.tap(confirm);
+          await tester.pumpAndSettle();
+          expect(postCount, 2);
+          expect(find.text('Sedang menukar…'), findsOneWidget);
+
+          redeemed = true;
+          post.complete(
+            http.Response(
+              jsonEncode({'redemption': redemption, 'available_points': 1598}),
+              201,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text('Penukaran Berhasil!'), findsOneWidget);
+          expect(find.text('RB-SGXZ43'), findsOneWidget);
+          await tap('Lihat Voucher Saya');
+          expect(find.text('Diskon Rp8.000 · Belum digunakan'), findsOneWidget);
+          expect(find.text('RB-SGXZ43'), findsOneWidget);
+
+          await tap('Katalog');
+          expect(find.text('2 poin · Kuota 62'), findsOneWidget);
+          await tap('Ringkasan');
+          expect(find.text('1.598 poin'), findsOneWidget);
+          expect(find.text('Tukar voucher: Belanja Hemat'), findsOneWidget);
+          expect(
+            requests.where((path) => path.endsWith('/catalog/')),
+            hasLength(2),
+          );
+          expect(tester.takeException(), isNull);
+        },
+        () => MockClient((request) async {
+          final path = request.url.path;
+          requests.add(path);
+          expect(
+            request.headers['cookie'],
+            'sessionid=test-session; csrftoken=test-csrf',
+          );
+          if (path.endsWith('/redeem/')) {
+            expect(path, '/api/v1/rewards/catalog/1/redeem/');
+            expect(request.method, 'POST');
+            expect(request.headers['x-csrftoken'], 'test-csrf');
+            expect(request.headers['origin'], request.url.origin);
+            expect(request.headers['referer'], '${request.url.origin}/');
+            postCount++;
+            if (postCount == 1) {
+              return http.Response(
+                jsonEncode({'detail': 'Kuota voucher berubah.'}),
+                400,
+              );
+            }
+            return post.future;
+          }
+          expect(request.method, 'GET');
+          final catalog = [
+            {...voucher, 'stock': redeemed ? 62 : 63},
+          ];
+          return switch (path) {
+            '/api/v1/rewards/overview/' => _overviewResponse({
+              'featured_vouchers': catalog,
+              if (redeemed) 'available_points': 1598,
+              if (redeemed)
+                'recent_transactions': [
+                  _transaction('Tukar voucher: Belanja Hemat', -2),
+                ],
+            }),
+            '/api/v1/rewards/catalog/' => http.Response(
+              jsonEncode(catalog),
+              200,
+            ),
+            '/api/v1/rewards/vouchers/' => http.Response(
+              jsonEncode([redemption]),
+              200,
+            ),
+            _ => throw StateError('Unexpected request $path'),
+          };
+        }),
+      );
+    },
+  );
 
   testWidgets(
     'Tamu dapat membuka Rewards tanpa meminta saldo',

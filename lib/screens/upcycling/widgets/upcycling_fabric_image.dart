@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/api_config.dart';
-import '../../core/constants/app_assets.dart';
-import '../../core/theme/app_colors.dart';
+import '../../../core/api_config.dart';
+import '../../../core/constants/app_assets.dart';
+import '../../../core/theme/app_colors.dart';
 
 class UpcyclingFabricImage extends StatelessWidget {
   const UpcyclingFabricImage({required this.path, super.key});

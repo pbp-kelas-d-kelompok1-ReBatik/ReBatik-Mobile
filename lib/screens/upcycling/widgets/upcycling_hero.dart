@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_fonts.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_fonts.dart';
 
 class UpcyclingHero extends StatelessWidget {
   const UpcyclingHero({required this.title, required this.subtitle, super.key});

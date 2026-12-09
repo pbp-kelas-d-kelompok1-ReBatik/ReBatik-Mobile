@@ -1,5 +1,8 @@
-<div align="center">
+<p align="center">
+  <img src="assets/images/readme/coverReadMe.webp" alt="ReBatik Mobile" width="100%">
+</p>
 
+<div align="center">
 # ReBatik Mobile
 
 Klien mobile Flutter untuk ReBatik: platform upcycling yang mengubah pakaian dan kain tak terpakai
@@ -65,7 +68,7 @@ limbah tekstil.
 | Ausy Dhafa Adhitama | 2406417954 | Modul 1: Landing Page & Profil |
 | Alisa Selvia Saharani | 2506618433 | Modul 2: Batik Custom & Batik Story, autentikasi, navbar, notifikasi, pengaturan |
 | Ahyan Timuardi | 2506547203 | Modul 3: Marketplace & Drop-Off Point |
-| Rani Faizah A | 2506624013 | Modul 4: Donasi Kain/Pakaian & Impact Tracker |
+| Rani Faizah A | 2506624013 | Modul 4: Donasi Kain/Pakaian & Impact Tracker + Editing Video|
 | M. Rezky Syahputra | 2506614006 | Modul 5: Upcycling Request dan Points & Rewards |
 
 ## Modul

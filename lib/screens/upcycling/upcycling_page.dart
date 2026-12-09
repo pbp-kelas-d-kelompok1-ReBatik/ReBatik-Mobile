@@ -10,13 +10,13 @@ import '../../widgets/left_drawer.dart';
 import '../../widgets/rebatik_bottom_nav.dart';
 import '../auth/services/auth_service.dart';
 import '../marketplace/widgets/async_states.dart';
-import 'upcycling_hero.dart';
-import 'upcycling_form_page.dart';
-import 'upcycling_request.dart';
-import 'upcycling_request_card.dart';
-import 'upcycling_request_filters.dart';
-import 'upcycling_request_page.dart';
-import 'upcycling_service.dart';
+import 'models/upcycling_request.dart';
+import 'screens/upcycling_form_page.dart';
+import 'screens/upcycling_request_page.dart';
+import 'services/upcycling_service.dart';
+import 'widgets/upcycling_hero.dart';
+import 'widgets/upcycling_request_card.dart';
+import 'widgets/upcycling_request_filters.dart';
 
 enum _RequestTab {
   all('Semua'),
@@ -122,7 +122,7 @@ class _UpcyclingPageState extends State<UpcyclingPage> {
     BuildContext context,
     AsyncSnapshot<List<UpcyclingRequest>> snapshot,
   ) {
-    if (snapshot.connectionState != ConnectionState.done) {
+    if (snapshot.connectionState != ConnectionState.done && !snapshot.hasData) {
       return const Center(child: CircularProgressIndicator());
     }
     if (snapshot.hasError) {
@@ -178,6 +178,7 @@ class _UpcyclingPageState extends State<UpcyclingPage> {
       drawer: const LeftDrawer(active: DrawerDestination.upcycling),
       body: ReBatikPageBackground(
         child: RefreshIndicator(
+          color: AppColors.homeBrown,
           notificationPredicate: (notification) =>
               requests != null &&
               defaultScrollNotificationPredicate(notification),

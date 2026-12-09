@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_assets.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_fonts.dart';
-import '../../core/widgets/primary_action_button.dart';
-import '../../core/widgets/rebatik_app_bar.dart';
-import '../../core/widgets/rebatik_page_background.dart';
-import '../../widgets/rebatik_bottom_nav.dart';
-import '../marketplace/marketplace_style.dart' show formatRupiah;
-import '../marketplace/widgets/async_states.dart';
-import 'upcycling_fabric_image.dart';
+import '../../../core/constants/app_assets.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_fonts.dart';
+import '../../../core/widgets/primary_action_button.dart';
+import '../../../core/widgets/rebatik_app_bar.dart';
+import '../../../core/widgets/rebatik_page_background.dart';
+import '../../../widgets/rebatik_bottom_nav.dart';
+import '../../marketplace/marketplace_style.dart' show formatRupiah;
+import '../../marketplace/widgets/async_states.dart';
+import '../models/upcycling_request.dart';
+import '../services/upcycling_service.dart';
+import '../widgets/upcycling_fabric_image.dart';
+import '../widgets/upcycling_handoff_form.dart';
+import '../widgets/upcycling_hero.dart';
+import '../widgets/upcycling_product_delivery_form.dart';
 import 'upcycling_form_page.dart';
-import 'upcycling_handoff_form.dart';
-import 'upcycling_hero.dart';
-import 'upcycling_product_delivery_form.dart';
-import 'upcycling_request.dart';
-import 'upcycling_service.dart';
 
 class UpcyclingRequestPage extends StatefulWidget {
   const UpcyclingRequestPage({
@@ -173,11 +173,17 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
     }
   }
 
-  void _reload() {
-    if (!mounted) return;
+  Future<void> _reload() async {
+    if (!mounted || _activeAction != null) return;
+    final detail = _service.fetchRequest(widget.requestId);
     setState(() {
-      _detail = _service.fetchRequest(widget.requestId);
+      _detail = detail;
     });
+    try {
+      await detail;
+    } on UpcyclingException {
+      // FutureBuilder menampilkan pesan dan tombol coba lagi.
+    }
   }
 
   @override
@@ -186,86 +192,95 @@ class _UpcyclingRequestPageState extends State<UpcyclingRequestPage> {
       appBar: rebatikAppBar('Upcycling'),
       bottomNavigationBar: const ReBatikBottomNav(),
       body: ReBatikPageBackground(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
-          children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const UpcyclingHero(
-                      title: 'Detail Permintaan',
-                      subtitle: 'Lihat perkembangan permintaan upcycling Anda.',
-                    ),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.upcyclingPanel,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: AppColors.upcyclingCardBorder,
-                        ),
+        child: RefreshIndicator(
+          color: AppColors.homeBrown,
+          onRefresh: _reload,
+          notificationPredicate: (notification) =>
+              _activeAction == null &&
+              defaultScrollNotificationPredicate(notification),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const UpcyclingHero(
+                        title: 'Detail Permintaan',
+                        subtitle:
+                            'Lihat perkembangan permintaan upcycling Anda.',
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 8, 14, 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: TextButton.icon(
-                                onPressed: () =>
-                                    Navigator.of(context).maybePop(),
-                                icon: const Icon(Icons.arrow_back, size: 17),
-                                label: const Text(
-                                  'Permintaan Saya',
-                                  style: TextStyle(
-                                    decoration: TextDecoration.underline,
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppColors.upcyclingPanel,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: AppColors.upcyclingCardBorder,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 8, 14, 20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton.icon(
+                                  onPressed: () =>
+                                      Navigator.of(context).maybePop(),
+                                  icon: const Icon(Icons.arrow_back, size: 17),
+                                  label: const Text(
+                                    'Permintaan Saya',
+                                    style: TextStyle(
+                                      decoration: TextDecoration.underline,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            FutureBuilder<UpcyclingRequestDetail>(
-                              future: _detail,
-                              builder: (context, snapshot) {
-                                if (snapshot.connectionState !=
-                                        ConnectionState.done &&
-                                    !snapshot.hasData) {
-                                  return const Padding(
-                                    padding: EdgeInsets.all(20),
-                                    child: Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
+                              FutureBuilder<UpcyclingRequestDetail>(
+                                future: _detail,
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState !=
+                                          ConnectionState.done &&
+                                      !snapshot.hasData) {
+                                    return const Padding(
+                                      padding: EdgeInsets.all(20),
+                                      child: Center(
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    );
+                                  }
+                                  if (snapshot.hasError) {
+                                    return ErrorRetry(
+                                      message: snapshot.error.toString(),
+                                      onRetry: _reload,
+                                    );
+                                  }
+                                  return _RequestDetails(
+                                    detail: snapshot.requireData,
+                                    activeAction: _activeAction,
+                                    onEdit: () => _edit(snapshot.requireData),
+                                    onCancel: _confirmCancellation,
+                                    onSaveHandoff: _saveHandoff,
+                                    onReviewQuote: _reviewQuote,
+                                    onSaveProductDelivery: _saveProductDelivery,
+                                    onConfirmReceipt: _confirmReceipt,
                                   );
-                                }
-                                if (snapshot.hasError) {
-                                  return ErrorRetry(
-                                    message: snapshot.error.toString(),
-                                    onRetry: _reload,
-                                  );
-                                }
-                                return _RequestDetails(
-                                  detail: snapshot.requireData,
-                                  activeAction: _activeAction,
-                                  onEdit: () => _edit(snapshot.requireData),
-                                  onCancel: _confirmCancellation,
-                                  onSaveHandoff: _saveHandoff,
-                                  onReviewQuote: _reviewQuote,
-                                  onSaveProductDelivery: _saveProductDelivery,
-                                  onConfirmReceipt: _confirmReceipt,
-                                );
-                              },
-                            ),
-                          ],
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

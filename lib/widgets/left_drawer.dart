@@ -222,7 +222,7 @@ class LeftDrawer extends StatelessWidget {
       'Riwayat Poin',
       Icons.card_giftcard_outlined,
       DrawerDestination.rewards,
-      (_) => const RewardsPage(),
+      (_) => const RewardsPage(openHistory: true),
     ),
     _item(
       context,

@@ -29,6 +29,8 @@ import 'marketplace/widgets/async_states.dart';
 import 'marketplace/widgets/product_card.dart' show ProductImage;
 import 'notifications/notifications_page.dart';
 import 'rewards/rewards_page.dart';
+import 'rewards/services/rewards_service.dart';
+import 'rewards/utils/rewards_format.dart';
 import 'upcycling/upcycling_page.dart';
 
 part 'home/guest_home.dart';
@@ -61,6 +63,12 @@ class ReBatikPage extends StatefulWidget {
 
 class _ReBatikPageState extends State<ReBatikPage> {
   final _scroll = ScrollController();
+  GlobalKey<_MemberHomeState>? _memberHome;
+  String? _memberUsername;
+
+  Future<void> _refresh() async {
+    await _memberHome?.currentState?.refresh();
+  }
 
   @override
   void initState() {
@@ -85,6 +93,10 @@ class _ReBatikPageState extends State<ReBatikPage> {
   @override
   Widget build(BuildContext context) {
     final username = widget.memberName ?? AuthSession.current?.username;
+    if (username != _memberUsername) {
+      _memberUsername = username;
+      _memberHome = username == null ? null : GlobalKey<_MemberHomeState>();
+    }
     final signIn =
         widget.onSignIn ?? () => Navigator.of(context).pushNamed('/login');
     final signUp =
@@ -94,42 +106,54 @@ class _ReBatikPageState extends State<ReBatikPage> {
       backgroundColor: Colors.transparent,
       appBar: RebatikHomeAppBar(
         onBellTap: widget.onNotifications,
-        onGuestBellTap: widget.onNotifications ??
+        onGuestBellTap:
+            widget.onNotifications ??
             (username == null
                 ? signIn
                 : () => _openPage(context, const NotificationsPage())),
       ),
       body: ReBatikPageBackground(
-        child: LayoutBuilder(
-          builder: (context, viewport) => ScrollConfiguration(
-            behavior: ScrollConfiguration.of(context).copyWith(
-              dragDevices: {
-                ...ScrollConfiguration.of(context).dragDevices,
-                PointerDeviceKind.mouse,
-              },
-            ),
-            child: SingleChildScrollView(
-              key: ValueKey(username),
-              controller: _scroll,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: viewport.maxHeight),
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    gradient: AppGradients.storySheet,
-                  ),
-                  child: SafeArea(
-                    top: false,
-                    bottom: false,
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 540),
-                        child: username == null
-                            ? _GuestHome(onSignIn: signIn, onSignUp: signUp)
-                            : _MemberHome(
-                                username: username,
-                                points: widget.points,
-                              ),
+        child: RefreshIndicator(
+          color: AppColors.homeBrown,
+          notificationPredicate: (notification) =>
+              username != null &&
+              defaultScrollNotificationPredicate(notification),
+          onRefresh: _refresh,
+          child: LayoutBuilder(
+            builder: (context, viewport) => ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                dragDevices: {
+                  ...ScrollConfiguration.of(context).dragDevices,
+                  PointerDeviceKind.mouse,
+                },
+              ),
+              child: SingleChildScrollView(
+                key: ValueKey(username),
+                controller: _scroll,
+                physics: username == null
+                    ? null
+                    : const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: viewport.maxHeight),
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: AppGradients.storySheet,
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      bottom: false,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 540),
+                          child: username == null
+                              ? _GuestHome(onSignIn: signIn, onSignUp: signUp)
+                              : _MemberHome(
+                                  key: _memberHome,
+                                  username: username,
+                                  points: widget.points,
+                                ),
+                        ),
                       ),
                     ),
                   ),

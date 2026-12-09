@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_fonts.dart';
-import 'upcycling_draft.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_fonts.dart';
+import '../models/upcycling_draft.dart';
 import 'upcycling_fabric_image.dart';
 
 const upcyclingFieldLabel = TextStyle(
@@ -157,21 +157,6 @@ class _ChoiceTile extends StatelessWidget {
     );
   }
 }
-
-Future<List<XFile>> pickUpcyclingPhotos() => openFiles(
-  acceptedTypeGroups: const [
-    XTypeGroup(
-      label: 'Foto',
-      extensions: ['jpg', 'jpeg', 'png', 'webp'],
-      mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
-      uniformTypeIdentifiers: [
-        'public.jpeg',
-        'public.png',
-        'org.webmproject.webp',
-      ],
-    ),
-  ],
-);
 
 class UpcyclingPhotosField extends StatefulWidget {
   const UpcyclingPhotosField({

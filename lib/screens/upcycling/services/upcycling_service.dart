@@ -3,10 +3,10 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../../core/api_config.dart';
-import '../auth/services/auth_service.dart';
-import 'upcycling_draft.dart';
-import 'upcycling_request.dart';
+import '../../../core/api_config.dart';
+import '../../auth/services/auth_service.dart';
+import '../models/upcycling_draft.dart';
+import '../models/upcycling_request.dart';
 
 class UpcyclingService {
   const UpcyclingService();

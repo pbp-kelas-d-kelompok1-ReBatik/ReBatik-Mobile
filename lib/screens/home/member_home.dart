@@ -13,6 +13,30 @@ class _MemberHome extends StatefulWidget {
 class _MemberHomeState extends State<_MemberHome> {
   final _marketplace = MarketplaceService();
   late Future<List<Product>> _products = _marketplace.fetchProducts();
+  Future<int>? _availablePoints;
+  bool _isCurrent = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isCurrent = ModalRoute.isCurrentOf(context) ?? true;
+    if (isCurrent && !_isCurrent) _loadPoints();
+    _isCurrent = isCurrent;
+  }
+
+  @override
+  void didUpdateWidget(covariant _MemberHome oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_isCurrent && oldWidget.points != widget.points) _loadPoints();
+  }
+
+  void _loadPoints() {
+    _availablePoints = widget.points == null && AuthSession.isLoggedIn
+        ? const RewardsService().fetchOverview().then(
+            (overview) => overview.availablePoints,
+          )
+        : null;
+  }
 
   @override
   void dispose() {
@@ -74,14 +98,25 @@ class _MemberHomeState extends State<_MemberHome> {
                           _art('coin', width: 16, height: 16),
                           const SizedBox(width: 5),
                           Flexible(
-                            child: Text(
-                              widget.points == null
-                                  ? '— poin'
-                                  : '${_formatPoints(widget.points!)} poin',
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                              ),
+                            child: FutureBuilder<int>(
+                              future: _availablePoints,
+                              builder: (context, snapshot) {
+                                final points = widget.points ?? snapshot.data;
+                                final label = switch (snapshot.connectionState) {
+                                  _ when points != null =>
+                                    '${formatRewardPoints(points)} poin',
+                                  ConnectionState.waiting => 'Memuat poin…',
+                                  _ when snapshot.hasError => 'Poin gagal dimuat',
+                                  _ => '— poin',
+                                };
+                                return Text(
+                                  label,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ],
@@ -181,8 +216,6 @@ class _MemberHomeState extends State<_MemberHome> {
     ),
   );
 }
-
-String _formatPoints(int value) => formatRupiah(value).substring(2);
 
 class _HomeHeading extends StatelessWidget {
   const _HomeHeading(this.label);

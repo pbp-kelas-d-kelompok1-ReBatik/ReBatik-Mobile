@@ -81,10 +81,25 @@ http.Client _marketplaceClient() => MockClient((request) async {
       return http.Response(jsonEncode(product(1)), 200);
     case '/api/v1/marketplace/products/10/':
       return http.Response(jsonEncode(product(10)), 200);
+    case '/api/v1/rewards/overview/':
+      return _rewardsOverviewResponse(158);
     default:
       throw StateError('Unexpected request: ${request.url.path}');
   }
 });
+
+http.Response _rewardsOverviewResponse(int points) => http.Response(
+  jsonEncode({
+    'available_points': points,
+    'lifetime_points': 1900,
+    'current_level': 'Penenun Pemula',
+    'next_level': 'Penenun Mahir',
+    'level_progress': 1900,
+    'level_target': 2000,
+    'level_progress_percent': 95,
+  }),
+  200,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -507,6 +522,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(AuthSession.current?.username, 'rani');
       expect(find.text('Halo, rani!'), findsOneWidget);
+      expect(find.text('158 poin'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Keranjang'));
       await tester.pumpAndSettle();
@@ -538,6 +554,46 @@ void main() {
       expect(find.text('Selamat Datang di'), findsOneWidget);
     }, _marketplaceClient),
   );
+
+  testWidgets('Saldo Home diperbarui setelah kembali dari Reward', (
+    tester,
+  ) async {
+    AuthSession.current = const AuthUser(username: 'rani');
+    AuthSession.sessionId = 'test-session';
+    final marketplace = _marketplaceClient();
+    addTearDown(marketplace.close);
+    var availablePoints = 1580;
+    var overviewRequests = 0;
+
+    await http.runWithClient(
+      () async {
+        await tester.pumpWidget(
+          MaterialApp(theme: AppTheme.light, home: const ReBatikPage()),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('1.580 poin'), findsOneWidget);
+        expect(overviewRequests, 1);
+
+        await tester.tap(find.text('Reward'));
+        await tester.pumpAndSettle();
+        expect(find.text('Ringkasan'), findsOneWidget);
+
+        availablePoints = 0;
+        await tester.tap(find.text('Home'));
+        await tester.pumpAndSettle();
+        expect(find.text('0 poin'), findsOneWidget);
+        expect(overviewRequests, 3);
+      },
+      () => MockClient((request) async {
+        if (request.url.path == '/api/v1/rewards/overview/') {
+          expect(request.headers['cookie'], 'sessionid=test-session');
+          overviewRequests++;
+          return _rewardsOverviewResponse(availablePoints);
+        }
+        return http.Response.fromStream(await marketplace.send(request));
+      }),
+    );
+  });
 
   test('formatRupiah memakai pemisah ribuan titik', () {
     expect(formatRupiah(0), 'Rp0');

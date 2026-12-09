@@ -29,6 +29,8 @@ import 'marketplace/widgets/async_states.dart';
 import 'marketplace/widgets/product_card.dart' show ProductImage;
 import 'notifications/notifications_page.dart';
 import 'rewards/rewards_page.dart';
+import 'rewards/services/rewards_service.dart';
+import 'rewards/utils/rewards_format.dart';
 import 'upcycling/upcycling_page.dart';
 
 part 'home/guest_home.dart';

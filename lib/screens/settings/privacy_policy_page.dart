@@ -32,7 +32,10 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
       bottomNavigationBar: const ReBatikBottomNav(),
       backgroundColor: AppColors.storyMahogany,
       // Sudah di area pengaturan, lonceng gak pindah.
-      appBar: RebatikHomeAppBar(onBellTap: () {}),
+      appBar: RebatikHomeAppBar(
+        subtitle: 'Kebijakan Privasi',
+        onBellTap: () {},
+      ),
       body: SettingsSheet(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 28),

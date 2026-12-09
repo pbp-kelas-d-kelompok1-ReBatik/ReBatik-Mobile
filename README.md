@@ -1,5 +1,8 @@
-<div align="center">
+<p align="center">
+  <img src="assets/images/readme/coverReadMe.webp" alt="ReBatik Mobile" width="100%">
+</p>
 
+<div align="center">
 # ReBatik Mobile
 
 Klien mobile Flutter untuk ReBatik: platform upcycling yang mengubah pakaian dan kain tak terpakai
